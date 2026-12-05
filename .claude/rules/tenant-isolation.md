@@ -1,6 +1,6 @@
 # Rule: Tenant (organization) isolation
 
-Each customer organization must only see its own data. This applies to the Django backend (TAD 5).
+Each customer organization must only see its own data. This applies to the Django backend (architecture §3.3).
 
 - Every organization-owned record has an `organization_id`.
 - The server finds the organization from the logged-in user or the registered device. Never from a value sent by the client.

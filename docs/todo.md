@@ -408,7 +408,7 @@ Track each one to a decision. Details and reasons are in architecture §9.3.
 `P1` · `Ops` · `L` · `Todo` · Depends on: DEC-12, DEC-14
 - **Why:** required before real customer data.
 - **What:** security review, privacy review, load check against measured event volume and screenshot size, EC2 (or chosen host) with HTTPS, private S3 (`init_storage`), managed PostgreSQL, backups with a **tested restore**.
-- **Acceptance:** `security-review`, `privacy-reviewer` and `backend-permission-reviewer` report no blockers. A restore works on a clean server.
+- **Acceptance:** `security-review`, `backend-permission-reviewer` and `agent-reviewer` report no blockers. A restore works on a clean server.
 
 #### OPS-6 · Revert temporary agent test values (verify)
 `P2` · `Tech-debt` · `S` · `Todo`

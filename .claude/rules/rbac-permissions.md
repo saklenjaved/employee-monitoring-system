@@ -1,6 +1,6 @@
 # Rule: Role-based access control (RBAC)
 
-The backend must enforce the four roles from PRD section 2 and TAD section 4.
+The backend must enforce the four roles described in `docs/architecture-and-features.md` §3.2.
 
 - **Super Admin:** manages organizations and platform settings.
 - **Admin:** manages their own organization only.

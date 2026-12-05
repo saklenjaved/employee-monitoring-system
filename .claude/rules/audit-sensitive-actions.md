@@ -1,6 +1,6 @@
 # Rule: Audit sensitive actions
 
-Important actions must leave a record in the audit log (PRD FR-21, TAD 3 `audit`).
+Important actions must leave a record in the audit log (PRD FR-21, architecture §3.4, the `audit` app).
 
 Always audit:
 - Screenshot viewing and downloading.

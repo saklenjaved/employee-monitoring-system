@@ -1,6 +1,6 @@
 ---
 name: testing-and-debugging
-description: General approach for testing, reproducing and debugging problems in the Windows agent, including checks for privacy, sync and screenshot behavior, without collecting sensitive data. Use when writing tests or when something fails or behaves unexpectedly.
+description: General approach for testing, reproducing and debugging problems in the Windows agent, including checks for privacy, sync and screenshot behavior, without collecting sensitive data. Use when writing agent tests or when the agent fails or behaves unexpectedly. For the Django backend, use backend-testing.
 ---
 
 # Testing and debugging
@@ -27,5 +27,5 @@ description: General approach for testing, reproducing and debugging problems in
 - Remove debug output before sharing code. Never commit tokens, screenshots or real employee data as test fixtures.
 
 ## When to stop and ask
-- The fix needs a change to an open TAD 13 item.
+- The fix needs a change to an open decision (architecture §9.3, `DEC-` IDs).
 - The bug suggests data was collected outside policy. Report it right away and stop testing with real data.

@@ -1,25 +1,52 @@
-# Windows Desktop Monitoring Agent
+# Employee Monitoring & Workforce Productivity System
 
-Python native Windows agent for the Employee Monitoring & Workforce Productivity System.
+One repository, two halves that meet only through `contracts/`:
+- `monitoring-platform/`: the Django backend (DRF and Django Templates over HTTPS, PostgreSQL for metadata, private S3 for screenshots). See `monitoring-platform/README.md`.
+- `agent/`: the Python Windows agent (package `agent/winagent/`). See `agent/README.md`. It changes when the contract changes.
 
-- **Source of truth:** the Technical Architecture Documents (TAD, working drafts), summarized with every later decision in `docs/architecture-and-features.md`. Read it first for any task.
-- **Docs:** `docs/` holds exactly three files: `architecture-and-features.md` (start here), `action-log.md` (add an entry for every meaningful action or decision) and `todo.md` (the backlog). Do not add other files to `docs/`. The API contract and event schema are in `contracts/`.
-- **Backend:** Django REST Framework over HTTPS, in `monitoring-platform/` (see `monitoring-platform/README.md`). The agent is in `agent/` (package `agent/winagent/`). Both are maintained in this repo, and the agent changes when the API contract changes.
-- **Storage (backend side):** PostgreSQL for metadata, private Amazon S3 for screenshot images.
+## Docs (read before any task)
+
+`docs/` holds exactly three files. Do not add others.
+- `docs/architecture-and-features.md`: start here. Architecture, feature catalogue (§7), defaults (§8), decisions register (§9), test commands (§11). It replaces both TADs; "TAD 13" items are the open decisions in §9.3 (`DEC-` IDs).
+- `docs/action-log.md`: what was done and why, newest first. Read the last few entries for context.
+- `docs/todo.md`: the backlog. Work against a ticket ID.
+
+The agent API and event schema are in `contracts/api-contract.yaml` and `contracts/event-schema.json`.
+
+## How we work
+
+The user gives the **WHAT** and the **HOW**. Claude does the rest: follow the `feature-workflow` skill for every task, and finish every task with the `docs-sync` skill (action-log entry, ticket status, architecture file if facts changed). Ask only about real decisions; never pick a value for an open `DEC-` item.
 
 ## Non-negotiables
 
-- No keystroke logging, typed-text capture, webcam, microphone or continuous screen recording.
-- HTTPS/TLS only for all agent-to-backend traffic.
-- The server decides organization ownership. Never trust an `organization_id` sent by the agent.
-- Never log tokens, screenshot contents or unnecessary personal data.
+- No keystroke logging, typed-text capture, clipboard, webcam, microphone or continuous screen recording.
+- HTTPS/TLS only for all agent-to-backend traffic. Never turn off certificate checks.
+- The server decides organization ownership. Never trust an `organization_id` or `employee_id` sent by the client.
+- Every query is scoped by organization and role, on the server.
+- Never log tokens, signed URLs, screenshot contents or unnecessary personal data.
+- Anything that depends on an open decision (architecture §9.3, tickets marked 🔒) waits for explicit approval.
+
+## Commands
+
+| What | Command |
+|---|---|
+| Backend tests | `cd monitoring-platform && .venv/bin/python manage.py test` |
+| Backend dev server | `cd monitoring-platform && .venv/bin/python manage.py runserver` |
+| Agent tests | `cd agent && .venv/bin/python -m pytest -q` (Windows: `.venv\Scripts\python`). `agent/.venv` may not exist yet (todo ENV-5): create it as in `agent/README.md`. |
+
+More (HTTPS agent API, local S3, management commands) in architecture §10.3 and §11.1.
 
 ## Where things are
 
-- `.claude/rules/`: standing rules. Read all of them before changing code.
-- `.claude/skills/`: step-by-step guides for repeated tasks.
-- `.claude/agents/`: reviewer helper for checking changes against the rules.
+- `.claude/rules/`: standing rules. They apply to every change.
+- `.claude/skills/`:
+  - Workflow: `feature-workflow` (start of every task), `docs-sync` (end of every task).
+  - Backend: `tenant-scoped-endpoint` (endpoints, pages, dashboards), `django-app-module`, `tenant-isolation-tests`, `screenshot-backend-flow`, `backend-testing`.
+  - Agent: `add-agent-monitor`, `screenshot-flow`, `testing-and-debugging`.
+- `.claude/agents/`: two reviewers that only report.
+  - `agent-reviewer`: agent changes (privacy, security, sync, screenshots).
+  - `backend-permission-reviewer`: backend changes (tenant scope, roles, audit, privacy).
 
 ## Status
 
-This is a POC working draft. Items marked as open in TAD section 13 (Windows versions, installer approach, browser support, screenshot retention and blur rules, offline buffering, code signing) are not approved. Do not implement behavior that depends on them without asking first.
+POC working draft. Phases 0–6 of the backend are built and the agent works end to end. The current priorities are on the board in `docs/todo.md` §2.

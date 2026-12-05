@@ -33,6 +33,23 @@
 
 ## Log
 
+### AL-20261205-08 · Claude rules, skills and agents brought in line with the three docs
+- **Date:** 2026-12-05
+- **Who:** Irfan (asked and decided). Claude (did the work).
+- **Type:** Docs, Cleanup
+- **Ticket:** none
+- **Why:** After the docs moved into three files, the `.claude/` guidance still cited the deleted TADs by section number, described the backend as owned elsewhere, called the offline queue "off" although it is built, and had overlapping files. Nothing told Claude to keep the three docs current after a task.
+- **What:**
+  - New skills: `docs-sync` (update and cross-check the three docs after every task), `feature-workflow` (the user gives WHAT and HOW, Claude plans, builds, verifies, reviews and records), `backend-testing` (Django testing and debugging).
+  - Merged `privacy-reviewer` into `agent-reviewer` and `backend-permission-reviewer`, and `dashboard-view` into `tenant-scoped-endpoint`. Deleted the two merged files.
+  - Rules: `project-scope-and-architecture` now covers both halves built in this repo. `sync-and-idempotency` describes the built SQLite queue and keeps its bounds under DEC-06. `django-module-boundaries` lists built and planned apps as in §3.1.
+  - Replaced every "TAD n" reference in rules and skills with an architecture section or a `DEC-` ID. `add-agent-monitor` now updates `contracts/event-schema.json` first.
+  - Rewrote `CLAUDE.md`: both halves, the three docs, the workflow, commands and the skill and reviewer list.
+  - [todo.md](todo.md) OPS-5 acceptance now names the two remaining reviewers.
+- **Decision:** Irfan: keep the three docs in sync after each task, using the `docs-sync` skill.
+- **Verification:** every `[[rule]]` link and every skill or agent name in `.claude/` and `CLAUDE.md` resolves; no references to deleted files remain. No code changed, so no test suites were run.
+- **Follow-ups:** none.
+
 ### AL-20261205-07 · Docs restructured into three files; contracts moved
 - **Date:** 2026-12-05
 - **Who:** Irfan (asked and decided). Claude (did the work).

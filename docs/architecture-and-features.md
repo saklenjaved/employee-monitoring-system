@@ -13,7 +13,7 @@
 1. **Before a task**, find the feature in [section 7](#7-feature-catalogue) and read its row: status, where the code is, what is decided and what is open.
 2. **Check the decisions** in [section 9](#9-decisions-register). If the task depends on an **open** item, stop and ask first. `CLAUDE.md` and `.claude/rules/project-scope-and-architecture.md` require this.
 3. **Check the backlog** in [todo.md](todo.md) for a ticket. Work against its ID.
-4. **After the task**, add an entry to [action-log.md](action-log.md). If the architecture, a default or a feature's status changed, update this file in the same change.
+4. **After the task**, add an entry to [action-log.md](action-log.md). If the architecture, a default or a feature's status changed, update this file in the same change. The `docs-sync` skill in `.claude/skills/` does this.
 
 Rules that always apply are in `.claude/rules/`. The short version is in [section 1.3](#13-non-negotiables).
 
