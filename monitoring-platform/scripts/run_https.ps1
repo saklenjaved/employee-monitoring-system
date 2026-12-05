@@ -4,10 +4,9 @@
 # Stop with Ctrl+C. The script also stops the Hypercorn process tree it started.
 
 $ErrorActionPreference = "Stop"
-$Server = Split-Path -Parent $PSScriptRoot          # ...\server
-$Root = Split-Path -Parent $Server                   # ...\windows-agent
+$Server = Split-Path -Parent $PSScriptRoot          # monitoring-platform\
 $Python = Join-Path $Server ".venv\Scripts\python.exe"
-$Certs = Join-Path $Root "monitoring-platform\certs"
+$Certs = Join-Path $Server "certs"
 $Cert = Join-Path $Certs "cert.pem"
 $Key = Join-Path $Certs "key.pem"
 $Port = 8443
@@ -31,7 +30,7 @@ if (-not $needsCert -and (Test-Path $openssl)) {
 }
 if ($needsCert) {
     Write-Host "Creating the local development certificate authority and server certificate..."
-    & (Join-Path $Root "scripts\make_demo_cert.ps1")
+    & (Join-Path $PSScriptRoot "make_demo_cert.ps1")
     if ($LASTEXITCODE -ne 0) { throw "Creating the local certificate failed." }
 }
 

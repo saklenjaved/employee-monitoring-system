@@ -6,10 +6,10 @@ Date: 2026-11-02. Scope: the repository at `D:\my_projects\windows-agent`, as fo
 
 | Part | Location | State |
 |---|---|---|
-| Windows agent (POC) | `winagent/`, `tests/`, `scripts/`, `build.ps1`, `winagent.spec` | Complete POC. Already at the project root. No separate folder to merge. |
+| Windows agent (POC) | `agent/` (`winagent/`, `tests/`, `scripts/`, `build.ps1`) | Complete POC. Moved from the project root into `agent/` on 2026-12-05. |
 | Django platform | `backend/` | Most of Phases 1 to 6 of `docs/roadmap.md` present: accounts, organizations, access control, workforce, devices, monitoring, productivity, analytics, screenshots, audit. |
 | Platform TAD | `docs/TAD.md` (was the agent TAD) | Replaced this session with the platform TAD converted from the attached docx. The agent TAD is kept as `docs/TAD-windows-agent.md`. |
-| Agent plan | `docs/agent-implementation-plan.md` (was `implementation-plan.md`) | Renamed to avoid clashing with the platform plan. |
+| Agent plan | `docs/agent-implementation-plan.md` (was `implementation-plan.md`) | Renamed to avoid clashing with the platform plan. Later removed as a finished plan (2026-12-05). |
 | Rules and skills | `.claude/rules/`, `.claude/skills/`, `.claude/agents/` | Present and consistent with `CLAUDE.md`. |
 
 ## Baseline (before changes)

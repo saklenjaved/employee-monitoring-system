@@ -327,5 +327,5 @@ MONITORING_APPROVAL_TIMEOUT_SECONDS = 24 * 60 * 60
 SETUP_WINDOW_MINUTES = 30  # how long an Admin's "Start Monitoring Setup" lets the employee approve a PC
 PAIRING_REQUEST_MINUTES = 10  # how long a PC's pairing request waits for approval
 
-# The built installer (build.ps1 copies it here). Served only to logged-in users, never as a public static file. Unsigned unless build.ps1 signed it.
+# The built installer (agent/build.ps1 copies it here). Served only to logged-in users, never as a public static file. Unsigned unless agent/build.ps1 signed it.
 AGENT_INSTALLER_PATH = os.environ.get("AGENT_INSTALLER_PATH", str(BASE_DIR / "agent_dist" / "WinAgentSetup.exe"))

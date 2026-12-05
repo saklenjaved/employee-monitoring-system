@@ -1,6 +1,6 @@
 # WinAgent: IT deployment (silent, no employee action)
 
-Status: installer script written (`installer/winagent.iss`). Not compiled or tested yet. Unsigned until code
+Status: installer script written (`agent/installer/winagent.iss`). Not compiled or tested yet. Unsigned until code
 signing is decided (TAD 13).
 
 ## What the employee does
@@ -9,19 +9,21 @@ employee, the employee sees one **Approve** button on their dashboard, enters th
 Monitoring then starts in the background. No code, no window, no terminal.
 
 ## Build the installer (once, on a build machine)
-1. Run `build.ps1` in the project root. This tests the agent and creates `dist\winagent\`.
-2. Install Inno Setup 6, then compile: `ISCC.exe installer\winagent.iss`.
-3. The result is `dist\WinAgentSetup-0.1.0.exe`.
+1. Run `agent\build.ps1`. This tests the agent and creates `agent\dist\winagent\`.
+2. Install Inno Setup 6 first. `build.ps1` compiles `agent\installer\winagent.iss` with it.
+3. The result is `agent\dist\WinAgentSetup-0.1.0.exe`.
 
 ## Silent install command
 Run it in the employee's own user session (the install is per user, with no admin rights):
 
 ```bash
-WinAgentSetup-0.1.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /APIURL=https://monitoring.example.com/api/agent/v1
+WinAgentSetup-0.1.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /APIURL=https://monitoring.example.com/api/agent/v1 /ORGTOKEN=<token>
 ```
 
+`/ORGTOKEN` is required. It is the organization's installer token. An Admin creates it on the Deployment page (`/devices/deployment/`), or an operator runs `python manage.py issue_enrollment_token --org "Name"`. A new token replaces the old one and is shown only once.
+
 Add `/CAFILE=C:\path\to\company-ca.pem` only when the server uses a private certificate authority.
-`/APIURL` must be HTTPS. Without it the installer does nothing and reports an error.
+`/APIURL` must be HTTPS. Without `/APIURL` or `/ORGTOKEN` the installer does nothing and reports an error.
 
 ## What the installer does
 - Copies WinAgent to `%LOCALAPPDATA%\WinAgent\app`. No admin rights, no UAC prompt.
@@ -51,7 +53,7 @@ In the Admin dashboard, open **Deployment** in the sidebar. It shows the install
 
 ## Build and code signing
 
-`build.ps1` does the whole build: tests, PyInstaller, Inno Setup, and a copy of the installer to `monitoring-platform\agent_dist\WinAgentSetup.exe`, where the Admin Deployment page serves it (to logged-in Admins only). `build.ps1 -CheckOnly` checks the tools and signing settings without building.
+`agent\build.ps1` does the whole build: tests, PyInstaller, Inno Setup, and a copy of the installer to `monitoring-platform\agent_dist\WinAgentSetup.exe`, where the Admin Deployment page serves it (to logged-in Admins only). `build.ps1 -CheckOnly` checks the tools and signing settings without building.
 
 To sign `winagent.exe` and the installer, set these environment variables before the build:
 

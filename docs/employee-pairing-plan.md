@@ -1,6 +1,11 @@
 # Employee pairing and silent install plan
 
-Status: approved workflow. Implementation not started. Decisions marked "default" can be changed.
+Status: **implemented.** This was the design plan. The code differs from it in these ways:
+
+- The installer carries a secret: the organization's enrollment token (`/ORGTOKEN`), or an employee's own token inside a personal install package. See `devices/pairing.py` and `docs/it-deployment.md`.
+- The monitoring PIN was dropped. The employee starts monitoring with a consent step on the dashboard instead.
+
+Decisions marked "default" can still be changed.
 
 ## Workflow (no terminal, no codes typed by the employee)
 

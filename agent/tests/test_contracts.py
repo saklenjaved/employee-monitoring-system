@@ -11,7 +11,7 @@ import yaml
 
 from winagent.events import Event, to_wire
 
-DOCS = Path(__file__).resolve().parent.parent / "docs"
+DOCS = Path(__file__).resolve().parents[2] / "docs"
 SIX_PATHS = {
     "/devices/register/": "post",
     "/config/": "get",

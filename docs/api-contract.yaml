@@ -3,8 +3,7 @@ info:
   title: Windows Agent API (TAD section 10)
   version: 0.1.0
   description: |
-    Six agent-facing capabilities exposed by the existing Django REST Framework backend.
-    Proposed contract for the POC. The backend team must confirm paths and shapes before integration.
+    Nine agent-facing endpoints exposed by the Django REST Framework backend (devices/api_urls.py).
     Ownership rule: the server resolves organization and employee from the device credential.
     Any organization_id or employee_id sent by the agent is ignored and must not be trusted.
 servers:
@@ -248,7 +247,7 @@ components:
     deviceBearer:
       type: http
       scheme: bearer
-      description: Device credential issued at registration. Short-lived; rotated by re-registration.
+      description: Device credential issued at registration or pairing. Short-lived; the agent renews it with POST /devices/credential/renew/ before it expires.
   responses:
     Error:
       description: Error envelope. Never echoes tokens or signed URLs.
@@ -407,7 +406,7 @@ components:
         monitoring_start_id: { type: string, format: uuid, nullable: true }
         # The focused app, sent only while monitoring is active. Never background processes.
         focus_app: { type: string, maxLength: 128 }
-        # The focused window title. Sent only when the Admin allows window titles and the title is not blocked.
+        # The focused window title. Sent only when the agent config allows titles (capture_window_title) and no excluded keyword matches.
         focus_title: { type: string, maxLength: 256 }
     HeartbeatResponse:
       type: object

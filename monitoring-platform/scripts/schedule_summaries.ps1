@@ -10,7 +10,7 @@ param([switch]$Remove)
 
 $ErrorActionPreference = "Stop"
 $TaskName = "WinAgent-BuildSummaries"
-$Server = Split-Path -Parent $PSScriptRoot          # ...\server
+$Server = Split-Path -Parent $PSScriptRoot          # monitoring-platform\
 $Python = Join-Path $Server ".venv\Scripts\python.exe"
 
 if ($Remove) {

@@ -1,6 +1,6 @@
 # Test plan
 
-> Note: this is the plan from the first build. The current layout is `winagent/` at the project root (not `src/`). The current defaults are in `docs/open-decisions.md`, and coverage is in `docs/tad-coverage.md`.
+> Note: this is the plan from the first build. The current layout is `agent/winagent/` (not `src/`). The current defaults are in `docs/open-decisions.md`, and coverage is in `docs/tad-coverage.md`.
 
 Run the automated suite on any OS (Windows-only calls are faked):
 

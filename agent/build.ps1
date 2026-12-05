@@ -3,7 +3,7 @@
   Builds the Windows agent: PyInstaller exe, Inno Setup installer, optional code signing, and a copy for the server.
 
 .DESCRIPTION
-  Usage (from the project root, after creating .venv and installing with: pip install -e ".[dev]"):
+  Usage (from the agent folder, after creating agent\.venv and installing with: pip install -e ".[dev]"):
     powershell -ExecutionPolicy Bypass -File build.ps1
     powershell -ExecutionPolicy Bypass -File build.ps1 -CheckOnly     # check tools and signing settings, build nothing
     powershell -ExecutionPolicy Bypass -File build.ps1 -SkipTests
@@ -31,7 +31,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = $PSScriptRoot
+$Root = $PSScriptRoot                     # agent\
+$RepoRoot = Split-Path -Parent $Root      # the monorepo root, which holds monitoring-platform\
 Set-Location $Root
 
 function Stop-Build([string]$Message) {
@@ -153,7 +154,7 @@ $Installer = Join-Path $Root "dist\WinAgentSetup-$Version.exe"
 # AGENT_BASE_URL from monitoring-platform\.env, the same address the server uses. A build with no address is refused,
 # so an installer that asks for /APIURL is never released by mistake.
 function Get-ServerSetting([string]$Name) {
-    $EnvFile = Join-Path $Root "monitoring-platform\.env"
+    $EnvFile = Join-Path $RepoRoot "monitoring-platform\.env"
     if (-not (Test-Path -LiteralPath $EnvFile -PathType Leaf)) { return "" }
     $Line = Get-Content -LiteralPath $EnvFile | Where-Object { $_ -match "^\s*$Name\s*=" } | Select-Object -First 1
     if (-not $Line) { return "" }
@@ -171,7 +172,7 @@ if (-not $ApiUrl) {
     # A local CA file belongs to the local server, so it is read from .env only together with that address.
     $LocalCa = Get-ServerSetting "AGENT_CA_BUNDLE"
     if (-not $CaFile -and $LocalCa) {
-        if (-not [IO.Path]::IsPathRooted($LocalCa)) { $LocalCa = Join-Path $Root $LocalCa }
+        if (-not [IO.Path]::IsPathRooted($LocalCa)) { $LocalCa = Join-Path $RepoRoot $LocalCa }
         $CaFile = [IO.Path]::GetFullPath($LocalCa)
         if (-not (Test-Path -LiteralPath $CaFile -PathType Leaf)) { Stop-Build "AGENT_CA_BUNDLE points to '$CaFile', but that file does not exist" }
     }
@@ -196,7 +197,7 @@ Sign-File $Installer
 
 # --- 5. Copy for the server and package --------------------------------------------------------
 
-$ServerDir = Join-Path $Root "monitoring-platform\agent_dist"
+$ServerDir = Join-Path $RepoRoot "monitoring-platform\agent_dist"
 New-Item -ItemType Directory -Force -Path $ServerDir | Out-Null
 $ServerCopy = Join-Path $ServerDir "WinAgentSetup.exe"
 Copy-Item -LiteralPath $Installer -Destination $ServerCopy -Force

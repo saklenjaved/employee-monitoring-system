@@ -10,8 +10,8 @@
 # Needs openssl (Git for Windows ships one).
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $PSScriptRoot
-$Certs = Join-Path $Root "monitoring-platform\certs"
+$Server = Split-Path -Parent $PSScriptRoot          # monitoring-platform\
+$Certs = Join-Path $Server "certs"
 New-Item -ItemType Directory -Force -Path $Certs | Out-Null
 
 $openssl = (Get-Command openssl -ErrorAction SilentlyContinue).Source
