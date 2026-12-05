@@ -11,7 +11,7 @@ import yaml
 
 from winagent.events import Event, to_wire
 
-DOCS = Path(__file__).resolve().parents[2] / "docs"
+CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
 SIX_PATHS = {
     "/devices/register/": "post",
     "/config/": "get",
@@ -20,7 +20,7 @@ SIX_PATHS = {
     "/screenshots/{screenshot_id}/complete/": "post",
     "/heartbeat/": "post",
 }
-# Pairing (docs/employee-pairing-plan.md): a PC with no credential yet asks to connect. These two calls
+# Pairing (docs/architecture-and-features.md, section 5.3): a PC with no credential yet asks to connect. These two calls
 # carry no device credential by design. They are protected by a secret poll token and rate limits.
 PAIRING_PATHS = {"/pairing/requests/", "/pairing/requests/{request_id}/"}
 PRE_CREDENTIAL_PATHS = PAIRING_PATHS | {"/devices/register/"}
@@ -29,12 +29,12 @@ T =datetime(2026, 11, 1, 9, 0, 30, tzinfo=timezone.utc)
 
 @pytest.fixture(scope="module")
 def contract():
-    return yaml.safe_load((DOCS / "api-contract.yaml").read_text(encoding="utf-8"))
+    return yaml.safe_load((CONTRACTS / "api-contract.yaml").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
 def schema():
-    return json.loads((DOCS / "event-schema.json").read_text(encoding="utf-8"))
+    return json.loads((CONTRACTS / "event-schema.json").read_text(encoding="utf-8"))
 
 
 def test_contract_has_exactly_the_six_tad_capabilities(contract):

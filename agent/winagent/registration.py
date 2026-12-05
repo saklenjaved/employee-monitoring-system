@@ -1,7 +1,7 @@
 """Device registration (TAD 7). Stores the issued credential encrypted at rest.
 
 Open decision (TAD 7 and 13): registration code vs. employee sign-in. This POC implements the
-registration-code path only. It is an assumption and is listed in docs/open-decisions.md.
+registration-code path only. It is an assumption and is listed in docs/architecture-and-features.md, section 9.
 """
 
 from __future__ import annotations

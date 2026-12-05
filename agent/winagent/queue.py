@@ -1,7 +1,7 @@
 """Bounded event queue behind an interface (TAD 5.1, 5.2, 11).
 
 The POC uses the in-memory implementation only. Offline buffering is not approved (TAD 13),
-so events are lost on process exit. This is a recorded gap (docs/open-decisions.md, ADR 0003).
+so events are lost on process exit. This is a recorded gap (docs/architecture-and-features.md, section 9).
 A SQLite implementation can be added behind the same Protocol later, once approved.
 """
 

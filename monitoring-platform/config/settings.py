@@ -243,7 +243,7 @@ LOGGING = {
     "root": {"handlers": ["console"], "level": "WARNING"},
 }
 
-# Agent API (docs/api-contract.yaml). Each API view lists its own authentication.
+# Agent API (contracts/api-contract.yaml). Each API view lists its own authentication.
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
@@ -323,7 +323,7 @@ MONITORING_START_TIMEOUT_SECONDS = 10 * 60
 MONITORING_APPROVAL_TIMEOUT_SECONDS = 24 * 60 * 60
 # How long a confirmed monitoring start collects is set by the Admin in Screenshot settings (monitoring_minutes).
 
-# Employee pairing (docs/employee-pairing-plan.md). Both values are defaults to confirm.
+# Employee pairing (docs/architecture-and-features.md, section 5.3). Both values are defaults to confirm.
 SETUP_WINDOW_MINUTES = 30  # how long an Admin's "Start Monitoring Setup" lets the employee approve a PC
 PAIRING_REQUEST_MINUTES = 10  # how long a PC's pairing request waits for approval
 

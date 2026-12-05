@@ -37,6 +37,6 @@ testpaths = ["tests"]
 # mock_backend/ is a local dev tool and is not installed, so tests import it from this folder.
 pythonpath = ["."]
 markers = [
-    "windows_manual: needs a real Windows machine; deselected in CI (see docs/test-plan.md)",
+    "windows_manual: needs a real Windows machine; deselected in CI (see docs/architecture-and-features.md, section 11.3)",
 ]
 addopts = "-m 'not windows_manual'"

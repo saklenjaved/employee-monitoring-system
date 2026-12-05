@@ -11,7 +11,7 @@ Check every change against:
 3. **Audit.** Screenshot view and download, policy changes, permission changes, classification changes and organization actions write audit entries. See [[audit-sensitive-actions]].
 4. **Lookups.** Records are looked up by ID and organization together. A lookup by ID alone is a finding.
 5. **Input.** Unexpected fields are rejected. Client-sent `organization_id` or `employee_id` are never trusted.
-6. **Contract.** Endpoint changes are reflected in `docs/api-contract.yaml`. See [[api-contract-sync]].
+6. **Contract.** Endpoint changes are reflected in `contracts/api-contract.yaml`. See [[api-contract-sync]].
 7. **Tests.** A cross-organization test exists for the change. See the `tenant-isolation-tests` skill.
 
 Report format:

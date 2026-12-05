@@ -1,4 +1,4 @@
-"""The six agent API capabilities (TAD 10). Paths and shapes follow docs/api-contract.yaml.
+"""The six agent API capabilities (TAD 10). Paths and shapes follow contracts/api-contract.yaml.
 
 Ownership rule: no request ever carries organization_id or employee_id. The server
 resolves both from the device credential.

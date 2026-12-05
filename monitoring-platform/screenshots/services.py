@@ -130,7 +130,7 @@ def is_excluded(user):
 
 
 def agent_screenshot_policy(device):
-    """The screenshots part of the policy that a device downloads (docs/api-contract.yaml)."""
+    """The screenshots part of the policy that a device downloads (contracts/api-contract.yaml)."""
     policy = ScreenshotPolicy.objects.filter(organization=device.organization).first()
     if policy is None or not policy.is_active or is_excluded(device.user):
         return {"enabled": False}

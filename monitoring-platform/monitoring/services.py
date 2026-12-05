@@ -95,7 +95,7 @@ def update_policy(actor, organization, values):
 
 
 def policy_for_agent(organization):
-    """The policy as the Windows agent expects it (docs/api-contract.yaml, PolicyResponse)."""
+    """The policy as the Windows agent expects it (contracts/api-contract.yaml, PolicyResponse)."""
     policy = get_policy(organization)
     return {
         "policy_version": str(policy.version),

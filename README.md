@@ -6,9 +6,10 @@ A monorepo with two parts that talk over HTTPS:
 |---|---|---|
 | `monitoring-platform/` | Django web app and agent API. PostgreSQL in production, private S3 for screenshots. | `monitoring-platform/README.md` |
 | `agent/` | WinAgent, the Python agent that runs on employees' Windows PCs. | `agent/README.md` |
-| `docs/` | Shared docs: the TADs, the agent API contract (`api-contract.yaml`), the event schema, ADRs and deployment notes. | `docs/TAD.md` |
+| `docs/` | Three files: `architecture-and-features.md` (start here), `action-log.md` (what we did and why), `todo.md` (the backlog). | `docs/architecture-and-features.md` |
+| `contracts/` | Machine-readable agent API contract (`api-contract.yaml`) and event schema (`event-schema.json`). The agent tests load them. | `contracts/api-contract.yaml` |
 
-**Status:** proof of concept. The open decisions are in `docs/open-decisions.md`.
+**Status:** proof of concept. The open decisions are in `docs/architecture-and-features.md, section 9`.
 
 ## Privacy limits
 
@@ -40,7 +41,7 @@ Running the agent itself needs Windows. See `agent/README.md`.
 
 ## Contract between the two halves
 
-The agent depends on `docs/api-contract.yaml` and `docs/event-schema.json`. Any change to an agent endpoint updates the contract in the same change. The agent tests (`agent/tests/test_contracts.py`) check it; the platform tests do not read it yet.
+The agent depends on `contracts/api-contract.yaml` and `contracts/event-schema.json`. Any change to an agent endpoint updates the contract in the same change. The agent tests (`agent/tests/test_contracts.py`) check it; the platform tests do not read it yet.
 
 ## Project rules
 

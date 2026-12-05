@@ -1,4 +1,4 @@
-"""Checks one event from the agent against docs/event-schema.json.
+"""Checks one event from the agent against contracts/event-schema.json.
 
 Unknown fields are refused, so typed text or an organization/employee ID cannot
 slip in. Beyond the schema there are sanity limits (marked "default, to confirm")

@@ -1,6 +1,6 @@
 """Local mock backend for the Windows agent demo (HTTPS, stdlib only, no AWS).
 
-Implements the six capabilities in docs/api-contract.yaml under /api/agent/v1:
+Implements the six capabilities in contracts/api-contract.yaml under /api/agent/v1:
 registration, policy/config, event ingestion, screenshot upload authorization,
 screenshot completion, and heartbeat. Screenshot bytes go to local storage on disk
 (a stand-in for S3), never to an external service.
@@ -407,7 +407,7 @@ class _TooLarge(Exception):
     pass
 
 
-# Payload keys per event type, copied from docs/event-schema.json (additionalProperties: false).
+# Payload keys per event type, copied from contracts/event-schema.json (additionalProperties: false).
 PAYLOAD_RULES = {
     "app_focus": ({"process_name", "duration_seconds"}, {"process_name", "duration_seconds", "window_title"}),
     "activity_sample": ({"state", "idle_seconds", "sample_interval_seconds"}, {"state", "idle_seconds", "sample_interval_seconds"}),

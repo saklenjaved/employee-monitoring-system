@@ -1,8 +1,8 @@
 """Website monitor: interface and stub only (TAD 5.1, 13).
 
 Browser tracking method is not approved for v1, so this returns nothing. The event type
-`website_visit` is reserved in docs/event-schema.json but is never emitted by the POC.
-Replacing the stub requires the browser-support decision to be approved first (ADR 0006).
+`website_visit` is reserved in contracts/event-schema.json but is never emitted by the POC.
+Replacing the stub requires the browser-support decision to be approved first (ADR-6, docs/architecture-and-features.md section 4.3).
 """
 
 from __future__ import annotations

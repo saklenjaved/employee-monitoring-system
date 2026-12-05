@@ -1,6 +1,6 @@
 """Application monitor (TAD 5.1): foreground application and, if enabled, window title.
 
-Title capture is off by default because titles can contain private content (ADR 0005).
+Title capture is off by default because titles can contain private content (ADR-5, docs/architecture-and-features.md section 4.3).
 A failing sample is skipped and logged without content (TAD 5.1, add-agent-monitor skill).
 """
 

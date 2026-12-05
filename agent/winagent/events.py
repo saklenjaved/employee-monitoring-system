@@ -1,4 +1,4 @@
-"""Event model (TAD 8). Shape is defined in docs/event-schema.json.
+"""Event model (TAD 8). Shape is defined in contracts/event-schema.json.
 
 Every event has a UUID4 event_id made on the agent, and a UTC timestamp.
 Nothing here can carry typed text, and organization or employee ids are never added.

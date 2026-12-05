@@ -1,4 +1,4 @@
-"""Agent API: registration, policy, events, screenshots and heartbeat (docs/api-contract.yaml)."""
+"""Agent API: registration, policy, events, screenshots and heartbeat (contracts/api-contract.yaml)."""
 from django.conf import settings
 from rest_framework import exceptions, status
 from rest_framework.permissions import AllowAny, IsAuthenticated

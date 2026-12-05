@@ -1,0 +1,202 @@
+# Action log
+
+> An auditable record of what we (the team and Claude) did, **why** we did it, and what it changed. Read the last few entries before starting work. They tell you where we are and what was decided.
+>
+> Companion files: [architecture-and-features.md](architecture-and-features.md) (what the system is) and [todo.md](todo.md) (what is next).
+
+## How to write an entry
+
+- **Newest first.** Add a new entry at the top of the "Log" section.
+- **One entry per meaningful action or decision.** Examples: a feature built, a bug fixed, an investigation finished, a decision taken, files deleted or moved, a release, an environment change. Do not log trivial edits.
+- **Never edit or delete an old entry.** If an entry was wrong, add a new entry that corrects it and refers to the old ID. That keeps the log auditable.
+- **ID format:** `AL-YYYYMMDD-NN` (date plus a two-digit counter for that day).
+- **Never write secrets** (tokens, passwords, API keys, signed URLs) or personal data beyond what the work needs.
+
+### Entry template
+
+```markdown
+### AL-YYYYMMDD-NN · <short title>
+- **Date:** YYYY-MM-DD
+- **Who:** <person> / Claude / both. Say who asked and who did the work.
+- **Type:** Decision | Feature | Fix | Investigation | Cleanup | Docs | Release | Environment
+- **Ticket:** <todo ID, or "none">
+- **Why:** the problem or goal, in one or two sentences. This is the most important field.
+- **What:** what was done. Name files and commands.
+- **Decision:** what was decided and by whom, if anything. "None" otherwise.
+- **Verification:** how we know it works (tests run and their result, manual check). Say "not verified" plainly when that is true.
+- **Follow-ups:** new or changed todo IDs.
+```
+
+`Who` names come from the git history or from the person who made the request. Entries before 2026-12-05 were rebuilt afterwards from git history and the old documents. They are marked *(reconstructed)*.
+
+---
+
+## Log
+
+### AL-20261205-07 · Docs restructured into three files; contracts moved
+- **Date:** 2026-12-05
+- **Who:** Irfan (asked and decided). Claude (did the work).
+- **Type:** Docs, Decision
+- **Ticket:** none
+- **Why:** `docs/` had grown to more than 20 overlapping files (two TADs, nine ADRs, plans, test plans, audits, flow reviews). Some contradicted each other, and nobody knew where to start. We want one starting point, one auditable history and one backlog.
+- **What:**
+  - Created [architecture-and-features.md](architecture-and-features.md), merging both TADs, ADRs 0001, 0002, 0004, 0005, 0006, 0008, 0009, `open-decisions.md`, `roadmap.md`, `employee-pairing-plan.md`, `it-deployment.md`, `manual-test-plan.md` and `user-flows.md`.
+  - Created this action log, backfilled from git history.
+  - Rewrote [todo.md](todo.md) as the backlog (epics and tickets), merging the old `todo.md`, `user-flow-improvements.md`, the open roadmap phases and every open decision.
+  - Moved `docs/api-contract.yaml` and `docs/event-schema.json` to `contracts/`. Updated the agent tests, code comments, READMEs, `CLAUDE.md`, rules, skills and the reviewer agent to the new paths.
+  - Deleted every other file in `docs/`, including `tad-assets/` (the three TAD figures; the flows they drew are described in the architecture file, section 5).
+- **Decision:** Irfan: `docs/` holds exactly three Markdown files. The contracts are machine-readable and loaded by tests, so they move to `contracts/` instead of being deleted. Files are named `architecture-and-features.md` and `action-log.md` (kebab case, no spaces).
+- **Contradictions fixed while merging:**
+  - Screenshots: ADR 0004 (server policy is the only switch) wins over `open-decisions.md` ("needs both the local and policy flag").
+  - Registration: pairing replaced the registration code.
+  - Installer: Inno Setup is chosen.
+  - Devices per employee: the product owner's "several devices" wins over the POC default "one", recorded as DEC-07.
+- **Verification:** search for references to the deleted files: none left. Every relative link and anchor in the three docs resolves. Agent suite: 220 passed, 5 skipped (in a temporary venv; `agent/.venv` still does not exist). Platform suite: 1,012 passed.
+- **Follow-ups:** DOC-1 (`queue.py` docstring is out of date), DEC-07.
+
+### AL-20261205-06 · Five superseded docs deleted
+- **Date:** 2026-12-05
+- **Who:** Irfan (asked). Claude (did the work).
+- **Type:** Cleanup
+- **Ticket:** none
+- **Why:** an overview of `docs/` found five files that were superseded or stale: ADR 0003 (in-memory queue, replaced by SQLite), ADR 0007 (registration code, replaced by pairing), `audit.md` (snapshot from 2026-11-02), `test-plan.md` (first-build plan, old layout) and `tad-coverage.md` (it said there was no installer).
+- **What:** `git rm` of the five files. Repointed `agent/pyproject.toml`, `agent/tests/test_windows_manual.py`, `agent/tests/test_performance.py`, `agent/winagent/queue.py` and `docs/open-decisions.md` to files that still exist.
+- **Decision:** Irfan: delete them.
+- **Verification:** no references left. The edited files parse (`py_compile`, `tomllib`). Agent tests not run (no venv).
+- **Follow-ups:** superseded by AL-20261205-07.
+
+### AL-20261205-05 · Overview of the docs folder
+- **Date:** 2026-12-05
+- **Who:** Irfan (asked). Claude (did the work).
+- **Type:** Investigation
+- **Ticket:** none
+- **Why:** to decide which documents are still needed.
+- **What:** read all 27 items in `docs/` and checked which code, tests, rules and READMEs refer to each. Sorted them into 17 "needed" and 10 "not needed". Found three stale lines in "needed" docs (screenshot switch, registration default, installer).
+- **Decision:** none at the time (it led to AL-06 and AL-07).
+- **Verification:** n/a (read-only).
+- **Follow-ups:** none.
+
+### AL-20261205-04 · Agent moved into `agent/`, docs refreshed, user-flow review and to-do *(reconstructed)*
+- **Date:** 2026-12-05
+- **Who:** Irfan Kungda (commit `af8bcc9`), working with Claude.
+- **Type:** Cleanup, Investigation, Docs
+- **Ticket:** none
+- **Why:** the agent sat at the repository root next to `monitoring-platform/`. It was hard to tell which files belonged to which part, and the docs had drifted from the code.
+- **What:**
+  - Moved `winagent/`, `tests/`, `installer/`, `build.ps1` and related files into `agent/`. Removed `requirements.txt` and `start_winagent.bat`.
+  - Fixed the stale ADRs, `api-contract.yaml`, `it-deployment.md` and `employee-pairing-plan.md`.
+  - Wrote `user-flows.md` (every persona flow, traced from the code) and `user-flow-improvements.md` (the X, SA, A, M and E proposals with priorities).
+  - Wrote `todo.md`.
+- **Decision:** agent work happens in `agent/` with its own `.venv`.
+- **Verification:** agent suite 220 passed, platform suite 1,012 passed. The Windows scripts (`build.ps1`, installer, `scripts/*.ps1`) could **not** be run on the Mac after the path changes (REL-1).
+- **Follow-ups:** everything in the todo at that time.
+
+### AL-20261205-03 · Admin invitation email failure investigated *(reconstructed)*
+- **Date:** 2026-12-05
+- **Who:** Irfan, with Claude.
+- **Type:** Investigation, Environment
+- **Ticket:** ENV-1, ENV-2, ENV-3, ENV-4
+- **Why:** Admin invitation emails were not arriving.
+- **What:**
+  - Found a typo in `.env` (`BREVO_API_Key` instead of `BREVO_API_KEY`), so the server fell back to SMTP. Fixed it, and the server now uses `config.brevo_email.BrevoEmailBackend`.
+  - Found that the Mac's hostname `Irfan's-MacBook-Pro` contains an apostrophe, which makes Gmail SMTP drop the `EHLO`.
+- **Decision:** none.
+- **Verification:** not verified. Brevo refused read-only account lookups with 403, so it is unknown whether the restricted key can send.
+- **Follow-ups:** ENV-1 (confirm Brevo sends), ENV-2 (hostname), ENV-3 (safe EHLO backend), ENV-4 (better failure message).
+
+### AL-20261205-02 · Local Django server setup *(reconstructed)*
+- **Date:** 2026-12-05
+- **Who:** Irfan, with Claude.
+- **Type:** Environment
+- **Ticket:** ENV-5
+- **Why:** to run the platform locally on the Mac.
+- **What:** set up `monitoring-platform/.venv` and ran `manage.py runserver`. The server was later stopped from outside.
+- **Verification:** n/a.
+- **Follow-ups:** ENV-5.
+
+### AL-20261126-01 · Installation, dashboard and IST changes *(reconstructed)*
+- **Date:** 2026-11-26
+- **Who:** saklen (commits `012436a`, `092fa8a`, `3e648ef`, `62142dc`, `38807b2`)
+- **Type:** Feature, Fix
+- **Ticket:** none
+- **Why:** to make the install-to-monitoring flow work end to end and the dashboards usable.
+- **What:**
+  - Showed all times in IST.
+  - Revoke, deactivate and reactivate now reset the whole setup.
+  - The installer opens the dashboard after install.
+  - Added the employee monitoring page and Admin actions.
+  - Activation now signs employees and Admins in.
+  - UI consistency pass. Fixed WinAgent installation and the employee dashboard flow.
+- **Decision:** display time zone fixed to IST. Later found to clash with the UTC policy default (X2).
+- **Verification:** not recorded.
+- **Follow-ups:** X2, A11.
+
+### AL-20261124-01 · Activation email diagnostics and password toggle *(reconstructed)*
+- **Date:** 2026-11-24
+- **Who:** saklen (`fe65f8e`, `a607fc7`)
+- **Type:** Fix, Feature
+- **What:** log the full traceback when an activation email fails. Add a show/hide toggle to password fields.
+
+### AL-20261123-01 · Super Admin pages, audit deletion, screenshot controls *(reconstructed)*
+- **Date:** 2026-11-23
+- **Who:** saklen (`d2066bc`, `bc2864e`)
+- **Type:** Feature, Decision
+- **What:**
+  - The same email can exist in several organizations.
+  - Super Admin audit deletion with a permanent `AuditDeletion` record.
+  - Admins page, organization pages, role redirect.
+  - Employee profile data. Screenshot duration and ON/OFF control. Screenshot time zone. Agent screenshot fixes.
+- **Decision:** the Super Admin decided that only the Super Admin may delete audit entries, and only through `audit.services.delete_entries`. Recorded in `.claude/rules/audit-sensitive-actions.md`.
+
+### AL-20261122-01 · Render preparation and first Super Admin from env *(reconstructed)*
+- **Date:** 2026-11-22
+- **Who:** saklen (`c75cfc6`, `b2e0bd1`)
+- **Type:** Environment, Feature
+- **What:** prepared the Django project for Render. Added `create_initial_superadmin`, which reads `INITIAL_SUPERADMIN_*` on start.
+
+### AL-20261121-01 · Platform, agent and installer added *(reconstructed)*
+- **Date:** 2026-11-20 to 2026-11-21
+- **Who:** saklen (`aee7af5`, `71e9ad1`, `44984fd`)
+- **Type:** Feature
+- **What:**
+  - Django platform (Phases 0–7 of the old roadmap: accounts, organizations, access control, workforce, devices, monitoring, productivity, analytics, screenshots, audit).
+  - Employee pairing with password approval (the monitoring PIN was dropped for a consent step).
+  - Per-user Inno Setup installer.
+- **Decision:** pairing replaces the registration code. Installer: Inno Setup, per user.
+
+### AL-20261102-02 · Platform audit and dynamic UI *(reconstructed)*
+- **Date:** 2026-11-02
+- **Who:** team, with Claude.
+- **Type:** Investigation, Fix, Feature
+- **What:**
+  - Baseline: 516 tests with 15 errors, all from stale `User.profile` lookups. Fixed them with per-organization `EmployeeProfile` lookups.
+  - Added `seed_demo`. Added the HTMX live panel, Chart.js trend charts, live list filtering and toasts.
+  - Tests: 533 passing.
+- **Gaps recorded:** attendance, reports, notifications, integrations, goals and the Chrome extension were not built. Layout at phone width not checked. Chart.js and HTMX were loaded from a CDN.
+- **Follow-ups:** ROAD-*, X12, OPS-4.
+
+### AL-20261102-01 · Platform roadmap and Claude project rules *(reconstructed)*
+- **Date:** 2026-11-02
+- **Who:** saklen (`61be542`)
+- **Type:** Decision, Docs
+- **What:** wrote the platform roadmap (phases 0–11) and the `.claude/` rules, skills and reviewer agents.
+- **Decision:** the product owner confirmed:
+  - Backend in this repository.
+  - Idle time only.
+  - Website events accepted now, with the Chrome extension later.
+  - Screenshot access for Admin and permitted Managers only, download by permission, all audited.
+  - Screenshot settings have no default.
+  - Several devices per employee.
+  - The first-release P1 list.
+  - Integrations deferred.
+  - Email and password login without MFA.
+  - Docker locally, EC2 later.
+
+### AL-20261101-01 · Windows agent POC created *(reconstructed)*
+- **Date:** 2026-11-01
+- **Who:** saklen (`06bcc8b`)
+- **Type:** Feature, Decision
+- **What:**
+  - Python agent: launcher, DPAPI credential, app and activity monitors, website stub, screenshot manager, sync with retries and deduplication, health and logs, tray.
+  - Mock backend over HTTPS. 127 tests.
+- **Decision:** ADRs 0001–0009, now summarized in [architecture-and-features.md section 4.3](architecture-and-features.md#43-agent-technical-decisions-formerly-adrs).

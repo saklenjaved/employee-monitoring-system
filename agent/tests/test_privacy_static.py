@@ -50,7 +50,7 @@ def _property_names(node, found):
 def test_event_schema_has_no_text_or_ownership_fields():
     import json
 
-    schema_path = Path(__file__).resolve().parents[2] / "docs" / "event-schema.json"
+    schema_path = Path(__file__).resolve().parents[2] / "contracts" / "event-schema.json"
     names = {n.lower() for n in _property_names(json.loads(schema_path.read_text(encoding="utf-8")), set())}
     for banned in ("keystroke", "keys", "typed_text", "text", "clipboard", "organization_id", "employee_id"):
         assert banned not in names, f"schema must not define property {banned!r}"

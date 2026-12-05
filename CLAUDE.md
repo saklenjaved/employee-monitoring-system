@@ -2,7 +2,8 @@
 
 Python native Windows agent for the Employee Monitoring & Workforce Productivity System.
 
-- **Source of truth:** the Technical Architecture Document (TAD), "Windows Desktop Monitoring Agent" (working draft).
+- **Source of truth:** the Technical Architecture Documents (TAD, working drafts), summarized with every later decision in `docs/architecture-and-features.md`. Read it first for any task.
+- **Docs:** `docs/` holds exactly three files: `architecture-and-features.md` (start here), `action-log.md` (add an entry for every meaningful action or decision) and `todo.md` (the backlog). Do not add other files to `docs/`. The API contract and event schema are in `contracts/`.
 - **Backend:** Django REST Framework over HTTPS, in `monitoring-platform/` (see `monitoring-platform/README.md`). The agent is in `agent/` (package `agent/winagent/`). Both are maintained in this repo, and the agent changes when the API contract changes.
 - **Storage (backend side):** PostgreSQL for metadata, private Amazon S3 for screenshot images.
 

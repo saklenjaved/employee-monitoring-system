@@ -1,8 +1,8 @@
 # Employee Monitoring Platform: Django backend
 
-Django modular monolith (TAD section 3). The Windows agent in the parent folder is a separate, finished component. It talks to this backend through the API described in `../docs/api-contract.yaml`.
+Django modular monolith (TAD section 3). The Windows agent in the parent folder is a separate, finished component. It talks to this backend through the API described in `../contracts/api-contract.yaml`.
 
-Plan and phases: `../docs/roadmap.md`.
+Plan and phases: `../docs/todo.md`.
 
 ## Current status
 
@@ -74,7 +74,7 @@ Decisions marked "default, to confirm" (Phase 4):
 Known agent issue (not changed, the agent is finished): the agent schedules its samples by the server's sample interval, but labels each event with the interval from its local config file, and it uses the local idle threshold instead of the server's. When the two differ, an event claims the wrong duration. The summaries still count each moment once, but the totals follow what the agent claims. They are correct when the local config and the policy match, which is the default (30 s and 300 s).
 
 Phase 3 added `POST /api/agent/v1/events/batch/` and the `MonitoringEvent` model in `monitoring`:
-- Every event is checked against `docs/event-schema.json`. Unknown fields (for example typed text, `organization_id`) are refused, and refused events are reported in `rejected`.
+- Every event is checked against `contracts/event-schema.json`. Unknown fields (for example typed text, `organization_id`) are refused, and refused events are reported in `rejected`.
 - Organization and employee come from the device record. The event ID is unique per device, so a resent event is stored once and reported in `duplicates`.
 - Limits: 500 events and 2 MB per request (413 above that). These are defaults to confirm: a `captured_at` more than 10 minutes in the future or more than 30 days old is rejected, as are durations over 1 hour. A sample can cover at most one hour, and the daily totals look one hour past midnight to match.
 - Window titles are checked but NOT stored. Titles can hold document names or mail subjects and nothing uses them. Storing them needs an organization setting and a retention limit first (open decision).

@@ -1,4 +1,4 @@
-"""Connecting a new PC without a code (docs/employee-pairing-plan.md).
+"""Connecting a new PC without a code (docs/architecture-and-features.md, section 5.3).
 
 Flow: an Admin opens a setup window for an employee. The PC asks to connect and gets a pairing request
 with no account attached. While the window is open, the employee sees the waiting PC on their dashboard

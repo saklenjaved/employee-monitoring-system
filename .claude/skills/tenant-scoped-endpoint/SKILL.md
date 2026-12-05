@@ -13,7 +13,7 @@ Follow these steps in order. Do not skip any.
 4. **Validate input.** Use a serializer or form. Reject unknown or unexpected fields.
 5. **Do the work in a service function.** Keep the view short. See [[django-module-boundaries]].
 6. **Audit if sensitive.** Call the audit service for sensitive actions. See [[audit-sensitive-actions]].
-7. **Update the contract.** Change `docs/api-contract.yaml` in the same change. See [[api-contract-sync]].
+7. **Update the contract.** Change `contracts/api-contract.yaml` in the same change. See [[api-contract-sync]].
 8. **Write tests.** Cover the allowed case, a denied role, and another organization's record. Use the `tenant-isolation-tests` skill.
 
 ## Checks before finishing

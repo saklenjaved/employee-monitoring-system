@@ -1,4 +1,4 @@
-"""Mock backend tests over real local HTTPS (demo; TAD 10 six capabilities, contract in docs/api-contract.yaml).
+"""Mock backend tests over real local HTTPS (demo; TAD 10 six capabilities, contract in contracts/api-contract.yaml).
 
 A self-signed certificate is generated with openssl for the test run. If openssl is missing the tests are skipped.
 The agent's own HttpClient and AgentApi talk to the server, so the client code under test is the real code.

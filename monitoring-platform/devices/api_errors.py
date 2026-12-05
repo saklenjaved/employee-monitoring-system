@@ -1,4 +1,4 @@
-"""Error format for the agent API: {"code": "...", "detail": "..."} (docs/api-contract.yaml)."""
+"""Error format for the agent API: {"code": "...", "detail": "..."} (contracts/api-contract.yaml)."""
 from rest_framework import exceptions
 from rest_framework.views import exception_handler
 

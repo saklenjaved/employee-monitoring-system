@@ -1,4 +1,4 @@
-"""Connect this PC without a code (docs/employee-pairing-plan.md).
+"""Connect this PC without a code (docs/architecture-and-features.md, section 5.3).
 
 The agent asks the server for a pairing request and opens the employee's dashboard once. The employee
 approves the PC there with their password. The agent polls with its secret token until the credential

@@ -51,7 +51,7 @@ paths:
     post:
       summary: Activity ingestion (TAD 10, activity ingestion)
       description: |
-        Each event is checked against docs/event-schema.json. Beyond the schema, the Django backend
+        Each event is checked against contracts/event-schema.json. Beyond the schema, the Django backend
         also rejects a captured_at more than 10 minutes in the future or more than 30 days old,
         out-of-range numbers (a duration over 1 hour), a process_name that is not a plain file name,
         and a domain that is not a valid host name. Rejected events are listed in `rejected`
@@ -339,7 +339,7 @@ components:
           maxItems: 500
           items: { $ref: '#/components/schemas/Event' }
     Event:
-      description: Defined in docs/event-schema.json (Event). Repeated here for the endpoint.
+      description: Defined in contracts/event-schema.json (Event). Repeated here for the endpoint.
       type: object
       required: [event_id, event_type, captured_at, payload]
       additionalProperties: false

@@ -1,4 +1,4 @@
-"""Performance checks (TAD 12 'Performance'). Generous limits so CI does not flake. Real CPU and memory numbers are in docs/test-plan.md (manual P-items)."""
+"""Performance checks (TAD 12 'Performance'). Generous limits so CI does not flake. Real CPU and memory are checked by hand in docs/architecture-and-features.md, section 11.3 (M16)."""
 
 import time
 from datetime import datetime, timezone

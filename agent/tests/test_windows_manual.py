@@ -1,4 +1,4 @@
-"""Manual checks that need a real Windows machine (docs/test-plan.md, section M).
+"""Manual checks that need a real Windows machine (docs/architecture-and-features.md, section 11.3).
 
 Deselected by default (pyproject addopts). Run on a Windows 10 or 11 test device with:
   .venv\\Scripts\\python -m pytest -m windows_manual -v

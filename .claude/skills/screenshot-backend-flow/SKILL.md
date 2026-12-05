@@ -19,5 +19,5 @@ This is the server half of the flow in TAD section 7. The agent half is in the `
 - No image passes through the Django server.
 - Every view and download writes an audit entry.
 - Signed URLs and tokens are never logged.
-- The contract is updated in `docs/api-contract.yaml` (see [[api-contract-sync]]).
+- The contract is updated in `contracts/api-contract.yaml` (see [[api-contract-sync]]).
 - Run the `tenant-isolation-tests` skill, then have `backend-permission-reviewer` and `privacy-reviewer` check the change.

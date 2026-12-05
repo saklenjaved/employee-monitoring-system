@@ -1,8 +1,8 @@
 # WinAgent: Windows desktop monitoring agent
 
-The Python agent that runs on an employee's Windows PC. It follows the agent TAD in `../docs/TAD-windows-agent.md` and talks to the Django platform in `../monitoring-platform/` over HTTPS.
+The Python agent that runs on an employee's Windows PC. It follows the agent TAD in `../docs/architecture-and-features.md` and talks to the Django platform in `../monitoring-platform/` over HTTPS.
 
-**Status:** proof of concept. Several TAD 13 items are still open (see `../docs/open-decisions.md`). Code signing is a placeholder.
+**Status:** proof of concept. Several TAD 13 items are still open (see `../docs/architecture-and-features.md, section 9`). Code signing is a placeholder.
 
 ## What it does
 
@@ -41,11 +41,11 @@ py -3.14 -m venv .venv
 .venv\Scripts\python -m pytest -q
 ```
 
-Windows-only checks: `.venv\Scripts\python -m pytest -m windows_manual -v`. The manual checklist is in `../docs/manual-test-plan.md`.
+Windows-only checks: `.venv\Scripts\python -m pytest -m windows_manual -v`. The manual checklist is in `../docs/architecture-and-features.md, section 11.3`.
 
 ## Run against the real platform
 
-Start the platform and its HTTPS agent API as described in `../monitoring-platform/README.md`. Then build and install the agent from the Admin's Deployment page. See `../docs/it-deployment.md` for silent installs.
+Start the platform and its HTTPS agent API as described in `../monitoring-platform/README.md`. Then build and install the agent from the Admin's Deployment page. See `../docs/architecture-and-features.md, section 10` for silent installs.
 
 ## Run against the mock backend (development only)
 

@@ -1,6 +1,6 @@
 """Local configuration (TOML) with validation. TAD 5.1 local state store.
 
-Defaults follow the POC defaults in docs/open-decisions.md. The config file holds no secrets.
+Defaults follow the POC defaults in docs/architecture-and-features.md, section 9. The config file holds no secrets.
 """
 
 from __future__ import annotations
