@@ -24,6 +24,7 @@ The user gives the **WHAT** and the **HOW**. Claude does the rest: follow the `f
 - The server decides organization ownership. Never trust an `organization_id` or `employee_id` sent by the client.
 - Every query is scoped by organization and role, on the server.
 - Never log tokens, signed URLs, screenshot contents or unnecessary personal data.
+- Every code change ships with tests written to break it, and the changed lines reach 90% line-and-branch coverage. Never bypass the pre-commit gate (`--no-verify`).
 - Anything that depends on an open decision (architecture §9.3, tickets marked 🔒) waits for explicit approval.
 
 ## Commands
@@ -32,7 +33,8 @@ The user gives the **WHAT** and the **HOW**. Claude does the rest: follow the `f
 |---|---|
 | Backend tests | `cd monitoring-platform && .venv/bin/python manage.py test` |
 | Backend dev server | `cd monitoring-platform && .venv/bin/python manage.py runserver` |
-| Agent tests | `cd agent && .venv/bin/python -m pytest -q` (Windows: `.venv\Scripts\python`). `agent/.venv` may not exist yet (todo ENV-5): create it as in `agent/README.md`. |
+| Agent tests | `cd agent && .venv/bin/python -m pytest -q` (Windows: `.venv\Scripts\python`) |
+| Commit gate | `python3 scripts/check_change_coverage.py`. Runs automatically on `git commit` once `git config core.hooksPath .githooks` is set |
 
 More (HTTPS agent API, local S3, management commands) in architecture §10.3 and §11.1.
 
@@ -41,6 +43,7 @@ More (HTTPS agent API, local S3, management commands) in architecture §10.3 and
 - `.claude/rules/`: standing rules. They apply to every change.
 - `.claude/skills/`:
   - Workflow: `feature-workflow` (start of every task), `docs-sync` (end of every task).
+  - Tests: `adversarial-tests` (for every change), `commit-coverage-gate` (before every commit).
   - Backend: `tenant-scoped-endpoint` (endpoints, pages, dashboards), `django-app-module`, `tenant-isolation-tests`, `screenshot-backend-flow`, `backend-testing`.
   - Agent: `add-agent-monitor`, `screenshot-flow`, `testing-and-debugging`.
 - `.claude/agents/`: two reviewers that only report.

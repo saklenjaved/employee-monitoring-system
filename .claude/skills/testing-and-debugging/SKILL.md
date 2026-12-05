@@ -6,6 +6,8 @@ description: General approach for testing, reproducing and debugging problems in
 # Testing and debugging
 
 ## Testing
+Decide *what* to test with the `adversarial-tests` skill (find the loopholes first). The steps below are *how* on the agent.
+
 1. **Unit tests first.** Test logic without Windows. Replace the foreground-window reader, idle-time reader, screen capture and HTTP client with fakes.
 2. **Windows checks.** Run a small set on a real Windows machine for foreground window, idle time and capture. Mark these so they run separately from unit tests.
 3. **Network recovery.** Use a fake server that drops connections, returns errors and accepts duplicates. Check retries, backoff and no duplicates (see [[sync-and-idempotency]]).

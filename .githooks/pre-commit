@@ -1,0 +1,11 @@
+#!/bin/sh
+# Blocks the commit unless both test suites pass and the changed lines reach
+# 90% coverage. See .claude/skills/commit-coverage-gate/SKILL.md.
+# Enable once per clone:  git config core.hooksPath .githooks
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if command -v python3 >/dev/null 2>&1; then
+    PYTHON=python3
+else
+    PYTHON=python
+fi
+exec "$PYTHON" scripts/check_change_coverage.py

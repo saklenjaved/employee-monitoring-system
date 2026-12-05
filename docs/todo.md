@@ -107,7 +107,7 @@
 - **Acceptance:** the message appears on every invitation-send failure path.
 
 #### ENV-5 · Local dev server and agent venv
-`P2` · `Ops` · `S` · `Todo`
+`P2` · `Ops` · `S` · `Done` (agent venv created 2026-12-05, 220 passed; see AL-20261205-09)
 - **Why:** the dev server was stopped, and `agent/` has no `.venv`, so the agent tests could not run on 2026-12-05.
 - **What:**
   - Start the server: `cd monitoring-platform && .venv/bin/python manage.py runserver`
@@ -387,7 +387,7 @@ Track each one to a decision. Details and reasons are in architecture §9.3.
 #### OPS-1 · Continuous integration
 `P1` · `Ops` · `S` · `Todo`
 - **Why:** 1,232 tests protect tenant isolation and privacy only if they run on every push.
-- **Acceptance:** CI runs the agent suite (Linux, with fakes) and the platform suite on each push and pull request. A red build blocks merging.
+- **Acceptance:** CI runs the agent suite (Linux, with fakes) and the platform suite on each push and pull request. A red build blocks merging. CI also runs `scripts/check_change_coverage.py` against the pull request's changes, so the 90% changed-line gate cannot be skipped with `--no-verify`.
 
 #### OPS-2 · Dockerfile and Render configuration
 `P1` · `Ops` · `M` · `Todo`
@@ -414,6 +414,13 @@ Track each one to a decision. Details and reasons are in architecture §9.3.
 `P2` · `Tech-debt` · `S` · `Todo`
 - **Why:** the old roadmap listed temporary values used during development: screenshot interval 15 s (should be 600 s), code minimum 15 s (should be 60 s), policy refresh 60 s (should be 300 s). `config.example.toml` already shows `policy_refresh_seconds = 300`, but the rest is not confirmed.
 - **Acceptance:** a grep in `agent/winagent/` and `agent/mock_backend/` shows production values. The `config.py` validation minimums match architecture §8.4.
+
+#### TST-1 · Raise coverage of the weakest existing files
+`P2` · `Tech-debt` · `M` · `Todo`
+- **Why:** the pre-commit gate only measures new changes. Existing code with little or no coverage is where untested bugs already live, and the next small edit there will be blocked until tests exist.
+- **What:** write adversarial tests (skill `adversarial-tests`) for, in order: `accounts/transfers.py` (30%) and `workforce/lifecycle.py` (0%), unless CLN-1 deletes them; `organizations/management/commands/issue_enrollment_token.py` (0%); `analytics/management/commands/build_summaries.py` (59%); `accounts/backends.py` (67%). Agent: `__main__.py` (44%), `bootstrap.py` (40%), `connect_window.py` (31%), moving logic out of Windows-only code where needed.
+- **Acceptance:** each listed file is at 90% line-and-branch coverage or deleted, and every new test was checked to fail against a deliberate break.
+- **Where:** baseline in architecture §11.1 (2026-12-05: platform 93%, agent 78%).
 
 #### CLN-1 · Remove dead platform features
 `P2` · `Tech-debt` · `M` · `Todo` · Depends on: SA12

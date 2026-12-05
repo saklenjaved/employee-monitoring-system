@@ -40,6 +40,7 @@ Use the skill that matches the work:
 - An endpoint or event change updates `contracts/` in the same change ([[api-contract-sync]]).
 
 ## 6. Verify
+- Write tests with the `adversarial-tests` skill: their job is to break the change, not to pass. See [[test-every-change]].
 - Agent: the `testing-and-debugging` skill. Backend: the `backend-testing` skill.
 - Run the affected tests, then the whole suite for each half you touched.
 - If the change shows up in the web UI, check it in the running app when possible.
@@ -57,4 +58,4 @@ Use the skill that matches the work:
 - What changed and why, in a few lines, with file links.
 - Test and review results.
 - What is not done or not verified, and any decision the user still needs to make.
-- Do not commit or push unless the user asks.
+- Do not commit or push unless the user asks. When committing, pass the `commit-coverage-gate` skill first; never use `--no-verify`.

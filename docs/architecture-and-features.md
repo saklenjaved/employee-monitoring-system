@@ -545,9 +545,12 @@ Set before the build: `PFX_PATH`, `PFX_PASSWORD` (never printed), `TIMESTAMP_URL
 
 | Suite | Command | Last known result |
 |---|---|---|
-| Agent | `cd agent && .venv/bin/python -m pytest -q` (Windows: `.venv\Scripts\python`) | 220 passed (2026-12-05) |
+| Agent | `cd agent && .venv/bin/python -m pytest -q` (Windows: `.venv\Scripts\python`) | 220 passed, 5 skipped (2026-12-05). Coverage 78% line-and-branch; `platform_win.py` and `tray.py` are Windows-only (0% off Windows) |
 | Agent, Windows-only | `pytest -m windows_manual -v` on a real PC | M01–M06 passed on Windows 11 Pro (first build) |
-| Platform | `cd monitoring-platform && .venv/bin/python manage.py test` | 1,012 passed (2026-12-05) |
+| Platform | `cd monitoring-platform && .venv/bin/python manage.py test` | 1,012 passed (2026-12-05). Coverage 93% line-and-branch |
+| Commit gate | `python3 scripts/check_change_coverage.py` (runs from `.githooks/pre-commit`) | Runs the suite of each half a commit touches and blocks the commit if a test fails or the changed lines are under 90% covered |
+
+**Test policy.** Every change gets tests written to break it (rule `test-every-change.md`, skill `adversarial-tests`). The pre-commit hook blocks a commit when a test fails or the changed lines are under 90% line-and-branch coverage (skill `commit-coverage-gate`). Enable the hook once per clone with `git config core.hooksPath .githooks`. Weakest files today: todo TST-1.
 
 Important agent tests: `test_contracts.py` (code matches `contracts/`), `test_privacy_static.py` (no keyboard hooks, no forbidden fields), `test_network_recovery.py` (fake server that drops connections, no duplicates), `test_e2e.py` (the mock backend over real local HTTPS). The platform tests include tenant-isolation and role tests for each feature.
 

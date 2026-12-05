@@ -24,3 +24,8 @@ agent.log
 
 # macOS Finder files
 .DS_Store
+
+# Test coverage data
+.coverage
+.coverage.*
+htmlcov/

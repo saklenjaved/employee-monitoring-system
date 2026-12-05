@@ -12,6 +12,8 @@ description: Testing, reproducing and debugging problems in the Django backend (
 - Migrations: `.venv/bin/python manage.py makemigrations --check --dry-run` must report no changes before finishing.
 
 ## Writing tests
+Decide *what* to test with the `adversarial-tests` skill. This section is *how* in Django.
+
 1. **Tests live in each app's `tests/` package.** Reuse the helpers in `accounts/tests/factories.py` instead of building users and organizations by hand.
 2. **Test the service function first,** then the view. Keep each test to one behavior.
 3. **Every feature gets tenant and role tests.** Another organization's record returns "not found" or "forbidden" with no data, and each role sees only its scope. Use the `tenant-isolation-tests` skill.

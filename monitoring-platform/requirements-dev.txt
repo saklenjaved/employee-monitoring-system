@@ -1,3 +1,5 @@
 -r requirements.txt
 # A local stand-in for S3 (scripts/dev_s3.py). Development only.
 moto[server,s3]>=5
+# Test coverage, used by the pre-commit gate (scripts/check_change_coverage.py).
+coverage>=7.6,<8
