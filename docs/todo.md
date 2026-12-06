@@ -107,20 +107,20 @@
 - **Acceptance:** the message appears on every invitation-send failure path.
 
 #### ENV-6 · Activation link works from other devices (ngrok)
-`P1` · `Ops` · `S` · `Todo` · Owner: Irfan · Depends on: ENV-1 (done)
+`P1` · `Ops` · `S` · `Done` (2026-12-06, see AL-20261206-02 to -04) · Owner: Irfan · Depends on: ENV-1 (done)
 - **Why:** the invitation email links to `SITE_URL`, which is `http://127.0.0.1:8000`. A phone cannot open that address, so the activation flow cannot be tested on a phone. Also, the PC needs a public HTTPS address for the email link to work from any device.
 - **What:**
-  - Install ngrok (done 2026-12-06, version 3.3.1, winget package `Ngrok.Ngrok`).
+  - Install ngrok (done 2026-12-06, winget package `Ngrok.Ngrok`; updated to 3.39.13 with `ngrok update`).
   - Start a tunnel to the dev server: `ngrok http 8000`.
   - Each time ngrok restarts, Irfan updates `SITE_URL` in `monitoring-platform/.env` by hand, then restarts the Django server.
   - The tunnel host must also be accepted by Django. Add it to `DJANGO_ALLOWED_HOSTS` in `.env`. Without this, Django rejects the request.
   - The tunnel address must be trusted for form posts. Done 2026-12-06: `DJANGO_CSRF_TRUSTED_ORIGINS` in `.env` (comma-separated, with scheme) feeds `CSRF_TRUSTED_ORIGINS` ([config/settings.py](monitoring-platform/config/settings.py)). Render's variable still works.
 - **Acceptance:**
   - [x] Email links use `SITE_URL` (fixed 2026-12-06, AL-20261206-03): the activation, employee sign-in and transfer emails no longer use the request address.
-  - [ ] Invitation email link opens over HTTPS from a phone (not on the PC).
-  - [ ] The activation code and password form submit without a CSRF error.
-  - [ ] After activation, the new admin can log in.
-  - [x] Tests cover the new env setting: empty default, spaces removed, missing scheme refused, ngrok host in `ALLOWED_HOSTS` (`accounts/tests/test_email_settings.py`, 27 pass; full backend suite 1016 pass).
+  - [x] Invitation email link opens over HTTPS from a phone (not on the PC). Confirmed 2026-12-06.
+  - [x] The activation code and password form submit without a CSRF error. Server log 2026-12-06 shows successful activation posts.
+  - [x] After activation, the new admin can log in. Server log 2026-12-06 shows the admin dashboard after activation.
+  - [x] Tests cover the new env setting: empty default, spaces removed, missing scheme refused, ngrok host in `ALLOWED_HOSTS` (`accounts/tests/test_email_settings.py`, 27 pass; full backend suite 1020 pass).
 - **Where:** `monitoring-platform/.env`, `monitoring-platform/config/settings.py`.
 - **Note:** ngrok's free URL changes on each restart. A stable address needs a paid ngrok domain or Tailscale. That is a separate decision. The real fix is the Render deployment, where `SITE_URL` is set once.
 

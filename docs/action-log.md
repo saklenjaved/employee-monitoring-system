@@ -33,6 +33,19 @@
 
 ## Log
 
+### AL-20261206-05 · ENV-6 closed: activation from a phone verified
+- **Date:** 2026-12-06
+- **Who:** Irfan (tested on the phone and confirmed the result). Claude (checked the server log and updated the docs).
+- **Type:** Docs, Environment
+- **Ticket:** ENV-6 (done)
+- **Why:** All acceptance criteria for ENV-6 were met, but the three phone and login checks were still unticked, and the status still said `Todo`.
+- **What:**
+  - `docs/todo.md`: ENV-6 status set to `Done`. The three open checks are ticked. The ngrok version line now shows 3.39.13. The test count is corrected to 1020.
+  - Evidence for the ticks: the activation page loaded from the tunnel, the activation POSTs returned 302 with no CSRF error, and the admin dashboard loaded after activation (server log, 15:44 to 16:21).
+- **Decision:** Irfan: close ENV-6 on this evidence.
+- **Verification:** The server log shows the activation and login flow. The device itself was not logged, so the phone result rests on Irfan's test.
+- **Follow-ups:** Reset the ngrok authtoken (it was shown in the terminal and chat). Decide E1 (one-click activation). Commit this docs change to `feature/ENV-6-activation-link-ngrok` when Irfan asks.
+
 ### AL-20261206-04 · ngrok tunnel running; activation link opens from a phone
 - **Date:** 2026-12-06
 - **Who:** Irfan (ran ngrok, edited `.env`, tested on the phone). Claude (diagnosed the errors and made the `.env` fix).
