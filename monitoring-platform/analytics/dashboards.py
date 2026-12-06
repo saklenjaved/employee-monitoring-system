@@ -288,7 +288,6 @@ def organization_dashboard(request):
             ),
             "monitoring_group": request.GET.get("group", "") if request.GET.get("group") in MONITORING_GROUPS else "",
             "monitoring_group_label": MONITORING_GROUPS.get(request.GET.get("group", ""), ""),
-            "overview": overview,
             "command": command_center(request.user, start, end, activity_page=request.GET.get("page")),
             # The pager links keep the date range and other filters, and only change the activity page.
             "activity_query": urlencode({key: value for key, value in request.GET.items() if key != "page"}),

@@ -409,10 +409,15 @@ class MonitoringOverviewTests(DashboardTestCase):
         self.assertIsNone(services.monitoring_overview(self.manager1))
         self.assertIsNone(services.monitoring_overview(self.e1))
 
-    def test_page_shows_labels_and_flags_without_other_organizations(self):
+    def test_page_has_one_status_table_and_no_duplicate_monitoring_section(self):
+        # UX-49: the separate "Monitoring status" section repeated the Employees table and Team performance.
         page = self.get(self.admin_a, "dashboard_organization")
-        for text in ("Monitoring status", "Active", "Paused", "Inactive", "None monitored"):
-            self.assertContains(page, text)
+        self.assertNotContains(page, "Monitoring status")
+        self.assertNotContains(page, 'id="monitoring-status"')
+        # The Employees table still shows each person's monitoring state, and Team performance still shows the counts.
+        self.assertContains(page, "Erin One")
+        self.assertContains(page, "1 / 2")
+        self.assertContains(page, "0 / 1")
         self.assertNotContains(page, "Bea Secret")
 
 

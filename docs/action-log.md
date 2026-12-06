@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261207-02 · UX-49: remove the duplicate "Monitoring status" section from the Admin dashboard
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for UX-49. Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-49
+- **Why:** The Admin dashboard showed the same people and teams twice: the Employees table already has the monitoring state, and Team performance already has the monitored count. The Admin had to check that the two agreed (ui-ux-standard §0, one home per object).
+- **What:** Removed the "Monitoring status" section (Employees and Teams tables) and its `.ms-*` CSS from `monitoring-platform/templates/analytics/organization.html`. Removed the now-unused `overview` key from the context in `monitoring-platform/analytics/dashboards.py` (the team counts still come from `monitoring_overview`). Updated `test_page_shows_labels_and_flags_without_other_organizations` in `monitoring-platform/analytics/tests/test_dashboards.py` to check the section is gone and that the Employees table and Team performance counts (`1 / 2`, `0 / 1`) still show. The "None monitored" flag from the removed Teams table is gone; Team performance shows `0 / n` instead.
+- **Decision:** None.
+- **Verification:** `manage.py test analytics`: 220 tests, OK. The adversarial-tester added `analytics/tests/test_admin_dashboard_single_status.py` (9 tests, no bugs found; the tests failed when a duplicate section was put back). The acceptance-verifier checked every Acceptance line in the running app on the demo database as Admin, Manager and Employee: all passed. The backend-permission-reviewer found no Blocker or Major issue.
+- **Follow-ups:** The UI auditors added UX-71 to UX-77 for the rest of the Admin dashboard (the consistency auditor's three were renumbered from 71–73 to 75–77 because both auditors used the same IDs). The "Export CSV" link on the Employees card still exports the monitoring status.
+
 ### AL-20261206-24 · Settings split: clean production `settings.py`, everything local in `settings_local.py`
 - **Date:** 2026-12-06
 - **Who:** Irfan asked for it. Claude did the work.

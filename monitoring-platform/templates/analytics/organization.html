@@ -164,25 +164,6 @@
   .live-agent { display: inline-flex; align-items: center; gap: 6px; }
   .live-window { display: inline-block; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
 
-  /* Monitoring status tables */
-  .ms-table { width: 100%; border-collapse: collapse; }
-  .ms-table th { text-align: left; font-size: .78em; text-transform: uppercase; letter-spacing: .04em; color: var(--c-muted); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--c-border); background: var(--c-bg); white-space: nowrap; position: sticky; top: 0; }
-  .ms-table td { padding: 10px 14px; border-bottom: 1px solid var(--c-border); vertical-align: middle; font-size: .92em; }
-  .ms-table tr:last-child td { border-bottom: 0; }
-  .ms-scroll { max-height: 380px; overflow: auto; }
-  .ms-muted { color: var(--c-muted); }
-  .ms-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .ms-empty { margin: 0; color: var(--c-muted); }
-  .ms-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .82em; font-weight: 600; white-space: nowrap; }
-  .ms-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-  .ms-pill.active { background: color-mix(in srgb, #059669 14%, var(--c-surface)); color: var(--c-success-text); }
-  .ms-pill.paused { background: color-mix(in srgb, #d97706 14%, var(--c-surface)); color: var(--c-warn); }
-  .ms-pill.inactive { background: var(--c-bg); color: var(--c-muted); }
-  .ms-flag { display: inline-flex; padding: 2px 8px; border-radius: 6px; font-size: .78em; font-weight: 600; background: color-mix(in srgb, #dc2626 12%, var(--c-surface)); color: var(--c-danger); margin-left: 8px; white-space: nowrap; }
-  .ms-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
-  .ms-count { font-size: .9em; color: var(--c-muted); margin: 0; }
-  .ms-count strong { color: var(--c-text); font-size: 1.2em; }
-
   /* Plain tables (departments) */
   .plain-table { width: 100%; border-collapse: collapse; }
   .plain-table th { text-align: left; font-size: .78em; text-transform: uppercase; letter-spacing: .04em; color: var(--c-muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--c-border); }
@@ -450,61 +431,6 @@
         {% endfor %}
         </tbody>
       </table>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="monitoring-status" aria-labelledby="status-title">
-  <div class="ms-head">
-    <h2 id="status-title" class="section-title" style="margin:0">Monitoring status</h2>
-    <p class="ms-count"><strong>{{ overview.active_count }}</strong> of {{ overview.employees|length }} employee{{ overview.employees|length|pluralize }} actively monitored</p>
-  </div>
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-head"><div><h2>Employees</h2></div></div>
-      {% if overview.employees %}
-        <div class="ms-scroll table-wrap">
-          <table class="ms-table">
-            <thead><tr><th scope="col">Name</th><th scope="col">Team</th><th scope="col">Status</th></tr></thead>
-            <tbody>
-              {% for person in overview.employees %}
-                <tr>
-                  <td>{{ person.name }}</td>
-                  <td class="ms-muted">{{ person.teams }}</td>
-                  <td>
-                    {% if person.group == "active" %}<span class="ms-pill active">Active</span>
-                    {% elif person.group == "paused" %}<span class="ms-pill paused">Paused</span>
-                    {% else %}<span class="ms-pill inactive" title="{% if person.status == 'not_connected' %}No PC connected{% else %}Monitoring is not running on the PC{% endif %}">Inactive</span>{% endif %}
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      {% else %}
-        <p class="ms-empty">No employees yet.</p>
-      {% endif %}
-    </div>
-    <div class="card">
-      <div class="card-head"><div><h2>Teams</h2></div></div>
-      {% if overview.teams %}
-        <div class="ms-scroll table-wrap">
-          <table class="ms-table">
-            <thead><tr><th scope="col">Team</th><th scope="col" class="ms-num">Employees</th><th scope="col" class="ms-num">Monitored</th></tr></thead>
-            <tbody>
-              {% for team in overview.teams %}
-                <tr>
-                  <td>{{ team.name }}{% if team.none_monitored %}<span class="ms-flag">None monitored</span>{% endif %}</td>
-                  <td class="ms-num">{{ team.total }}</td>
-                  <td class="ms-num">{{ team.monitored }}</td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      {% else %}
-        <p class="ms-empty">No teams yet. Create teams to see their monitoring status here.</p>
-      {% endif %}
     </div>
   </div>
 </section>
