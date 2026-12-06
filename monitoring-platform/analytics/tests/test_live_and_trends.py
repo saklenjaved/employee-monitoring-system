@@ -326,10 +326,16 @@ class CommandCenterTests(TestCase):
         self.client.force_login(self.admin_a)
         response = self.client.get(reverse("dashboard_organization"), RANGE)
         self.assertContains(response, "Attention required")
-        self.assertContains(response, "Device connections")
         self.assertContains(response, "Screenshot activity")
         self.assertContains(response, f'href="{reverse("screenshot_list")}"')
 
+    def test_the_dashboard_shows_one_device_figure_not_two(self):
+        # UX-50: "Device status" and "Device connections" showed the same PCs twice.
+        self.client.force_login(self.admin_a)
+        response = self.client.get(reverse("dashboard_organization"), RANGE)
+        self.assertContains(response, "Device status")
+        self.assertNotContains(response, "Device connections")
+        self.assertNotContains(response, "data-donut")
 
 class HtmxListTests(TestCase):
     @classmethod

@@ -196,38 +196,6 @@
     });
   }
 
-  // Device connections on the Admin dashboard. The numbers come from the page, which reads them from the database.
-  function drawDonut(box) {
-    if (box.dataset.ready || typeof Chart === "undefined") return;
-    box.dataset.ready = "1";
-    var values = [
-      { label: "Connected", value: Number(box.dataset.online), color: cssVar("--color-online") },
-      { label: "Disconnected", value: Number(box.dataset.offline), color: cssVar("--color-offline") },
-      { label: "Revoked", value: Number(box.dataset.revoked), color: cssVar("--color-muted") },
-    ];
-    var total = values.reduce(function (sum, v) { return sum + v.value; }, 0);
-    if (!total) {
-      box.querySelector("canvas").hidden = true;
-      box.nextElementSibling.hidden = false;
-      return;
-    }
-    new Chart(box.querySelector("canvas"), {
-      type: "doughnut",
-      data: {
-        labels: values.map(function (v) { return v.label; }),
-        datasets: [{ data: values.map(function (v) { return v.value; }), backgroundColor: values.map(function (v) { return v.color; }), borderWidth: 0 }],
-      },
-      options: {
-        maintainAspectRatio: false,
-        cutout: "62%",
-        plugins: {
-          legend: { position: "right", labels: { color: cssVar("--color-text"), usePointStyle: true } },
-          tooltip: { callbacks: { label: function (ctx) { return " " + ctx.label + ": " + ctx.parsed + " PC" + (ctx.parsed === 1 ? "" : "s"); } } },
-        },
-      },
-    });
-  }
-
   // Screenshots captured per day, for the Admin dashboard.
   function drawShotBars(box) {
     if (box.dataset.ready || typeof Chart === "undefined") return;
@@ -419,7 +387,6 @@
     setUpConfirm(root);
     root.querySelectorAll("[data-range-form]").forEach(setUpRange);
     root.querySelectorAll("[data-trend-url]").forEach(drawTrend);
-    root.querySelectorAll("[data-donut]").forEach(drawDonut);
     root.querySelectorAll("[data-shot-bars]").forEach(drawShotBars);
   }
 

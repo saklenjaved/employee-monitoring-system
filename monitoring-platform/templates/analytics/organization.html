@@ -473,15 +473,8 @@
 </section>
 
 <section class="section" aria-labelledby="analytics-title">
-  <h2 class="section-title" id="analytics-title">Devices and screenshots</h2>
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-head"><div><h2>Device connections</h2></div></div>
-      <div class="chart-small" data-donut data-online="{{ command.devices.online }}" data-offline="{{ command.devices.offline }}" data-revoked="{{ command.devices.revoked }}">
-        <canvas role="img" aria-label="Device connections: connected, disconnected and revoked"></canvas>
-      </div>
-      <p class="muted chart-empty" hidden>No PCs are registered yet. Install WinAgent and approve a PC to see connections here.</p>
-    </div>
+  <h2 class="section-title" id="analytics-title">Screenshots</h2>
+  <div>
     <div class="card">
       <div class="card-head"><div><h2>Screenshot activity</h2></div><a href="{% url 'screenshot_list' %}">Open Screenshots</a></div>
       <div class="chart-small" data-shot-bars data-labels="{{ command.screenshots.per_day.labels|join:',' }}" data-counts="{{ command.screenshots.per_day.counts|join:',' }}">

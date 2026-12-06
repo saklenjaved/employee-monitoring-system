@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261207-05 · UX-50: one device figure on the Admin dashboard
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for UX-50. Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-50
+- **Why:** "Device status" and "Device connections" showed the same PCs twice, so the Admin could not tell if they matched (ui-ux-standard §0.1, §0.3).
+- **What:** Kept "Device status" (it includes pending approval and links to Manage devices). Removed the "Device connections" card from `templates/analytics/organization.html`; the section is now "Screenshots" with one card. Removed the unused `drawDonut` code and its call from `static/js/app.js`. `analytics/tests/test_live_and_trends.py`: the dashboard test no longer expects "Device connections"; new test checks only "Device status" remains.
+- **Decision:** I chose which figure to keep (the top one, which has the pending count and the Deployment link). Say if you prefer the other.
+- **Verification:** `manage.py test analytics accounts organizations`: 520 tests, OK. Not checked in the browser.
+- **Follow-ups:** None.
+
 ### AL-20261207-03 · UX-41: CSV export for the audit log, Status column and filter removed
 - **Date:** 2026-12-07
 - **Who:** Irfan asked for UX-41. Claude did the work.
