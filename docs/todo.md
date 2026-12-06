@@ -43,7 +43,7 @@
 | Priority | **P0** broken or misleading today · **P1** biggest friction or required for launch · **P2** polish · **P3** later |
 | Type | Bug · Feature · Decision · Ops · Tech-debt · Docs |
 | Size | **S** under a day · **M** 1–3 days · **L** more than 3 days |
-| Status | `Todo` · `In progress` · `Blocked` · `In review` · `Done` |
+| Status | `Todo` · `In progress` · `Blocked` · `In review` · `Done` · `Won't do` |
 | 🔒 | Needs a product-owner decision before anyone builds it |
 
 **Workflow rules**
@@ -95,7 +95,7 @@
 - **Acceptance:** `scutil --get HostName` shows no apostrophe. The SMTP fallback sends a test email.
 
 #### ENV-3 · Safe SMTP EHLO name
-`P2` · `Tech-debt` · `S` · `Todo` · Depends on: none
+`P2` · `Tech-debt` · `S` · `Won't do` (2026-12-06, see AL-20261206-09) · Depends on: none
 - **Why:** any developer machine with an odd hostname breaks SMTP. We should not depend on everyone renaming their computer.
 - **What:** a small SMTP backend in `monitoring-platform/config/`, next to `brevo_email.py`. It strips invalid characters from the hostname, or uses an optional `EMAIL_LOCAL_HOSTNAME`. Use it when Brevo is not configured. Document it in `.env.example`.
 - **Acceptance:** a test with a hostname containing an apostrophe and spaces produces a valid EHLO name. Brevo (HTTPS) is unaffected.
