@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261207-07 · UX-51: remove the "Live activity" and "Recent events" cards from the Admin dashboard
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for UX-51. Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-51
+- **Why:** Both cards were event feeds on the landing page. "Recent events" repeated the Audit logs page its link opened, and a list of past events supports no decision (ui-ux-standard §0).
+- **What:** Removed both cards, their CSS (`.act-*`, `.ra-*`, `.row-three`) and the "Recent events" section from `templates/analytics/organization.html`. The row with Top applications and Team performance is now two columns. In `analytics/dashboards.py` removed the pager plumbing (`activity_query`, the `page` argument, the `urlencode` import). In `analytics/tests/test_live_and_trends.py` replaced the two page tests for the pager and the 15-second refresh with one test that the page has no feeds even when events exist. The services `live_activity` and `recent_activity_feed` stay (they have their own tests); the dashboard still builds the feed data on each request.
+- **Decision:** None.
+- **Verification:** `manage.py test analytics`: 255 tests, OK. Not checked in the browser (both themes, 375 px). The reviewers and the acceptance-verifier have not run for UX-51.
+- **Follow-ups:** The unused feed queries on the Admin dashboard can be removed once the services have no other caller. Not ticketed yet.
+
 ### AL-20261207-05 · UX-50: one device figure on the Admin dashboard
 - **Date:** 2026-12-07
 - **Who:** Irfan asked for UX-50. Claude did the work.

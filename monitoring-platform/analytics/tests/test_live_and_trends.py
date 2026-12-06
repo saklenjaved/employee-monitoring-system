@@ -474,22 +474,14 @@ class RecentActivityFeedTests(TestCase):
         self.assertEqual(len(set(ids)), 7)
         self.assertGreater(first[0]["at"], second[0]["at"])
 
-    def test_the_activity_pager_keeps_the_date_filter_and_the_empty_state_shows(self):
+    def test_the_dashboard_has_no_activity_feeds_even_when_events_exist(self):
+        # UX-51: Live activity and Recent events moved off the landing page. Audit logs keeps the history.
         from audit.services import record_event
 
-        self.client.force_login(self.admin)
-        empty = self.client.get(reverse("dashboard_organization"))
-        self.assertContains(empty, "No account, device or monitoring activity yet.")
         for index in range(6):
             record_event(self.admin, "organization.created", organization=self.org, detail=f"n{index}")
-        page = self.client.get(reverse("dashboard_organization"), {"start": "2026-11-01", "end": "2026-11-30"})
-        self.assertContains(page, "page=2#recent-activity")
-        self.assertContains(page, "start=2026-11-01")
-        self.assertNotContains(page, "No account, device or monitoring activity yet.")
-
-    def test_the_dashboard_refreshes_the_activity_card_every_15_seconds(self):
         self.client.force_login(self.admin)
         page = self.client.get(reverse("dashboard_organization"))
-        self.assertContains(page, 'id="recent-activity"')
-        self.assertContains(page, 'hx-trigger="every 15s"')
-        self.assertContains(page, 'hx-select="#recent-activity"')
+        for gone in ("Live activity", "Recent events", "recent-activity", "View all activity", "No account, device or monitoring activity yet."):
+            self.assertNotContains(page, gone)
+        self.assertNotContains(page, "page=2#")

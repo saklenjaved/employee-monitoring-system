@@ -26,7 +26,6 @@
   .section-title { margin: 0 0 12px; font-size: 1.05em; }
   .row { display: grid; gap: 18px; align-items: stretch; }
   .row-chart { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-  .row-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .row-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-2 { display: grid; gap: 18px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
   .row > .card, .grid-2 > .card { margin: 0; min-width: 0; display: flex; flex-direction: column; }
@@ -35,13 +34,9 @@
   .scroll-y { max-height: 340px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
   @media (max-width: 1100px) {
     .row-chart { grid-template-columns: minmax(0, 1fr); }
-    .row-three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .row-three > .card:last-child { grid-column: 1 / -1; }
     .row-two { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 720px) {
-    .row-three { grid-template-columns: minmax(0, 1fr); }
-    .row-three > .card:last-child { grid-column: auto; }
     .scroll-y { max-height: none; overflow: visible; }
   }
 
@@ -94,15 +89,6 @@
   .list-plain li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--c-border); font-size: .93em; }
   .list-plain li:first-child { border-top: 0; padding-top: 0; }
   .list-plain .when { color: var(--c-muted); white-space: nowrap; font-size: .88em; }
-
-  /* Live activity rows */
-  .act-list { list-style: none; margin: 0; padding: 0; }
-  .act-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0 10px 16px; border-top: 1px solid var(--c-border); font-size: .93em; }
-  .act-row:first-child { border-top: 0; padding-top: 0; }
-  .act-row::before { content: ""; position: absolute; left: 2px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--c-primary); }
-  .act-row.act-website::before { background: var(--c-teal); }
-  .act-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-  .act-meta { flex: none; color: var(--c-muted); font-size: .85em; white-space: nowrap; }
 
   /* Ranked rows: applications and websites */
   .rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
@@ -170,37 +156,6 @@
   .plain-table td { padding: 9px 10px; border-bottom: 1px solid var(--c-border); font-size: .92em; }
   .plain-table tr:last-child td { border-bottom: 0; }
   .plain-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-  /* Recent activity feed */
-  .ra-list { list-style: none; margin: 0; padding: 0; }
-  .ra-item { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--c-border); }
-  .ra-item:first-child { border-top: 0; padding-top: 0; }
-  .ra-icon { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--c-bg); color: var(--c-muted); }
-  .ra-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .ra-icon.ra-success, .ra-icon.ra-active { color: var(--c-success-text); }
-  .ra-icon.ra-pending { color: var(--c-warn); }
-  .ra-icon.ra-warning { color: var(--c-danger); }
-  .ra-icon.ra-info { color: var(--c-info); }
-  .ra-body { min-width: 0; flex: 1; }
-  .ra-text { margin: 0; font-size: .93em; overflow-wrap: anywhere; }
-  .ra-meta { margin: 3px 0 0; font-size: .82em; color: var(--c-muted); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
-  .ra-badge { padding: 1px 8px; border-radius: 999px; font-weight: 600; background: var(--c-bg); color: var(--c-muted); }
-  .ra-badge.ra-success, .ra-badge.ra-active { background: color-mix(in srgb, #059669 14%, var(--c-surface)); color: var(--c-success-text); }
-  .ra-badge.ra-pending { background: color-mix(in srgb, #d97706 14%, var(--c-surface)); color: var(--c-warn); }
-  .ra-badge.ra-warning { background: color-mix(in srgb, #dc2626 12%, var(--c-surface)); color: var(--c-danger); }
-  .ra-badge.ra-info { color: var(--c-info); }
-  .ra-area { flex: 1; display: flex; flex-direction: column; }
-  .ra-list { flex: 1; }
-  .ra-empty { flex: 1; display: grid; place-items: center; text-align: center; padding: 16px; }
-  .ra-empty p { margin: 0; max-width: 320px; }
-  .ra-pager { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding-top: 12px; margin-top: auto; border-top: 1px solid var(--c-border); font-size: .9em; }
-  .ra-pager a, .ra-pager .ra-disabled, .ra-pager .ra-current, .ra-pager .ra-gap { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 8px; box-sizing: border-box; }
-  .ra-pager a { border: 1px solid var(--c-border); color: var(--c-text); text-decoration: none; background: var(--c-surface); }
-  .ra-pager a:hover, .ra-pager a:focus-visible { border-color: var(--c-primary); }
-  .ra-pager .ra-disabled { color: var(--c-muted); opacity: .6; }
-  .ra-pager .ra-current { background: var(--c-primary-solid); color: #fff; font-weight: 600; }
-  .ra-pager .ra-gap { color: var(--c-muted); }
-  .ra-numbers { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 
   /* Monitoring settings tiles */
   .settings-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
@@ -315,8 +270,8 @@
   </div>
 </section>
 
-<section class="section" aria-label="Applications, teams and live activity">
-  <div class="row row-three">
+<section class="section" aria-label="Applications and teams">
+  <div class="row row-two">
     <div class="card">
       <div class="card-head"><div><h2>Top applications</h2><p>Ranked by time in the range</p></div></div>
       <div class="card-body scroll-y">
@@ -363,23 +318,6 @@
           </table>
         {% else %}
           <p class="muted">No teams yet. <a href="{% url 'team_create' %}">Create a team</a> to group employees.</p>
-        {% endif %}
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-head"><div><h2>Live activity</h2><p>Latest reported events</p></div></div>
-      <div class="card-body scroll-y">
-        {% if live.activity %}
-          <ul class="act-list">
-            {% for item in live.activity %}
-              <li class="act-row act-{{ item.kind }}">
-                <span class="act-name" title="{{ item.name }}">{{ item.name }}</span>
-                <span class="act-meta">{{ item.who }} · {{ item.time|time:"H:i" }}</span>
-              </li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p class="muted">No app or website activity has been reported yet.</p>
         {% endif %}
       </div>
     </div>
@@ -485,52 +423,8 @@
   </div>
 </section>
 
-<section class="section" aria-label="Recent events and screenshots">
+<section class="section" aria-label="Recent screenshots">
   <div class="row row-two">
-    <div class="card" id="recent-activity" hx-get="{% url 'dashboard_organization' %}?{{ request.GET.urlencode }}" hx-trigger="every 15s" hx-select="#recent-activity" hx-swap="outerHTML">
-      <div class="card-head"><div><h2 id="activity-title">Recent events</h2><p>Account, device and monitoring events</p></div><a href="{% url 'audit_log_list' %}">View all activity</a></div>
-      <div class="ra-area">
-      {% if command.activity %}
-        <div class="scroll-y">
-        <ul class="ra-list">
-          {% for entry in command.activity %}
-            <li class="ra-item">
-              <span class="ra-icon ra-{{ entry.status }}" aria-hidden="true"><svg viewBox="0 0 24 24">{% if entry.icon == "person" %}<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>{% elif entry.icon == "mail" %}<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>{% elif entry.icon == "check" %}<polyline points="20 6 9 17 4 12"/>{% elif entry.icon == "ban" %}<circle cx="12" cy="12" r="10"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/>{% elif entry.icon == "device" %}<rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/>{% elif entry.icon == "shield" %}<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>{% elif entry.icon == "play" %}<polygon points="5 3 19 12 5 21 5 3"/>{% elif entry.icon == "edit" %}<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>{% else %}<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>{% endif %}</svg></span>
-              <div class="ra-body">
-                <p class="ra-text">{{ entry.text }}</p>
-                <p class="ra-meta">
-                  <span class="ra-badge ra-{{ entry.status }}">{{ entry.status_label }}</span>
-                  <time datetime="{{ entry.at|date:'c' }}">{{ entry.when_date }}, {{ entry.when_time }} IST</time>
-                  <span>· {{ entry.ago }} ago</span>
-                  {% if entry.detail %}<span>· {{ entry.detail }}</span>{% endif %}
-                </p>
-              </div>
-            </li>
-          {% endfor %}
-        </ul>
-        </div>
-        {% with page=command.activity %}
-          {% if page.paginator.num_pages > 1 %}
-            <nav class="ra-pager" aria-label="Recent events pages">
-              {% if page.has_previous %}<a href="?{% if activity_query %}{{ activity_query }}&amp;{% endif %}page={{ page.previous_page_number }}#recent-activity">Previous</a>{% else %}<span class="ra-disabled">Previous</span>{% endif %}
-              <span class="ra-numbers">
-                {% for n in page.paginator.get_elided_page_range %}
-                  {% if n == page.paginator.ELLIPSIS %}<span class="ra-gap">…</span>
-                  {% elif n == page.number %}<span class="ra-current" aria-current="page">{{ n }}</span>
-                  {% else %}<a href="?{% if activity_query %}{{ activity_query }}&amp;{% endif %}page={{ n }}#recent-activity">{{ n }}</a>{% endif %}
-                {% endfor %}
-              </span>
-              {% if page.has_next %}<a href="?{% if activity_query %}{{ activity_query }}&amp;{% endif %}page={{ page.next_page_number }}#recent-activity">Next</a>{% else %}<span class="ra-disabled">Next</span>{% endif %}
-            </nav>
-          {% endif %}
-        {% endwith %}
-      {% else %}
-        <div class="ra-empty">
-          <p class="muted">No account, device or monitoring activity yet. It appears here as your team uses the system.</p>
-        </div>
-      {% endif %}
-      </div>
-    </div>
     <div class="card">
       <div class="card-head"><div><h2>Recent screenshots</h2></div><a href="{% url 'screenshot_list' %}">View all</a></div>
       {% if command.screenshots.recent %}
