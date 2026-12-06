@@ -21,8 +21,8 @@ if ($Remove) {
 
 if (-not (Test-Path $Python)) { throw "Virtual environment not found. Create it in monitoring-platform\.venv first (see monitoring-platform\README.md)." }
 
-# DJANGO_DEBUG=1 matches how the local development server runs. A real server uses its own environment instead.
-$Command = "set DJANGO_DEBUG=1&& `"$Python`" manage.py build_summaries"
+# manage.py uses the local settings, the same as the development server. A real server uses its own environment instead.
+$Command = "`"$Python`" manage.py build_summaries"
 $Action = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c $Command" -WorkingDirectory $Server
 $Trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
 $Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 4)

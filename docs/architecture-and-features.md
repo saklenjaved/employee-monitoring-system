@@ -411,6 +411,8 @@ Off until the Admin chooses an **interval, retention and blur** (no defaults on 
 
 ### 8.3 Server timings (`monitoring-platform/config/settings.py`)
 
+`settings.py` is the clean production file: plain values only, no conditions or loops (a test enforces it). Everything for a developer's computer is in `config/settings_local.py`, which `manage.py` uses; `wsgi.py` and `asgi.py` use `settings.py`. Production-only values (allowed hosts, site address, agent address, database) are empty until the production address is known.
+
 | Setting | Value |
 |---|---|
 | `SETUP_WINDOW_MINUTES` | 30 |

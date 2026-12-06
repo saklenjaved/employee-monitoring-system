@@ -43,7 +43,7 @@ if ($owners.Count -gt 0) {
     throw "Port $Port already has a listener (process id(s): $($owners -join ', ')). Stop those processes; if no process is shown in Task Manager, sign out or restart Windows, then run this script again."
 }
 
-$env:DJANGO_DEBUG = "1"   # development settings; this server is for local agent tests only
+$env:DJANGO_SETTINGS_MODULE = "config.settings_local"   # development settings; this server is for local agent tests only
 Write-Host "Serving the API at https://127.0.0.1:$Port/api/agent/v1/ (Ctrl+C to stop)"
 Push-Location $Server
 try {

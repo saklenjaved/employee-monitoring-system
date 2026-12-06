@@ -100,7 +100,7 @@ Phase 1 (below) added:
 - Tests cover tenant isolation, role checks, login, password reset, and audit.
 
 After the Phase 1 and 2 reviews (privacy and permission), these were fixed:
-- Development mode now turns on only for `manage.py test` or `DJANGO_DEBUG=1`.
+- Development mode now lives in `config/settings_local.py`, which `manage.py` uses. The production server uses `config/settings.py`.
 - Changes made in the Django admin site are audited, and users and organizations cannot be deleted there.
 - Web login is limited to 10 failed attempts per email and 30 per IP address in 15 minutes. Password reset is limited to 10 requests per IP address and 3 emails per address per hour.
 - Smaller fixes: mixed-case login, `no-store` on the credential response, a new registration code replaces earlier unused ones, heartbeat keeps optional values, atomic team creation, clearer audit notes, neutral "email cannot be used" message, and the contract lists the extra response codes.
@@ -162,7 +162,7 @@ The demo accounts all use the password `demo-password-123`:
 
 The demo data is fictional and lives only in `demo.sqlite3`.
 
-`.env` sets `DJANGO_DEBUG=1`, so `manage.py` commands work from any shell. Use the `.\.venv\Scripts\python.exe` commands above in PowerShell. Do not use `set NAME=value` in PowerShell: it does nothing there. Use `$env:NAME = "value"` if you need a variable for one session.
+`manage.py` uses `config/settings_local.py`, so its commands work from any shell. Use the `.\.venv\Scripts\python.exe` commands above in PowerShell. Do not use `set NAME=value` in PowerShell: it does nothing there. Use `$env:NAME = "value"` if you need a variable for one session.
 
 ### The database `db.sqlite3`
 
@@ -180,7 +180,6 @@ Run on PostgreSQL (what the TAD specifies):
 
 ```powershell
 docker compose up -d db
-$env:DJANGO_DEBUG = "1"
 $env:DB_ENGINE = "postgres"
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py test
@@ -236,12 +235,11 @@ The Admin can also create a code themselves ("Create registration code" on the e
 
 The API address in the block comes from `AGENT_BASE_URL` (and `AGENT_CA_BUNDLE`). In development the defaults point at the local HTTPS server (`scripts\run_https.ps1`). Only a PC that can reach that address can connect, so real employee PCs need a deployed server with a real certificate and `AGENT_BASE_URL` set to it.
 
-The browser is sent to the website itself, not to the API address. After install the agent opens the `dashboard_url` the server returns, built from `SITE_URL`. `SITE_URL` defaults to `RENDER_EXTERNAL_URL` on Render and to `http://127.0.0.1:8000` in development, so the local HTTPS API with its private certificate is never opened in a browser.
+The browser is sent to the website itself, not to the API address. After install the agent opens the `dashboard_url` the server returns, built from `SITE_URL`. `SITE_URL` defaults to `http://127.0.0.1:8000` in `settings_local.py` and is empty in `settings.py` until the production address is set, so the local HTTPS API with its private certificate is never opened in a browser.
 
 ## Create the first Super Admin
 
 ```powershell
-$env:DJANGO_DEBUG = "1"
 .\.venv\Scripts\python.exe manage.py createsuperuser
 .\.venv\Scripts\python.exe manage.py runserver
 ```
@@ -250,20 +248,25 @@ Open http://127.0.0.1:8000/admin/ and sign in with that email.
 
 ## Settings and secrets
 
-All secrets come from environment variables:
+There are two settings files in `config/`:
+
+| File | Used by | What it holds |
+|---|---|---|
+| `settings.py` | The production server (`config.wsgi`, `config.asgi`) | Plain production values only: no conditions, loops or functions (a test enforces this). Production-specific values (`ALLOWED_HOSTS`, `SITE_URL`, `AGENT_BASE_URL`) are empty until they are known. Secrets come from environment variables. |
+| `settings_local.py` | `manage.py` (runserver, tests, commands) and `scriptsun_https.ps1` | Starts from `settings.py` and changes what development needs: debug on, any host allowed, SQLite, screenshots on disk, no HTTPS redirect, the ngrok origins trusted. It reads `monitoring-platform/.env` (copy `.env.example`; git-ignored). Real environment variables win over the file. |
+
+Production reads these environment variables: `DJANGO_SECRET_KEY` (the server will not start without it), `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
+
+Local development also reads these (all optional):
 
 | Variable | Meaning |
 |---|---|
-| `DJANGO_DEBUG` | `1` for development. Anything else means production mode. |
-| `DJANGO_SECRET_KEY` | Required unless debug or tests. |
-| `DJANGO_ALLOWED_HOSTS` | Comma-separated hosts. Default `localhost,127.0.0.1`. |
-| `DB_ENGINE` | `postgres` or empty for SQLite. |
-| `BREVO_API_KEY`, `DEFAULT_FROM_EMAIL` | Email over Brevo's HTTPS API, for invitation, activation and password-reset emails. Use this on Render Free, which blocks SMTP. `DEFAULT_FROM_EMAIL` must be a sender verified in Brevo (`name@example.com` or `Name <name@example.com>`). When `BREVO_API_KEY` is set, the SMTP variables below are not used. A refused message is logged with Brevo's status, error code and a short message, never the key or an address. |
-| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_TIMEOUT` | SMTP settings, used only when `BREVO_API_KEY` is not set (Gmail for local development: see `.env.example`). `EMAIL_TIMEOUT` is the wait in seconds (default 10). Without `BREVO_API_KEY` or `EMAIL_HOST`, sending fails and the app shows that the email could not be sent (development shows a startup warning). Outside development, one of them and a real `DEFAULT_FROM_EMAIL` are required. |
-| `.env` file | Optional. Put local values such as the Gmail app password in `monitoring-platform/.env` (copy `.env.example`). It is git-ignored. Real environment variables take precedence. |
-| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | PostgreSQL connection. The development defaults match `docker-compose.yml`. |
-
-Without `DJANGO_DEBUG=1` and without a secret key, the server refuses to start. In production mode, HTTPS redirect and secure cookies are on.
+| `SQLITE_PATH` | The SQLite file, for example `demo.sqlite3`. Default `db.sqlite3`. |
+| `DB_ENGINE` | `postgres` to use the container from `docker-compose.yml` (host port 5433). |
+| `SITE_URL` | The website address used in email links. Set it to a tunnel address to open a link from a phone. |
+| `BREVO_API_KEY`, `DEFAULT_FROM_EMAIL` | Email over Brevo's HTTPS API. `DEFAULT_FROM_EMAIL` must be a sender verified in Brevo. When `BREVO_API_KEY` is set, the SMTP variables are not used. A refused message is logged with Brevo's status, error code and a short message, never the key or an address. |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | SMTP, used only without `BREVO_API_KEY` (Gmail: see `.env.example`). Without either, sending fails and the app shows that the email could not be sent, with a startup warning. |
+| `AGENT_BASE_URL`, `AGENT_CA_BUNDLE`, `SCREENSHOT_STORAGE`, `S3_*` | Override the local agent address and screenshot storage. |
 
 ## Deploy on Render
 
@@ -279,16 +282,16 @@ Create a PostgreSQL database and a Python web service from the Git repository:
 
 On the Free plan the start command runs the migrations and the Super Admin step before the server starts. Both are safe to repeat: `migrate` only applies changes that have not run yet, and `create_initial_superadmin` does nothing once a Super Admin exists. It also starts `build_summaries --every 300` in the background, because cron jobs are not available on the Free plan and the dashboards' daily totals are only built by that command. The agents' check-ins keep the free service awake, so the loop keeps running while PCs are connected. After the first successful start, delete `INITIAL_SUPERADMIN_PASSWORD` from Render, so that a Super Admin deleted later is not recreated with a known password.
 
+**Not ready yet:** `settings.py` was cleaned to a production base (see "Settings and secrets"). It no longer reads `DATABASE_URL`, `RENDER_EXTERNAL_HOSTNAME`, `RENDER_EXTERNAL_URL` or `DJANGO_DEBUG`, and it has no Brevo switch. Before deploying to Render, fill `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `SITE_URL`, `AGENT_BASE_URL` and the database in `settings.py`, and decide how mail is sent there (Render Free blocks SMTP).
+
 Environment variables for the web service:
-- `DJANGO_DEBUG=0` and `DJANGO_SECRET_KEY` (a long random value).
-- `DATABASE_URL`: the database's internal connection string (Render fills it in).
+- `DJANGO_SECRET_KEY` (a long random value).
+- `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`: the database connection.
 - `AGENT_BASE_URL=https://<service>.onrender.com/api/agent/v1` (the address the agent installer uses).
 - `INITIAL_SUPERADMIN_EMAIL` and `INITIAL_SUPERADMIN_PASSWORD`: create the first Super Admin without a shell. The step runs only when no Super Admin exists, so it never makes a duplicate. Optional `INITIAL_SUPERADMIN_NAME`. After the first successful deploy, delete `INITIAL_SUPERADMIN_PASSWORD` from Render.
 - `BREVO_API_KEY` and `DEFAULT_FROM_EMAIL` (a sender verified in Brevo): email over HTTPS. Render Free blocks SMTP, so `EMAIL_HOST` cannot be used there. Without a key or `EMAIL_HOST`, the production start check fails.
 - `PYTHON_VERSION` (for example `3.13.5`): pin the Python version, so Render does not pick a newer one than Django supports.
 - `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` for screenshots (private bucket).
-
-Render sets `RENDER_EXTERNAL_HOSTNAME` and `RENDER_EXTERNAL_URL` itself; the settings use them for allowed hosts and trusted origins.
 
 Scheduled jobs. On the Free plan `build_summaries` already runs from the start command above. On a paid plan you can use Render cron jobs instead (same root directory and environment variables):
 - `python manage.py build_summaries`, every 5 minutes (dashboard totals).

@@ -40,8 +40,7 @@ try {
     Write-Host "Installing packages..."
     Invoke-Python -m pip install --quiet -r requirements.txt
 
-    # Development settings for this computer. The database path is set here, so it wins over .env.
-    $env:DJANGO_DEBUG = "1"
+    # manage.py uses the local settings. The database path is set here, so it wins over .env.
     $env:SQLITE_PATH = $Database
 
     if ($Fresh -and (Test-Path $DatabasePath)) {

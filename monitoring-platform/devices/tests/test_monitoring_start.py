@@ -229,7 +229,7 @@ class FullMonitoringWorkflowTests(TestCase):
 
     def admin_dashboard(self):
         self.client.force_login(self.admin)
-        today = timezone.now().date().isoformat()
+        today = timezone.localdate().isoformat()
         return self.client.get(reverse("dashboard_organization"), {"start": today, "end": today})
 
     # --- the workflow ------------------------------------------------------------------------------

@@ -204,10 +204,10 @@ class Monitoring360Tests(TestCase):
 
     def test_the_live_table_shows_todays_app_time_and_activity(self):
         ItemUsageDaily.objects.create(
-            organization=self.org_a, user=self.e1, date=timezone.now().date(), item_type="app", name="code.exe", seconds=1200
+            organization=self.org_a, user=self.e1, date=timezone.localdate(), item_type="app", name="code.exe", seconds=1200
         )
         ActivityDaily.objects.create(
-            organization=self.org_a, user=self.e1, date=timezone.now().date(), active_seconds=300, idle_seconds=100
+            organization=self.org_a, user=self.e1, date=timezone.localdate(), active_seconds=300, idle_seconds=100
         )
         self.client.force_login(self.admin_a)
         rows = {row["id"]: row for row in self.client.get(reverse("dashboard_live")).context["live"]["employees"]}

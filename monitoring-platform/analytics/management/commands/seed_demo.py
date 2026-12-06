@@ -115,7 +115,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if not (settings.DEBUG or os.environ.get("DEMO_SEED_ALLOWED") == "1"):
-            raise CommandError("seed_demo is for local development. Set DJANGO_DEBUG=1 (or DEMO_SEED_ALLOWED=1).")
+            raise CommandError("seed_demo is for local development. Run it with the local settings (or set DEMO_SEED_ALLOWED=1).")
         self.password = os.environ.get("DEMO_PASSWORD", DEFAULT_PASSWORD)
         self.created = 0
         if options["into"]:

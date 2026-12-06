@@ -33,6 +33,22 @@
 
 ## Log
 
+### AL-20261206-24 · Settings split: clean production `settings.py`, everything local in `settings_local.py`
+- **Date:** 2026-12-06
+- **Who:** Irfan asked for it. Claude did the work.
+- **Type:** Cleanup
+- **Ticket:** none
+- **Why:** `settings.py` mixed production and development with `if`, loops and helper functions (dev-mode sniffing, `.env` reading, Render variables). It should be a clean production base. `settings_local.py` was an untracked copy of it.
+- **What:**
+  - `config/settings.py`: plain values only, no `if`, loops or functions. `DEBUG=False`, `ALLOWED_HOSTS=[]`, `CSRF_TRUSTED_ORIGINS=[]`, `SITE_URL`, `AGENT_BASE_URL`, `AGENT_CA_BUNDLE` empty, HTTPS and secure cookies on, S3 storage, SMTP mail, PostgreSQL from `DB_*` variables. Secrets are read from the environment.
+  - `config/settings_local.py`: starts from `settings.py` and sets debug on, `ALLOWED_HOSTS=["*"]`, ngrok origins trusted, SQLite (or PostgreSQL with `DB_ENGINE=postgres`), local screenshot disk storage, no HTTPS redirect, Brevo or SMTP mail, and the fast hasher and fake storage for `manage.py test`. It reads `.env`.
+  - `manage.py` uses `config.settings_local`. `wsgi.py` and `asgi.py` stay on `config.settings`. `scripts/run_https.ps1` sets `DJANGO_SETTINGS_MODULE=config.settings_local`.
+  - Removed: `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`, `RENDER_EXTERNAL_*`, and the "local runserver means dev mode" check. `.env.example`, README, scripts and `seed_demo` text updated. For ngrok, only `SITE_URL` in `.env` is needed now.
+  - Tests: `common/tests/test_settings_files.py` (a guard that `settings.py` has no logic, and both files' values); the old settings tests in `accounts/tests` were replaced.
+- **Decision:** Irfan: production values stay empty until needed.
+- **Verification:** Full backend suite passes (1045). `manage.py check` on the local settings is clean. `check --deploy` on `settings.py` loads and warns only that `ALLOWED_HOSTS` is empty (expected) and about HSTS options.
+- **Follow-ups:** The Render deployment will not work until `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `SITE_URL`, `AGENT_BASE_URL`, the database and the mail method (Render Free blocks SMTP) are set in `settings.py`. The README says so. The mail method for production is an open decision.
+
 ### AL-20261206-23 · Decision: what needs the Super Admin (UX-27, UX-35)
 - **Date:** 2026-12-06
 - **Who:** Claude, because the owner said "Decide UX-27 and 35".
