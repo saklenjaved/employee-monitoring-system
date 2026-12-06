@@ -62,7 +62,7 @@
 
 | Now (this week) | Next (onboarding sprint) | Later |
 |---|---|---|
-| ENV-1 Brevo sends | A1 Getting Started checklist | Remaining P1 (section 9) |
+| ENV-6 Activation link via ngrok | A1 Getting Started checklist | Remaining P1 (section 9) |
 | **P0 sweep:** X1, X2/A2, SA1, A6, A15, A17, A18, A22, A23, M1, M2, E3 | SA2 One-step new customer | P2 polish (section 10) |
 | DEC-17a–f to the product owner | A7 Bulk invite | ROAD features (section 11) |
 | REL-1 Windows script check | A16 + E4 Per-employee pairing | OPS-5 Production hardening |
@@ -79,13 +79,13 @@
 **Why this epic:** invitations are the front door. If the activation email does not arrive, no Admin, Manager or Employee can ever start. This blocks every demo.
 
 #### ENV-1 · Confirm Brevo can send transactional email
-`P0` · `Ops` · `S` · `Todo` · Owner: Irfan
-- **Why:** the `.env` typo is fixed (`BREVO_API_KEY`), but nobody has seen an email arrive. Brevo returned 403 on read-only lookups, so the restricted key may not be allowed to send.
+`P0` · `Ops` · `S` · `Done` (2026-12-06, see AL-20261206-03) · Owner: Irfan
+- **Why:** the `.env` typo is fixed (`BREVO_API_KEY`), but nobody had seen an email arrive. Brevo returned 403 on read-only lookups, so the restricted key might not be allowed to send.
 - **What:** check the key's permissions and the sender, then send a real invitation.
 - **Acceptance:**
-  - [ ] The restricted API key has permission to send transactional email.
-  - [ ] `DEFAULT_FROM_EMAIL` is a verified sender (Brevo → Senders, Domains & Dedicated IPs → Senders).
-  - [ ] On the organization's Add Admin page, **Send a new code** delivers an email to the test inbox. If it fails, the server log shows Brevo's status: 401/403 means the key cannot send, 400 means the sender is not verified.
+  - [x] The restricted API key has permission to send transactional email. (Proven by delivery on 2026-12-06.)
+  - [x] `DEFAULT_FROM_EMAIL` is a verified sender (Brevo → Senders, Domains & Dedicated IPs → Senders).
+  - [x] On the organization's Add Admin page, **Send a new code** delivers an email to the test inbox. Verified 2026-12-06 with org "nisha", admin invite to the test inbox.
 - **Where:** `.env`, `monitoring-platform/config/brevo_email.py`.
 
 #### ENV-2 · Fix the Mac hostname for the SMTP fallback
@@ -105,6 +105,24 @@
 - **Why:** "…the email could not be sent. Send a new code." gives the Admin no clue what to do.
 - **What:** add "The server log shows the reason", matching `devices/views.py:89`. Then (with X9) rewrite it for non-developers.
 - **Acceptance:** the message appears on every invitation-send failure path.
+
+#### ENV-6 · Activation link works from other devices (ngrok)
+`P1` · `Ops` · `S` · `Done` (2026-12-06, see AL-20261206-04 to -07) · Owner: Irfan · Depends on: ENV-1 (done)
+- **Why:** the invitation email links to `SITE_URL`, which is `http://127.0.0.1:8000`. A phone cannot open that address, so the activation flow cannot be tested on a phone. Also, the PC needs a public HTTPS address for the email link to work from any device.
+- **What:**
+  - Install ngrok (done 2026-12-06, winget package `Ngrok.Ngrok`; updated to 3.39.13 with `ngrok update`).
+  - Start a tunnel to the dev server: `ngrok http 8000`.
+  - Each time ngrok restarts, Irfan updates `SITE_URL` in `monitoring-platform/.env` by hand, then restarts the Django server.
+  - The tunnel host must also be accepted by Django. Add it to `DJANGO_ALLOWED_HOSTS` in `.env`. Without this, Django rejects the request.
+  - The tunnel address must be trusted for form posts. Done 2026-12-06: `DJANGO_CSRF_TRUSTED_ORIGINS` in `.env` (comma-separated, with scheme) feeds `CSRF_TRUSTED_ORIGINS` ([config/settings.py](monitoring-platform/config/settings.py)). Render's variable still works.
+- **Acceptance:**
+  - [x] Email links use `SITE_URL` (fixed 2026-12-06, AL-20261206-05): the activation, employee sign-in and transfer emails no longer use the request address.
+  - [x] Invitation email link opens over HTTPS from a phone (not on the PC). Confirmed 2026-12-06.
+  - [x] The activation code and password form submit without a CSRF error. Server log 2026-12-06 shows successful activation posts.
+  - [x] After activation, the new admin can log in. Server log 2026-12-06 shows the admin dashboard after activation.
+  - [x] Tests cover the new env setting: empty default, spaces removed, missing scheme refused, ngrok host in `ALLOWED_HOSTS` (`accounts/tests/test_email_settings.py`, 27 pass; full backend suite 1020 pass).
+- **Where:** `monitoring-platform/.env`, `monitoring-platform/config/settings.py`.
+- **Note:** ngrok's free URL changes on each restart. A stable address needs a paid ngrok domain or Tailscale. That is a separate decision. The real fix is the Render deployment, where `SITE_URL` is set once.
 
 #### ENV-5 · Local dev server and agent venv
 `P2` · `Ops` · `S` · `Done` (agent venv created 2026-12-05, 220 passed; see AL-20261205-09)
@@ -545,3 +563,4 @@ Kept for two weeks after completion, then the action log is the record.
 - [x] **2026-12-05** Five superseded docs deleted (AL-20261205-06).
 - [x] **2026-12-05** Agent moved into `agent/`, stale ADRs and contract fixed, both suites green (AL-20261205-04).
 - [x] **2026-12-05** `.env` Brevo key name fixed (AL-20261205-03). Sending is still unverified: ENV-1.
+- [x] **2026-12-06** ENV-1 done: Brevo delivers the invitation email (AL-20261206-03). ngrok installed for ENV-6.

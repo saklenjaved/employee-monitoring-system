@@ -33,6 +33,87 @@
 
 ## Log
 
+### AL-20261206-08 · ENV-1 and ENV-6 merged into `feature/explore`; log IDs renumbered
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked for the review and the merge). Claude (reviewed and merged). saklen did the ENV-1 and ENV-6 work on `feature/ENV-6-activation-link-ngrok`.
+- **Type:** Cleanup, Docs
+- **Ticket:** ENV-1, ENV-6
+- **Why:** The ENV-6 branch was cut before `57e54f8` and `dc1df7f`, and both branches wrote entries `AL-20261206-01` and `-02` for different work. The log needs unique IDs.
+- **What:** Merged `feature/ENV-6-activation-link-ngrok` (up to `1bff3bb`). Renumbered the branch's five entries from `-01`…`-05` to `-03`…`-07` (−01→−03, −02→−04, −03→−05, −04→−06, −05→−07) and updated the references to them in `todo.md` and inside those entries. The commit messages on that branch still name the old IDs. No entry's content changed otherwise.
+- **Decision:** Irfan: merge after review (go, on condition of renumbering).
+- **Verification:** see the merge commit: backend suite and coverage gate run on the merged result. The review found ENV-6 acceptance lines 1, 3 and 5 backed by tests or server log. Line 2 (phone) rests on a manual test that was not recorded, and line 4 (admin can log in) was shown only by the automatic sign-in after activation, not by a fresh sign-in. Neither was re-checked here.
+- **Follow-ups:** none created. Open points from the review, not ticketed: in development, email links now always use `127.0.0.1:8000` unless `SITE_URL` is set; password-reset emails still use the request address; no test asserts `SITE_URL` in the setup and transfer emails; `DJANGO_CSRF_TRUSTED_ORIGINS` is missing from architecture §8.3 and the README; reset the ngrok authtoken.
+
+### AL-20261206-07 · ENV-6 closed: activation from a phone verified
+- **Date:** 2026-12-06
+- **Who:** Irfan (tested on the phone and confirmed the result). Claude (checked the server log and updated the docs).
+- **Type:** Docs, Environment
+- **Ticket:** ENV-6 (done)
+- **Why:** All acceptance criteria for ENV-6 were met, but the three phone and login checks were still unticked, and the status still said `Todo`.
+- **What:**
+  - `docs/todo.md`: ENV-6 status set to `Done`. The three open checks are ticked. The ngrok version line now shows 3.39.13. The test count is corrected to 1020.
+  - Evidence for the ticks: the activation page loaded from the tunnel, the activation POSTs returned 302 with no CSRF error, and the admin dashboard loaded after activation (server log, 15:44 to 16:21).
+- **Decision:** Irfan: close ENV-6 on this evidence.
+- **Verification:** The server log shows the activation and login flow. The device itself was not logged, so the phone result rests on Irfan's test.
+- **Follow-ups:** Reset the ngrok authtoken (it was shown in the terminal and chat). Decide E1 (one-click activation). Commit this docs change to `feature/ENV-6-activation-link-ngrok` when Irfan asks.
+
+### AL-20261206-06 · ngrok tunnel running; activation link opens from a phone
+- **Date:** 2026-12-06
+- **Who:** Irfan (ran ngrok, edited `.env`, tested on the phone). Claude (diagnosed the errors and made the `.env` fix).
+- **Type:** Environment, Fix, Docs
+- **Ticket:** ENV-6
+- **Why:** The invitation link pointed to `127.0.0.1`, which a phone cannot open. ngrok gives a public HTTPS address for the dev server so the link can be tested from a phone.
+- **What:**
+  - Installed ngrok with winget (`Ngrok.Ngrok`). The first version, 3.3.1, was refused by the account ("agent too old, minimum 3.30.0"). Updated it with `ngrok update` to 3.39.13.
+  - Added the authtoken with `ngrok config add-authtoken`. The first attempt used the placeholder text, so the token was not saved. The config file that stored the token was removed and created again. The token was shown in the terminal and in chat, so it must be reset in the ngrok dashboard. The token value is not recorded here.
+  - Installed cloudflared as an alternative (no account needed), then uninstalled it at Irfan's request. Nothing is left installed.
+  - `.env`: `DJANGO_ALLOWED_HOSTS` had `https://` in front of the host and no `127.0.0.1`. Django refused the local address with `DisallowedHost`. The line now reads `localhost,127.0.0.1,<tunnel host>` (host name only). The ngrok address is set in `SITE_URL` and `DJANGO_CSRF_TRUSTED_ORIGINS`. The tunnel address is not recorded here because it changes on each restart.
+- **Decision:** Irfan: use ngrok, update `.env` by hand on each restart (AL-20261206-03).
+- **Verification:** `ngrok` showed `online` in the terminal. Irfan reported that the invitation link opens from the phone with the tunnel address. Not verified yet: the activation page accepts the code and password without a CSRF error, and the new account can log in.
+- **Follow-ups:** ENV-6 (open checks above). Reset the ngrok authtoken. Decide E1 (one-click activation) before building it.
+
+### AL-20261206-05 · Email links use SITE_URL, not the request address
+- **Date:** 2026-12-06
+- **Who:** Irfan (reported that the invitation email still showed `127.0.0.1` after restarting). Claude (did the work).
+- **Type:** Fix
+- **Ticket:** ENV-6
+- **Why:** The activation link was built with `request.build_absolute_uri`. It used the host the Super Admin's browser used (`127.0.0.1:8000`), so `SITE_URL` in `.env` had no effect on the email. A phone cannot open that address.
+- **What:**
+  - New `common/site_url.py`: `public_url(request, path)`. It uses `SITE_URL` when set, otherwise the request address (as before).
+  - Used in the three emails that had this problem: the activation code email (`accounts/services.py`), the employee sign-in email (`devices/services.py`), and the transfer code email (`accounts/transfers.py`).
+  - Tests: `common/tests/test_site_url.py` (3 tests). `accounts/tests/test_invitations.py` checks that an invite made from a local address carries the ngrok address. Four test classes now set `SITE_URL="http://testserver"` so their expected links still match.
+- **Decision:** none.
+- **Verification:** Full backend suite: 1020 tests pass. Not verified live: a new invitation email with the ngrok address (needs `SITE_URL` set in `.env` and ngrok running).
+- **Follow-ups:** ENV-6 live check.
+
+### AL-20261206-04 · CSRF trusted origins from `.env` for the ngrok tunnel
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked for it). Claude (did the work).
+- **Type:** Feature, Environment
+- **Ticket:** ENV-6
+- **Why:** Form posts from the ngrok address would fail with a CSRF error. Django trusted only the Render address, so the **Activate** button could not work through the tunnel.
+- **What:**
+  - `config/settings.py`: `CSRF_TRUSTED_ORIGINS` now also reads `DJANGO_CSRF_TRUSTED_ORIGINS` (comma-separated, spaces removed). An entry without `https://` or `http://` stops the settings from loading. The Render value is still added.
+  - `accounts/tests/test_email_settings.py`: four tests (empty default, list parsing, missing scheme refused, ngrok host in `ALLOWED_HOSTS`).
+  - `.env.example`: commented ngrok lines for `SITE_URL`, `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`.
+- **Decision:** Irfan: add the setting, as proposed.
+- **Verification:** `accounts.tests.test_email_settings`: 27 tests pass. Full backend suite: 1016 tests pass. Not verified in a live browser: a real tunnel and the **Activate** form (ENV-6 acceptance still open).
+- **Follow-ups:** ENV-6 (live check with ngrok and a phone).
+
+### AL-20261206-03 · Brevo confirmed; ngrok installed for activation-link testing
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked and decided; ran the Brevo checks and the Add Admin test). Claude (did the work).
+- **Type:** Environment, Docs
+- **Ticket:** ENV-1 (done), ENV-6 (new)
+- **Why:** The invitation email arrived on 2026-12-06 (org "nisha", admin invite). ENV-1 is therefore proven. The link in that email uses `SITE_URL` = `http://127.0.0.1:8000`, which a phone cannot open, so the activation flow could not be tested from another device.
+- **What:**
+  - Marked ENV-1 done in `docs/todo.md`, with the three acceptance checkboxes ticked.
+  - Installed ngrok 3.3.1 with `winget install Ngrok.Ngrok`.
+  - Added ENV-6: activation link over ngrok HTTPS. Irfan sets `SITE_URL` by hand each time ngrok restarts. The ticket also covers `DJANGO_ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`, which ngrok needs.
+  - Moved ENV-1 from the "Now" board row to ENV-6.
+- **Decision:** Irfan: use ngrok for now. Update `SITE_URL` manually on each restart.
+- **Verification:** Email delivery verified by the arrival of the invitation on 2026-12-06. ngrok verified by `ngrok version` (3.3.1). Tunnel and activation not yet verified (ENV-6 acceptance is open).
+- **Follow-ups:** ENV-6 (open). Decide whether `CSRF_TRUSTED_ORIGINS` gets an env variable.
 ### AL-20261206-02 · Four SDLC subagents, and the reviewers made read-only
 - **Date:** 2026-12-06
 - **Who:** Irfan (asked for an AI-run SDLC where he brings intent and decisions). Claude (reviewed the setup and did the work).

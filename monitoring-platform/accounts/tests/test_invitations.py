@@ -29,6 +29,7 @@ def invite(actor, organization, email, role, full_name="New Person"):
     return user, membership, sent
 
 
+@override_settings(SITE_URL="http://testserver")
 class InviteEmailTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -60,6 +61,14 @@ class InviteEmailTests(TestCase):
         self.assertNotIn("/password-reset/", body)
         self.assertIn("expires in 24 hours", body)
         self.assertEqual(mail.outbox[0].to, ["new@acme.test"])
+
+    def test_the_link_uses_site_url_even_when_the_invite_came_from_a_local_address(self):
+        # The Super Admin's browser is on the local address; the phone must get the tunnel address (ENV-6).
+        with override_settings(SITE_URL="https://abc.ngrok-free.app"):
+            invite(self.admin, self.org, "phone@acme.test", Role.EMPLOYEE)
+        body = mail.outbox[0].body
+        self.assertIn("https://abc.ngrok-free.app/activate/?invite=", body)
+        self.assertNotIn("testserver", body)
 
     def test_the_email_never_contains_a_password(self):
         invite(self.admin, self.org, "new@acme.test", Role.EMPLOYEE)

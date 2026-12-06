@@ -3,7 +3,7 @@ import re
 from urllib.parse import unquote
 
 from django.core import mail
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import Role
@@ -14,6 +14,7 @@ from accounts.tests.test_invitations import invite
 LINK = re.compile(r"http://testserver/activate/\?invite=([^\s,]+)")
 
 
+@override_settings(SITE_URL="http://testserver")
 class ActivationPrefillTests(TestCase):
     @classmethod
     def setUpTestData(cls):

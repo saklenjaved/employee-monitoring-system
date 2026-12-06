@@ -71,7 +71,18 @@ ALLOWED_HOSTS = [
 # Render sets these for the public address of the web service (empty anywhere else).
 if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
     ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
-CSRF_TRUSTED_ORIGINS = [os.environ["RENDER_EXTERNAL_URL"]] if os.environ.get("RENDER_EXTERNAL_URL") else []
+# Extra public addresses that may post forms, for example an ngrok tunnel in development:
+# DJANGO_CSRF_TRUSTED_ORIGINS=https://abc.ngrok-free.app (comma-separated, full origin with scheme).
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+for _origin in CSRF_TRUSTED_ORIGINS:
+    if not _origin.startswith(("https://", "http://")):
+        raise ImproperlyConfigured(f"DJANGO_CSRF_TRUSTED_ORIGINS entry must start with https:// or http://: {_origin!r}")
+if os.environ.get("RENDER_EXTERNAL_URL"):
+    CSRF_TRUSTED_ORIGINS.append(os.environ["RENDER_EXTERNAL_URL"])
 
 INSTALLED_APPS = [
     "django.contrib.admin",

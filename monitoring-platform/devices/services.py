@@ -17,6 +17,7 @@ from django.utils import timezone
 
 from accounts.services import active_membership
 from audit.services import record_event
+from common.site_url import public_url
 from monitoring.services import policy_for_agent
 from screenshots.services import agent_screenshot_policy, version_offset
 
@@ -272,7 +273,7 @@ def send_setup_invitation(request, person):
     context = {
         "full_name": person.full_name,
         "organization_name": person.organization.name,
-        "login_url": request.build_absolute_uri(reverse("login")),
+        "login_url": public_url(request, reverse("login")),
     }
     body = render_to_string("devices/setup_invitation.txt", context)
     try:
