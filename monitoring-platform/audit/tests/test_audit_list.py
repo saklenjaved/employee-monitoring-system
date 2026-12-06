@@ -134,11 +134,13 @@ class AuditTimeAndFilterTests(TestCase):
         response = self.get("from=2026-11-20&to=2026-11-19")
         self.assertContains(response, "The From date must be on or before the To date.")
 
-    def test_the_status_filter_shows_only_that_status(self):
+    def test_the_page_has_no_status_column_or_filter(self):
+        # The status was worked out from the action name and was "Recorded" for most rows, so it was removed (UX-41).
         record_event(self.admin, "monitoring.started", organization=self.org)
-        record_event(self.admin, "user.name_changed", organization=self.org, detail="x")
-        self.assertEqual(actions_on_page(self.get("status=Active")), ["monitoring.started"])
-        self.assertEqual(actions_on_page(self.get("status=Recorded")), ["user.name_changed"])
+        response = self.get()
+        self.assertNotContains(response, 'name="status"')
+        self.assertNotContains(response, ">Status<")
+        self.assertNotContains(response, "Recorded</span>")
 
     def test_pages_keep_the_date_range(self):
         from datetime import timedelta

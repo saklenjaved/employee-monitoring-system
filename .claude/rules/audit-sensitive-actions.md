@@ -10,6 +10,7 @@ Always audit:
 - Organization create, update and deactivate actions.
 - Employee activation and deactivation.
 - A user changing their own full name (`user.name_changed`). The approved exception below applies.
+- A download of the audit log as CSV (`audit_log.exported`, UX-41). The entry holds the row count only.
 
 Each audit entry records: who acted, what action, which organization and which employee or record, and when.
 

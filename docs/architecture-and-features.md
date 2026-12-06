@@ -166,7 +166,7 @@ One Django project and one deployable application. The apps are **not** microser
 | `audit` | Audit log, Super Admin deletion with a permanent `AuditDeletion` record | Built |
 | `common` | Shared helpers | Built |
 | `attendance` | Attendance and break records | **Not built** (only the simple Attendance page in `analytics`) |
-| `reports` | Reports, scheduled CSV, export jobs | **Not built** (one audited CSV export on the organization dashboard) |
+| `reports` | Reports, scheduled CSV, export jobs | **Not built** (audited CSV exports: the organization dashboard and the audit log) |
 | `notifications` | In-app and email notifications | **Not built** |
 | `integrations` | External connectors | **Not built** (deferred, no providers chosen) |
 
@@ -333,7 +333,7 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Organization create, view, deactivate, activate | Partial | `/platform/organizations/` | Name only at create. Lands on the list. Rename only through `/admin/`. No delete. Deactivate signs users out but does not notify them. | SA2, SA3, SA6, SA7, SA9 |
 | Invite and manage Admins | Partial | `/platform/organizations/<pk>/admins/new/`, `/platform/organizations/admins/` | Wrong copy ("link"; it is a code). No "New Admin" on the list. Edit and Delete only on the list. | SA1, SA4, SA8 |
 | Platform dashboard | Partial | `/dashboard/platform/` | Counts only. Org names do not link. Raw audit codes. | SA5, X3 |
-| Audit log and deletion | Partial | `/audit/` | Single-row Delete is broken (confirm dialog bug). No Organization filter field. "UTC" label is wrong. | X1, X3, SA10 |
+| Audit log and deletion | Partial | `/audit/`, CSV at `/audit/export.csv` (Admin and Super Admin, the filtered rows, audited) | Single-row Delete is broken (confirm dialog bug). "UTC" label is wrong. | X1, X3, SA10 |
 | Transfers between organizations | 🔒 Code only | `accounts/transfers.py`, `workforce/lifecycle.py` | Not reachable. The `transfer_verify` URL is missing. | SA12 |
 
 ### 7.2 Organization setup (Admin)

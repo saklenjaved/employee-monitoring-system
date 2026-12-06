@@ -63,7 +63,7 @@
 - **Why:** The owner chose option B (remove Delete, keep Deactivate only). The ticket text still described the old Delete button, so it had to be checked against the code before anyone built anything.
 - **What:** No code change. The Admins list (`templates/organizations/admin_list.html`) has no row actions and no Delete. The only Admin actions (Deactivate, Edit, Resend invitation) are on the organization page (`templates/organizations/detail.html`). The delete route was removed earlier (commit `5fa700b`). `organizations/tests/test_admin_actions.py::test_there_is_no_delete_route_for_an_admin` checks that the route is gone.
 - **Decision:** Irfan chose option B on 2026-12-07.
-- **Verification:** `manage.py test organizations.tests.test_admin_actions` passes (9 tests). Not checked in the browser.
+- **Verification:** `manage.py test organizations` passes (87 tests). New file `organizations/tests/test_admin_never_deleted.py` (13 tests, written by `adversarial-tester`); two protected lines were broken by hand and the tests failed as expected, then restored. `acceptance-verifier` passed all four lines in the demo app (port 8765). `backend-permission-reviewer`: no Blocker or Major; its weak-assertion notes were fixed.
 - **Follow-ups:** UX-38 is ticked as done. The Admins list has no row actions at all, which UX-31 covers.
 
 ### AL-20261206-24 · Settings split: clean production `settings.py`, everything local in `settings_local.py`

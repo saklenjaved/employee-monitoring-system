@@ -7,6 +7,7 @@
   .al-head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
   .al-head h1 { margin: 0 0 4px; }
   .al-head p { margin: 0; max-width: 680px; }
+  .al-head-side { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
   .al-total { font-size: .9em; color: var(--c-muted); margin: 0; }
   .al-total strong { color: var(--c-text); font-size: 1.25em; }
   .al-panel { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; }
@@ -32,12 +33,6 @@
   .al-desc { display: block; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .al-target { display: block; color: var(--c-muted); font-size: .85em; }
   .al-muted { color: var(--c-muted); }
-  .al-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .8em; font-weight: 600; white-space: nowrap; }
-  .al-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .al-badge.active { background: color-mix(in srgb, #059669 14%, var(--c-surface)); color: var(--c-success-text); }
-  .al-badge.pending { background: color-mix(in srgb, #d97706 14%, var(--c-surface)); color: var(--c-warn); }
-  .al-badge.bad { background: color-mix(in srgb, #dc2626 12%, var(--c-surface)); color: var(--c-danger); }
-  .al-badge.recorded { background: var(--c-bg); color: var(--c-muted); }
   .al-footer { padding: 12px 16px; border-top: 1px solid var(--c-border); }
   .al-footer p { margin: 0; }
   .al-empty { text-align: center; padding: 36px 20px; }
@@ -59,7 +54,10 @@
     <h1>Audit logs</h1>
     <p class="muted">A permanent record of account changes, monitoring changes, devices and access to screenshots{% if user.role == "super_admin" %}, across every organization{% endif %}. Entries cannot be edited or deleted.</p>
   </div>
-  <p class="al-total"><strong>{{ total }}</strong> event{{ total|pluralize }} recorded</p>
+  <div class="al-head-side">
+    <p class="al-total"><strong>{{ total }}</strong> event{{ total|pluralize }} recorded</p>
+    {% if not date_error %}<a class="btn-sm btn-view" href="{% url 'audit_log_export' %}?{{ listing.querystring }}">Export CSV</a>{% endif %}
+  </div>
 </header>
 
 <div class="al-panel">
@@ -71,7 +69,7 @@
     <label>Organization
       <select name="organization">
         <option value="">All organizations</option>
-        {% for value, label in listing.filters.2.choices %}<option value="{{ value }}"{% if value == listing.filters.2.selected %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        {% for value, label in listing.filters.1.choices %}<option value="{{ value }}"{% if value == listing.filters.1.selected %} selected{% endif %}>{{ label }}</option>{% endfor %}
       </select>
     </label>
     {% endif %}
@@ -79,12 +77,6 @@
       <select name="action">
         <option value="">All actions</option>
         {% for value, label in listing.filters.0.choices %}<option value="{{ value }}"{% if value == listing.filters.0.selected %} selected{% endif %}>{{ label }}</option>{% endfor %}
-      </select>
-    </label>
-    <label>Status
-      <select name="status">
-        <option value="">All statuses</option>
-        {% for value, label in listing.filters.1.choices %}<option value="{{ value }}"{% if value == listing.filters.1.selected %} selected{% endif %}>{{ label }}</option>{% endfor %}
       </select>
     </label>
     <label>From
@@ -104,7 +96,7 @@
   <div class="table-wrap">
     <table class="al-table">
       <thead>
-        <tr><th scope="col">Date &amp; time ({{ zone_label }})</th><th scope="col">User</th><th scope="col">Action</th><th scope="col">Description</th><th scope="col">Status</th></tr>
+        <tr><th scope="col">Date &amp; time ({{ zone_label }})</th><th scope="col">User</th><th scope="col">Action</th><th scope="col">Description</th></tr>
       </thead>
       <tbody>
         {% for row in listing.page %}
@@ -121,12 +113,6 @@
             <td data-label="Description">
               <span class="al-desc" title="{{ row.detail }}">{{ row.detail|default:"-" }}</span>
               {% if row.target_type %}<span class="al-target">{{ row.target_label }} #{{ row.target_id }}</span>{% endif %}
-            </td>
-            <td data-label="Status">
-              {% if row.status == "Active" %}<span class="al-badge active">Active</span>
-              {% elif row.status == "Pending" %}<span class="al-badge pending">Pending</span>
-              {% elif row.status == "Blocked" or row.status == "Revoked" %}<span class="al-badge bad">{{ row.status }}</span>
-              {% else %}<span class="al-badge recorded">Recorded</span>{% endif %}
             </td>
           </tr>
         {% endfor %}

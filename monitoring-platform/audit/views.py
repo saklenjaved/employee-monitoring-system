@@ -5,11 +5,13 @@ be a system-run purge after a retention period, DEC-19. Until it exists, nothing
 
 Times are stored in UTC. They are converted to settings.DISPLAY_TIMEZONE once, here, when the page is built.
 """
+import csv
 from datetime import date, datetime, time, timedelta
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.timesince import timesince
@@ -20,6 +22,7 @@ from common.listing import Column, Filter, build_listing
 from organizations.models import Organization
 
 from .models import AuditDeletion, AuditLog
+from .services import record_event
 
 DISPLAY_ZONE = ZoneInfo(settings.DISPLAY_TIMEZONE)
 
@@ -52,19 +55,6 @@ SECURITY_ACTIONS = (
     "membership.transfer_requested",
 )
 
-# The audit record has no status field. The status shown is worked out from the action name.
-DEFAULT_STATUS = "Recorded"
-STATUS_BY_ACTION = {
-    "monitoring.start_requested": "Pending",
-    "monitoring.approval_requested": "Pending",
-    "monitoring.consented": "Pending",
-    "monitoring.started": "Active",
-    "monitoring_pin.locked": "Blocked",
-    "device.revoked": "Revoked",
-}
-STATUS_CHOICES = [(DEFAULT_STATUS, DEFAULT_STATUS)] + [(status, status) for status in dict.fromkeys(STATUS_BY_ACTION.values())]
-
-
 def entries_for(viewer):
     """The audit entries `viewer` may see: their own organization for an Admin, all for the Super Admin."""
     if viewer.role == Role.SUPER_ADMIN:
@@ -72,12 +62,6 @@ def entries_for(viewer):
     if viewer.role == Role.ADMIN:
         return AuditLog.objects.filter(organization=viewer.organization)
     return AuditLog.objects.none()
-
-
-def _by_status(rows, value):
-    if value == DEFAULT_STATUS:
-        return rows.exclude(action__in=list(STATUS_BY_ACTION))
-    return rows.filter(action__in=[action for action, status in STATUS_BY_ACTION.items() if status == value])
 
 
 def _date_range(request):
@@ -110,7 +94,6 @@ def _show(entry):
     entry.local_date = f"{local.day} {local:%b %Y}"  # 19 Nov 2026
     entry.local_time = local.strftime("%I:%M %p")  # 02:45 PM
     entry.ago = timesince(entry.created_at).split(",")[0]  # 5 minutes
-    entry.status = STATUS_BY_ACTION.get(entry.action, DEFAULT_STATUS)
     entry.action_label = action_label(entry.action)
     entry.target_label = entry.target_type.split(".")[-1]  # "accounts.User" shows as "User"
     return entry
@@ -132,7 +115,6 @@ def _build_listing(request, viewer):
     actions = [(action, action_label(action)) for action in visible.values_list("action", flat=True).distinct().order_by("action")]
     filters = [
         Filter("action", "Action", actions, lambda rows, value: rows.filter(action=value)),
-        Filter("status", "Status", STATUS_CHOICES, _by_status),
     ]
     columns = ADMIN_COLUMNS
     if viewer.role == Role.SUPER_ADMIN:
@@ -183,3 +165,61 @@ def audit_log_list(request):
             item.local_when = f"{local.day} {local:%b %Y}, {local:%I:%M %p}"  # same format as the log
         context["deletions"] = deletions
     return render(request, "audit/log_list.html", context)
+
+
+# Cells that start with these characters would run as a formula in a spreadsheet.
+FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_cell(value):
+    """Text that a spreadsheet shows as text. A value that starts like a formula gets a quote in front."""
+    text = str(value)
+    return "'" + text if text.startswith(FORMULA_START) else text
+
+
+def _export_header(with_organization, zone_label):
+    names = [f"When ({zone_label})", "User"]
+    if with_organization:
+        names.append("Organization")
+    return names + ["Action", "Record", "Detail"]
+
+
+def _export_row(entry, with_organization):
+    when = entry.created_at.astimezone(DISPLAY_ZONE).strftime("%Y-%m-%d %H:%M")
+    cells = [when, entry.actor_email or "System"]
+    if with_organization:
+        cells.append(entry.organization.name if entry.organization else "Platform")
+    target = f"{entry.target_type.split('.')[-1]} #{entry.target_id}" if entry.target_type else ""
+    cells += [action_label(entry.action), target, entry.detail]
+    return [_csv_cell(cell) for cell in cells]
+
+
+@role_required(Role.ADMIN, Role.SUPER_ADMIN)
+def audit_log_export(request):
+    """Download the entries the page would list (same search, filters and dates) as CSV.
+
+    Every matching row is included, not only the current page. The download is itself audited, with the
+    number of rows and no other details.
+    """
+    viewer = request.user
+    listing, _, date_error = _build_listing(request, viewer)
+    if date_error:
+        return HttpResponseBadRequest(date_error)
+    with_organization = viewer.role == Role.SUPER_ADMIN
+    entries = list(listing["rows"])
+    zone_label = datetime.now(DISPLAY_ZONE).strftime("%Z")
+
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="audit-log.csv"'
+    response["Cache-Control"] = "no-store"
+    writer = csv.writer(response)
+    writer.writerow(_export_header(with_organization, zone_label))
+    for entry in entries:
+        writer.writerow(_export_row(entry, with_organization))
+    record_event(
+        viewer,
+        "audit_log.exported",
+        organization=None if with_organization else viewer.organization,
+        detail=f"{len(entries)} entries",
+    )
+    return response
