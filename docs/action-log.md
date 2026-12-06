@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261206-11 · ENV-4.1: commit gate works on Windows and macOS
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked, with the rule that it must work on a Mac and on Windows). Claude (did the work).
+- **Type:** Fix
+- **Ticket:** ENV-4.1
+- **Why:** On Windows the gate blocked every backend or agent commit (coverage file keys use backslashes, git paths use `/`), and the hook picked the Microsoft Store `python3` stub. Found when committing ENV-4. The user approved changing the gate for this.
+- **What:** `scripts/check_change_coverage.py`: new `files_by_git_path` turns `\` keys into `/`. `.githooks/pre-commit`: picks the first of `python3`, `python`, `py -3` that runs. New tests in `scripts/tests/test_check_change_coverage.py` (11). Updated the commit-coverage-gate skill and the commit gate row in architecture §11.
+- **Decision:** Irfan: the gate fix goes first, on its own branch. The 90% limit is unchanged.
+- **Verification:** the 11 new tests pass. The 2 hook tests fail with the old hook. Not yet run on a Mac. A real Windows commit through the gate (the parked ENV-4 commit) is the final check.
+- **Follow-ups:** the Mac developer runs `python -m unittest discover -s scripts/tests -v` and one commit to confirm.
+
 ### AL-20261206-08 · ENV-1 and ENV-6 merged into `feature/explore`; log IDs renumbered
 - **Date:** 2026-12-06
 - **Who:** Irfan (asked for the review and the merge). Claude (reviewed and merged). saklen did the ENV-1 and ENV-6 work on `feature/ENV-6-activation-link-ngrok`.
