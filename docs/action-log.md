@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261206-13 · ENV-4.1 closed: commit gate confirmed on macOS
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked to close it). Claude (ran the checks and updated the docs).
+- **Type:** Docs, Environment
+- **Ticket:** ENV-4.1
+- **Why:** ENV-4.1 was `In review` because the gate fix was confirmed on Windows only. AL-20261206-11 left the macOS check to the Mac developer.
+- **What:** After merging the ENV-4.1, ENV-4, ENV-5 and ENV-3 branches into `feature/explore`, ran the gate on this Mac in a throwaway git worktree (removed afterwards; nothing committed from it), through `.githooks/pre-commit` so the Python selection ran too. Set ENV-4.1 to `Done` and filled in the macOS note on its Acceptance line in `docs/todo.md`. No code changed.
+- **Decision:** Irfan: close ENV-4.1.
+- **Verification:** `python3 -m unittest discover -s scripts/tests`: 11 passed. A covered change in `monitoring-platform/organizations/views.py` passed the gate (100%, 4/4). A new untested function in the same file was blocked (45.5%, below 90%). Full suites on the merged branch: backend 1039 tests OK, agent 220 passed, 5 skipped, 6 deselected.
+- **Follow-ups:** none.
+
 ### AL-20261206-12 · ENV-5 checked and ticked on Windows
 - **Date:** 2026-12-06
 - **Who:** Irfan (asked). Claude (did the work).
