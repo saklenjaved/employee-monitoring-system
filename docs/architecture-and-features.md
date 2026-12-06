@@ -155,9 +155,8 @@ One Django project and one deployable application. The apps are **not** microser
 
 | App | Responsibility (TAD) | State |
 |---|---|---|
-| `accounts` | Users, login, activation, password reset, transfers (code only) | Built |
+| `accounts` | Users, login, activation, password reset, transfers (code only), the `role_required` decorator (`accounts/permissions.py`) | Built |
 | `organizations` | Organizations, tenant context, enrollment tokens | Built |
-| `access_control` | Roles, permissions, `role_required` | Built |
 | `workforce` | Employees (`EmployeeProfile` per organization), departments, teams, manager assignments, lifecycle | Built |
 | `devices` | Registration codes, pairing, setup windows, monitoring start and consent, heartbeat, deployment page, agent API views | Built |
 | `monitoring` | Event ingestion and validation, monitoring policy, active and idle | Built |
@@ -180,7 +179,7 @@ One Django project and one deployable application. The apps are **not** microser
 | Manager | Assigned teams only. Screenshots if `managers_can_view` is set; download only with `managers_can_download`. | `/dashboard/teams/` |
 | Employee | Own usage, attendance and timeline. Never screenshots. | `/dashboard/me/` |
 
-The landing pages come from `HOME_BY_ROLE` in `analytics/dashboards.py`. Access is enforced by `access_control/permissions.py: role_required` and the scoped querysets in `workforce/services.py`. The sidebar in `templates/base.html` is cosmetic only. A denied request returns 403 or 404, never the data.
+The landing pages come from `HOME_BY_ROLE` in `analytics/dashboards.py`. Access is enforced by `accounts/permissions.py: role_required` and the scoped querysets in `workforce/services.py`. The sidebar in `templates/base.html` is cosmetic only. A denied request returns 403 or 404, never the data.
 
 ### 3.3 Multi-organization data design (TAD 5)
 
@@ -547,7 +546,7 @@ Set before the build: `PFX_PATH`, `PFX_PASSWORD` (never printed), `TIMESTAMP_URL
 |---|---|---|
 | Agent | `cd agent && .venv/bin/python -m pytest -q` (Windows: `.venv\Scripts\python`) | 220 passed, 5 skipped (2026-12-05). Coverage 78% line-and-branch; `platform_win.py` and `tray.py` are Windows-only (0% off Windows) |
 | Agent, Windows-only | `pytest -m windows_manual -v` on a real PC | M01–M06 passed on Windows 11 Pro (first build) |
-| Platform | `cd monitoring-platform && .venv/bin/python manage.py test` | 1,012 passed (2026-12-05). Coverage 93% line-and-branch |
+| Platform | `cd monitoring-platform && .venv/bin/python manage.py test` | 1,015 passed (2026-12-06). Coverage 93% line-and-branch (2026-12-05) |
 | Commit gate | `python3 scripts/check_change_coverage.py` (runs from `.githooks/pre-commit`) | Runs the suite of each half a commit touches and blocks the commit if a test fails or the changed lines are under 90% covered |
 
 **Test policy.** Every change gets tests written to break it (rule `test-every-change.md`, skill `adversarial-tests`). The pre-commit hook blocks a commit when a test fails or the changed lines are under 90% line-and-branch coverage (skill `commit-coverage-gate`). Enable the hook once per clone with `git config core.hooksPath .githooks`. Weakest files today: todo TST-1.

@@ -7,7 +7,7 @@ from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from access_control.permissions import role_required
+from accounts.permissions import role_required
 from accounts.models import Role
 from common.listing import Column, Filter, build_listing
 from productivity.forms import RuleForm

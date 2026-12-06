@@ -3,7 +3,7 @@
 The backend (`monitoring-platform/`) is one Django project with clear internal apps. It is not a set of microservices. The app list and the state of each app are in `docs/architecture-and-features.md` §3.1.
 
 Apps and their jobs:
-- Built: `accounts`, `organizations`, `access_control`, `workforce`, `devices`, `monitoring`, `screenshots`, `productivity`, `analytics`, `audit`, `common` (shared helpers only).
+- Built: `accounts` (also holds the `role_required` decorator), `organizations`, `workforce`, `devices`, `monitoring`, `screenshots`, `productivity`, `analytics`, `audit`, `common` (shared helpers only).
 - Planned, not built: `attendance`, `reports`, `notifications`, `integrations`. Create one only when a ticket in `docs/todo.md` needs it.
 
 Rules:

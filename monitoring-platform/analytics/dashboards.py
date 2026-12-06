@@ -13,7 +13,7 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
-from access_control.permissions import role_required
+from accounts.permissions import role_required
 from audit.services import entries_about, record_event
 from accounts.models import Role
 from monitoring.models import MonitoringPolicy

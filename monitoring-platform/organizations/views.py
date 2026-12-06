@@ -8,7 +8,7 @@ from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from access_control.permissions import role_required
+from accounts.permissions import role_required
 from accounts.models import MembershipStatus, Role, User
 from accounts.services import create_organization_admin, platform_admins, resend_invite
 from common.listing import Column, Filter, build_listing

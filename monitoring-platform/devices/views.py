@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from access_control.permissions import role_required
+from accounts.permissions import role_required
 from accounts.pin import set_pin
 from accounts.ratelimit import client_ip, hit, too_many
 from accounts.models import Role

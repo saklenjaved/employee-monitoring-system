@@ -8,7 +8,7 @@ from django.core.cache import cache
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
 
-from access_control.permissions import role_required
+from .permissions import role_required
 
 from . import services
 from .forms import ActivationForm, OrganizationLoginForm, ProfileForm

@@ -84,7 +84,6 @@ INSTALLED_APPS = [
     # Project apps (TAD section 3).
     "organizations",
     "accounts",
-    "access_control",
     "audit",
     "workforce",
     "devices",

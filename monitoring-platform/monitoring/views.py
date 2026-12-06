@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.shortcuts import redirect, render
 
-from access_control.permissions import role_required
+from accounts.permissions import role_required
 from accounts.models import Role
 
 from .forms import MonitoringPolicyForm

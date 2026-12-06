@@ -95,7 +95,7 @@ Phase 1 (below) added:
 
 - `organizations`: the `Organization` model. The Super Admin can create, activate and deactivate organizations and create Admin accounts (pages under `/platform/organizations/`).
 - `accounts`: the `User` model (email login, four roles, organization link), login, logout, password reset by email, and the user visibility rules in `services.py`.
-- `access_control`: the `role_required` decorator. Every protected view uses it.
+- `accounts/permissions.py`: the `role_required` decorator. Every protected view uses it. (It was a separate `access_control` app until 2026-12-06.)
 - `audit`: an `AuditLog` that is never edited, and `record_event()`. Organization and Admin-account actions are recorded. Only the Super Admin can delete entries (single or bulk, from the Audit logs page), through `delete_entries()`, and every deletion leaves a permanent `AuditDeletion` record (who, when, how many).
 - Tests cover tenant isolation, role checks, login, password reset, and audit.
 

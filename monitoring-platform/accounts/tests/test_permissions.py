@@ -51,3 +51,27 @@ class RoleRequiredTests(TestCase):
         self.assertTrue(response.url.startswith(reverse("login")))
         # The session was cleared, so the next request is anonymous.
         self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_view_open_to_any_role_lets_every_role_in(self):
+        # The profile page uses role_required() with no roles: every signed-in role,
+        # including a Super Admin who has no organization, must reach it.
+        url = reverse("profile")
+        for user in (self.super_admin, self.admin, self.manager, self.employee):
+            with self.subTest(role=user.role):
+                self.client.force_login(user)
+                self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_view_open_to_any_role_still_needs_login(self):
+        url = reverse("profile")
+        self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
+
+    def test_deactivated_organization_is_checked_before_the_role(self):
+        # An Admin of a deactivated organization asks for a Super Admin page. They must be
+        # logged out, not left signed in with a 403 they could retry against other pages.
+        self.client.force_login(self.admin)
+        self.org.is_active = False
+        self.org.save()
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse("login")))
+        self.assertNotIn("_auth_user_id", self.client.session)

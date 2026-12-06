@@ -16,7 +16,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from access_control.permissions import role_required
+from accounts.permissions import role_required
 from accounts.models import Role
 from devices.models import Device
 from devices.services import agent_policy
