@@ -44,6 +44,17 @@
 - **Verification:** `manage.py test analytics`: 255 tests, OK. Not checked in the browser (both themes, 375 px). The reviewers and the acceptance-verifier have not run for UX-51.
 - **Follow-ups:** The unused feed queries on the Admin dashboard can be removed once the services have no other caller. Not ticketed yet.
 
+### AL-20261207-06 · UX-52: remove the "Recent screenshots" card from the Admin dashboard
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for UX-52. Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-52
+- **Why:** The card was a second, unfiltered screenshot list on the landing page, with employee names and capture times that the Screenshots page already lists with filters (ui-ux-standard §0, one home per object).
+- **What:** Removed the card from `templates/analytics/organization.html`. Recent events now sits alone in its row (the `row-two` class is gone). The "Screenshot activity" link now reads "Open Screenshots (n)" and opens the Screenshots list for the selected date range. Removed the unused recent-screenshots query and `RECENT_SCREENSHOT_LIMIT` from `analytics/services.py`. New tests in `analytics/tests/test_admin_dashboard_no_screenshot_list.py`: no card, no link to a single screenshot, the range link, and the count ignores other organizations.
+- **Decision:** None.
+- **Verification:** `manage.py test analytics`: 243 tests, OK. Not checked in the browser (both themes, 375 px), and the reviewers and acceptance-verifier have not run.
+- **Follow-ups:** None.
+
 ### AL-20261207-05 · UX-50: one device figure on the Admin dashboard
 - **Date:** 2026-12-07
 - **Who:** Irfan asked for UX-50. Claude did the work.

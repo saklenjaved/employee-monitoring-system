@@ -414,31 +414,11 @@
   <h2 class="section-title" id="analytics-title">Screenshots</h2>
   <div>
     <div class="card">
-      <div class="card-head"><div><h2>Screenshot activity</h2></div><a href="{% url 'screenshot_list' %}">Open Screenshots</a></div>
+      <div class="card-head"><div><h2>Screenshot activity</h2></div><a href="{% url 'screenshot_list' %}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}">Open Screenshots ({{ command.screenshots.in_range }})</a></div>
       <div class="chart-small" data-shot-bars data-labels="{{ command.screenshots.per_day.labels|join:',' }}" data-counts="{{ command.screenshots.per_day.counts|join:',' }}">
         <canvas role="img" aria-label="Screenshots captured per day"></canvas>
       </div>
       <p class="muted chart-empty" hidden>No screenshots were captured in this range.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section" aria-label="Recent screenshots">
-  <div class="row row-two">
-    <div class="card">
-      <div class="card-head"><div><h2>Recent screenshots</h2></div><a href="{% url 'screenshot_list' %}">View all</a></div>
-      {% if command.screenshots.recent %}
-        <ul class="list-plain">
-          {% for shot in command.screenshots.recent %}
-            <li>
-              <a href="{% url 'screenshot_detail' shot.pk %}">{{ shot.user.full_name|default:shot.user.email }}</a>
-              <span class="when">{{ shot.captured_at|date:"j M, H:i" }} {{ zone_label }}</span>
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p class="muted">No screenshots yet. <a href="{% url 'screenshot_settings' %}">Check screenshot settings</a>.</p>
-      {% endif %}
     </div>
   </div>
 </section>

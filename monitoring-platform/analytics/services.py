@@ -792,7 +792,6 @@ ACTIVITY_FEED = {
 ACTIVITY_STATUS_LABELS = {"success": "Done", "pending": "Waiting", "warning": "Attention", "active": "Active", "info": "Updated"}
 RECENT_ACTIVITY_PER_PAGE = 5
 DISPLAY_ZONE = report_zone()
-RECENT_SCREENSHOT_LIMIT = 5
 
 
 def _who(actor):
@@ -894,9 +893,6 @@ def command_center(viewer, start_date, end_date=None, activity_page=1):
         screenshots.annotate(day=TruncDate("captured_at", tzinfo=zone)).values("day").annotate(n=Count("id")).values_list("day", "n")
     )
     labels = [start_date + timedelta(days=n) for n in range((end_date - start_date).days + 1)]
-    recent_screenshots = list(
-        screenshots.select_related("user").order_by("-captured_at", "-id")[:RECENT_SCREENSHOT_LIMIT]
-    )
     activity = recent_activity_feed(organization, page=activity_page)
     monitoring_starts = MonitoringStart.objects.filter(
         organization=organization, requested_at__gte=day_start, requested_at__lt=day_end
@@ -930,7 +926,6 @@ def command_center(viewer, start_date, end_date=None, activity_page=1):
             "uploaded_in_range": screenshots.filter(status=ScreenshotStatus.UPLOADED).count(),
             "failed_in_range": screenshots.filter(status=ScreenshotStatus.FAILED).count(),
             "per_day": {"labels": [d.isoformat() for d in labels], "counts": [per_day.get(d, 0) for d in labels]},
-            "recent": recent_screenshots,
         },
         "activity": activity,
     }

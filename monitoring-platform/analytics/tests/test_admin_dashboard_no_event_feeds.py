@@ -101,3 +101,4 @@ class NoEventFeedTests(DashboardTestCase):
         page = self.page(page="2")
         self.assertNotIn("activity_query", page.context)
         self.assertFalse(hasattr(page.context["command"].get("screenshots", {}), "recent"))
+        self.assertNotIn("recent", page.context["command"]["screenshots"])
