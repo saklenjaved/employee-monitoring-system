@@ -263,26 +263,6 @@ def can_download(viewer):
     return False
 
 
-def can_delete(viewer):
-    """Only an Admin may delete a screenshot. Managers and employees may not."""
-    return viewer.role == Role.ADMIN
-
-
-def delete_screenshot(actor, shot):
-    """Admin only. Removes the record, then its image. The audit entry holds the record ID only.
-
-    The record is removed in one transaction with its audit entry. The image is removed after that, so a
-    storage problem never leaves a record that points to nothing it can explain.
-    """
-    if not can_delete(actor) or actor.organization_id != shot.organization_id:
-        raise NotAllowed()
-    organization, object_key = shot.organization, shot.object_key
-    with transaction.atomic():
-        record_event(actor, "screenshot.deleted", organization=organization, target=shot, detail=f"screenshot {shot.pk}")
-        shot.delete()
-    get_storage().delete(object_key)
-
-
 def view_link(viewer, shot):
     """A short-lived link to see the image. Every call is written to the audit log."""
     if shot.status != ScreenshotStatus.UPLOADED:

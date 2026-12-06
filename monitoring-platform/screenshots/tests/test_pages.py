@@ -345,44 +345,42 @@ class SettingsPageTests(ScreenshotPageTestCase):
         self.assertEqual(ScreenshotPolicy.objects.get(organization=self.org_b).interval_seconds, 600)
 
 
-class DeleteScreenshotTests(ScreenshotPageTestCase):
-    def delete(self, user, shot):
-        self.client.force_login(user)
-        return self.client.post(reverse("screenshot_delete", args=[shot.pk]))
+class NoDeleteScreenshotTests(ScreenshotPageTestCase):
+    """UX-61 (decision 2026-12-07, option B): no role deletes a screenshot from the web. Only the retention command removes them."""
 
-    def test_an_admin_deletes_a_screenshot_of_their_organization_and_its_image(self):
-        shot_key = self.shot2.object_key
-        response = self.delete(self.admin_a, self.shot2)
-        self.assertRedirects(response, reverse("screenshot_list"))
-        self.assertFalse(Screenshot.objects.filter(pk=self.shot2.pk).exists())
-        self.assertIn(shot_key, FakeStorage.deleted)
-        entry = AuditLog.objects.filter(action="screenshot.deleted").latest("id")
-        self.assertEqual(entry.actor_id, self.admin_a.pk)
-        self.assertEqual(entry.organization_id, self.org_a.pk)
-        self.assertEqual(entry.target_id, str(self.shot2.pk))
-        self.assertNotIn("@", entry.detail)  # no names or emails in the record
+    def attempt_every_delete(self, shot):
+        for path in (f"/screenshots/{shot.pk}/delete/", f"/screenshots/{shot.pk}/remove/", f"/screenshots/{shot.pk}/"):
+            for method in ("post", "delete", "put", "patch"):
+                getattr(self.client, method)(path)
+                self.assertTrue(Screenshot.objects.filter(pk=shot.pk).exists(), f"{method} {path} deleted the screenshot")
+        self.assertEqual(AuditLog.objects.filter(action="screenshot.deleted").count(), 0)
+        self.assertEqual(FakeStorage.deleted, [])
 
-    def test_managers_and_employees_cannot_delete(self):
-        for user in (self.manager1, self.e1):
+    def test_there_is_no_delete_route(self):
+        from django.urls import NoReverseMatch
+
+        with self.assertRaises(NoReverseMatch):
+            reverse("screenshot_delete", args=[self.shot2.pk])
+
+    def test_no_role_can_delete_a_screenshot_by_any_method(self):
+        for user in (None, self.admin_a, self.admin_b, self.manager1, self.e1, self.super_admin):
+            with self.subTest(user=getattr(user, "email", "anonymous")):
+                self.client.logout()
+                if user:
+                    self.client.force_login(user)
+                self.attempt_every_delete(self.shot2)
+
+    def test_the_delete_url_is_not_found_even_for_the_admin_who_owns_the_screenshot(self):
+        self.client.force_login(self.admin_a)
+        self.assertEqual(self.client.post(f"/screenshots/{self.shot2.pk}/delete/").status_code, 404)
+
+    def test_the_detail_page_offers_no_delete_to_anyone(self):
+        for user, shot in ((self.admin_a, self.shot2), (self.manager1, self.shot1)):
             with self.subTest(user=user.email):
-                self.assertEqual(self.delete(user, self.shot1).status_code, 403)
-                self.assertTrue(Screenshot.objects.filter(pk=self.shot1.pk).exists())
-
-    def test_an_admin_of_another_organization_cannot_delete(self):
-        self.assertEqual(self.delete(self.admin_b, self.shot2).status_code, 404)
-        self.assertTrue(Screenshot.objects.filter(pk=self.shot2.pk).exists())
-        self.assertFalse(AuditLog.objects.filter(action="screenshot.deleted").exists())
-
-    def test_deleting_needs_a_post(self):
-        self.client.force_login(self.admin_a)
-        self.assertEqual(self.client.get(reverse("screenshot_delete", args=[self.shot2.pk])).status_code, 405)
-        self.assertTrue(Screenshot.objects.filter(pk=self.shot2.pk).exists())
-
-    def test_the_detail_page_shows_delete_only_to_admins(self):
-        self.client.force_login(self.admin_a)
-        self.assertContains(self.client.get(reverse("screenshot_detail", args=[self.shot2.pk])), "Delete screenshot")
-        self.client.force_login(self.manager1)
-        self.assertNotContains(self.client.get(reverse("screenshot_detail", args=[self.shot1.pk])), "Delete screenshot")
+                self.client.force_login(user)
+                html = self.client.get(reverse("screenshot_detail", args=[shot.pk])).content.decode().lower()
+                self.assertNotIn("delete", html)
+                self.assertNotIn("confirm(", html)
 
 
 class ExclusionPageTests(ScreenshotPageTestCase):

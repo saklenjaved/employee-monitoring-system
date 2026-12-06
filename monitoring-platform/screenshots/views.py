@@ -219,25 +219,10 @@ def screenshot_detail(request, pk):
         {
             "shot": shot,
             "can_download": services.can_download(request.user),
-            "can_delete": services.can_delete(request.user),
             "statuses": ScreenshotStatus,
             **zone_context(request.user.organization),
         },
     )
-
-
-@role_required(Role.ADMIN)
-@require_POST
-def screenshot_delete(request, pk):
-    shot = services.get_visible_screenshot(request.user, pk)
-    if shot is None:
-        raise Http404
-    try:
-        services.delete_screenshot(request.user, shot)
-    except services.NotAllowed:
-        raise Http404
-    messages.success(request, "Screenshot deleted. The deletion is recorded in the audit log.")
-    return redirect("screenshot_list")
 
 
 def _redirect_to(link):
