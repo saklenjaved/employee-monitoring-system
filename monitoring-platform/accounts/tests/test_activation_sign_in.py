@@ -7,7 +7,7 @@ from urllib.parse import unquote
 
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import Role
@@ -20,6 +20,7 @@ PASSWORD = "Strong-pass-123"
 SHELL = 'aria-label="Main navigation"'
 
 
+@override_settings(SITE_URL="http://testserver")
 class ActivationSignInBase(TestCase):
     def invite_and_read(self, role, email):
         mail.outbox = []

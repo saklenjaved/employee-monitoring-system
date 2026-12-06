@@ -17,6 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from audit.services import record_event
+from common.site_url import public_url
 
 from .activation import CODE_LIFETIME, EXPIRED, LOCKED, OK, WRONG, check_code_for_any, issue_code, mark_used
 from .models import ActivationCode, EndReason, Membership, MembershipStatus, Role, Transfer, TransferStatus, User
@@ -103,7 +104,7 @@ def send_transfer_code(request, transfer, code):
         "email": transfer.user.email,
         "source_name": transfer.source_membership.organization.name,
         "destination_name": transfer.destination_organization.name,
-        "verify_url": request.build_absolute_uri(reverse("transfer_verify")),
+        "verify_url": public_url(request, reverse("transfer_verify")),
         "expiry_hours": int(CODE_LIFETIME.total_seconds() // 3600),
     }
     subject = render_to_string("accounts/transfer_subject.txt", context).strip()

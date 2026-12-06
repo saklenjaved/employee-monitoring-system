@@ -4,7 +4,7 @@ import re
 from unittest import mock
 
 from django.core import mail
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import Role
@@ -18,6 +18,7 @@ from .test_setup import make_device
 CODE_PATTERN = re.compile(r"[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}")
 
 
+@override_settings(SITE_URL="http://testserver")
 class StartSetupTests(TestCase):
     @classmethod
     def setUpTestData(cls):

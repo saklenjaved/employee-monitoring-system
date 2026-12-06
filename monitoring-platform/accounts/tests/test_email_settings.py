@@ -92,6 +92,31 @@ class BackendChoiceTests(SimpleTestCase):
         module = self.load_settings(["manage.py", "runserver"], {})
         self.assertEqual(module.EMAIL_TIMEOUT, 10)
 
+    def test_csrf_trusted_origins_are_empty_by_default(self):
+        module = self.load_settings(["manage.py", "runserver"], {})
+        self.assertEqual(module.CSRF_TRUSTED_ORIGINS, [])
+
+    def test_extra_csrf_origins_come_from_the_env_list_with_spaces_removed(self):
+        module = self.load_settings(
+            ["manage.py", "runserver"],
+            {"DJANGO_CSRF_TRUSTED_ORIGINS": " https://abc.ngrok-free.app ,https://other.test,"},
+        )
+        self.assertEqual(module.CSRF_TRUSTED_ORIGINS, ["https://abc.ngrok-free.app", "https://other.test"])
+
+    def test_an_origin_without_a_scheme_stops_the_settings_from_loading(self):
+        from django.core.exceptions import ImproperlyConfigured
+
+        with self.assertRaises(ImproperlyConfigured):
+            self.load_settings(["manage.py", "runserver"], {"DJANGO_CSRF_TRUSTED_ORIGINS": "abc.ngrok-free.app"})
+
+    def test_an_ngrok_host_must_also_be_listed_in_allowed_hosts(self):
+        module = self.load_settings(
+            ["manage.py", "runserver"],
+            {"DJANGO_ALLOWED_HOSTS": "localhost,127.0.0.1,abc.ngrok-free.app"},
+        )
+        self.assertIn("abc.ngrok-free.app", module.ALLOWED_HOSTS)
+        self.assertNotIn("evil.example.test", module.ALLOWED_HOSTS)
+
 
 class ProductionSettingsTests(SimpleTestCase):
     """What Render's environment variables turn into."""

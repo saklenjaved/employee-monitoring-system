@@ -18,6 +18,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from audit.services import record_event
+from common.site_url import public_url
 
 from .activation import CODE_LIFETIME, EXPIRED, LOCKED, OK, WRONG, check_code, check_code_for_any, issue_code, mark_used
 from .models import ActivationCode, Membership, MembershipStatus, Role, Transfer, TransferStatus, User
@@ -230,7 +231,7 @@ def send_activation_code(request, membership, code):
         "email": user.email,
         "role_label": membership.get_role_display(),
         "organization_name": membership.organization.name,
-        "activation_url": request.build_absolute_uri(reverse("activate")) + "?" + urlencode({"invite": invite_token(user)}),
+        "activation_url": public_url(request, reverse("activate")) + "?" + urlencode({"invite": invite_token(user)}),
         "expiry_hours": int(CODE_LIFETIME.total_seconds() // 3600),
     }
     subject = render_to_string("accounts/activation_subject.txt", context).strip()
