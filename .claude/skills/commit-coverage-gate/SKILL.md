@@ -38,6 +38,10 @@ description: Run both test suites and check that the lines changed in a commit r
   - Windows: use `.venv\Scripts\pip`.
 - If a venv is missing, the gate stops with a message saying which one.
 
+## Windows and macOS
+- The gate and the hook work on both. The hook uses the first of `python3`, `python` or `py -3` that really runs, so the Windows Store `python3` stub is skipped.
+- The gate's own tests: `python -m unittest discover -s scripts/tests -v` from the repository root. Run them after any change to the gate or the hook.
+
 ## Limits (say so in reports)
 - Only Python is measured. Templates, JavaScript and CSS changes are covered only by the tests that render them.
 - Agent Windows-only code cannot run on macOS or Linux. It is checked by the `windows_manual` tests on a real PC (architecture §11.3).

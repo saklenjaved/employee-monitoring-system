@@ -131,6 +131,15 @@ def run_suite_with_coverage(half_name, json_path):
     return tests.returncode == 0
 
 
+def files_by_git_path(report):
+    """Return the coverage report's files keyed with "/" paths, like git prints them.
+
+    On Windows coverage writes file names with backslashes. On macOS and Linux it
+    writes "/". Git always uses "/", so we change the keys to match.
+    """
+    return {name.replace("\\", "/"): file_report for name, file_report in report["files"].items()}
+
+
 def measure_file(file_report, changed_lines):
     """Count covered and total units (statements and branches) on the changed lines."""
     executed = set(file_report.get("executed_lines", []))
@@ -165,11 +174,12 @@ def report_half(half_name, report, added):
     covered_sum = 0
     total_sum = 0
     problems = []
+    files = files_by_git_path(report)
     for path, lines in sorted(added.items()):
         if half_for_path(path) != half_name or not is_measured(half_name, path):
             continue
         relative = path[len(folder) + 1:]
-        file_report = report["files"].get(relative)
+        file_report = files.get(relative)
         if file_report is None:
             problems.append(f"{path}: not found in the coverage data (never imported by any test?)")
             continue
