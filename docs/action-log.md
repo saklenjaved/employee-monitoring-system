@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261207-03 · UX-41: CSV export for the audit log, Status column and filter removed
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for UX-41. Claude did the work.
+- **Type:** Feature
+- **Ticket:** UX-41
+- **Why:** The owner chose option B (CSV for Admin and Super Admin). The audit page had no export, so an auditor could not take the record out of the product, and the future purge (UX-30, DEC-19) needs one. The Status column and filter showed "Recorded" for most rows and filtered almost nothing.
+- **What:** `audit/views.py`: new `audit_log_export` (Admin and Super Admin only) writes the rows the page would list, with the same search, filters and dates, all pages included. Dates shown in the display zone. Values starting with `= + - @` are prefixed with `'` so a spreadsheet shows them as text. Each download writes `audit_log.exported` with the row count only. Removed the Status filter and column (`STATUS_BY_ACTION` and helpers). `audit/urls.py`: route `audit/export.csv`. `templates/audit/log_list.html`: Export CSV button beside the total (hidden when the dates are invalid); Status removed; organization filter index updated. `.claude/rules/audit-sensitive-actions.md`: CSV download added to the always-audited list.
+- **Decision:** Owner chose option B on 2026-12-06 (recorded in the ticket). The export format is CSV, as the ticket says. Retention (DEC-19) is not touched.
+- **Verification:** `manage.py test` for audit, accounts, organizations, analytics: 552 tests, OK. Coverage of `audit/views.py` and `audit/urls.py`: branch coverage 99%; the one uncovered line (64, `AuditLog.objects.none()` for other roles) is unchanged code and is unreachable through the views. Not yet checked in the browser.
+- **Follow-ups:** The export holds all matching rows in memory; fine for the POC, stream it when logs grow. The Super Admin export has an Organization column; its Organization filter applies to the export too.
+
 ### AL-20261207-02 · UX-49: remove the duplicate "Monitoring status" section from the Admin dashboard
 - **Date:** 2026-12-07
 - **Who:** Irfan asked for UX-49. Claude did the work.
@@ -43,6 +54,17 @@
 - **Decision:** None.
 - **Verification:** `manage.py test analytics`: 220 tests, OK. The adversarial-tester added `analytics/tests/test_admin_dashboard_single_status.py` (9 tests, no bugs found; the tests failed when a duplicate section was put back). The acceptance-verifier checked every Acceptance line in the running app on the demo database as Admin, Manager and Employee: all passed. The backend-permission-reviewer found no Blocker or Major issue.
 - **Follow-ups:** The UI auditors added UX-71 to UX-77 for the rest of the Admin dashboard (the consistency auditor's three were renumbered from 71–73 to 75–77 because both auditors used the same IDs). The "Export CSV" link on the Employees card still exports the monitoring status.
+
+### AL-20261207-01 · UX-38 verified: no Delete for Admin accounts (decision B already in place)
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for it. Claude checked the code.
+- **Type:** Decision
+- **Ticket:** UX-38
+- **Why:** The owner chose option B (remove Delete, keep Deactivate only). The ticket text still described the old Delete button, so it had to be checked against the code before anyone built anything.
+- **What:** No code change. The Admins list (`templates/organizations/admin_list.html`) has no row actions and no Delete. The only Admin actions (Deactivate, Edit, Resend invitation) are on the organization page (`templates/organizations/detail.html`). The delete route was removed earlier (commit `5fa700b`). `organizations/tests/test_admin_actions.py::test_there_is_no_delete_route_for_an_admin` checks that the route is gone.
+- **Decision:** Irfan chose option B on 2026-12-07.
+- **Verification:** `manage.py test organizations.tests.test_admin_actions` passes (9 tests). Not checked in the browser.
+- **Follow-ups:** UX-38 is ticked as done. The Admins list has no row actions at all, which UX-31 covers.
 
 ### AL-20261206-24 · Settings split: clean production `settings.py`, everything local in `settings_local.py`
 - **Date:** 2026-12-06
