@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261206-09 · ENV-3 closed as won't do
+- **Date:** 2026-12-06
+- **Who:** Irfan (decided). Claude (updated the docs).
+- **Type:** Decision, Docs
+- **Ticket:** ENV-3
+- **Why:** The team will always send email through Brevo (HTTPS API). That path does not use SMTP or EHLO, so a hostname with an apostrophe cannot break it. The safe-EHLO SMTP backend would fix a problem that does not occur.
+- **What:** Marked ENV-3 `Won't do` in `docs/todo.md` and added `Won't do` to the status list. No code changed.
+- **Decision:** Irfan: do not build the safe EHLO backend. Reopen it if the SMTP fallback is used again.
+- **Verification:** Docs only. No tests needed.
+- **Follow-ups:** ENV-2 (Mac hostname) now only matters if someone uses the SMTP fallback on that Mac. Irfan to decide whether to keep it.
+
 ### AL-20261206-08 · ENV-1 and ENV-6 merged into `feature/explore`; log IDs renumbered
 - **Date:** 2026-12-06
 - **Who:** Irfan (asked for the review and the merge). Claude (reviewed and merged). saklen did the ENV-1 and ENV-6 work on `feature/ENV-6-activation-link-ngrok`.
