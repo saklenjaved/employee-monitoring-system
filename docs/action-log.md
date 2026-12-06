@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261206-12 · ENV-5 checked and ticked on Windows
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked). Claude (did the work).
+- **Type:** Environment
+- **Ticket:** ENV-5
+- **Why:** ENV-5 was `Done` on the Mac (2026-12-05), but its Acceptance line was not ticked. We set up this Windows PC today, so we checked it again here.
+- **What:** created `agent/.venv` with `py -3.14 -m venv .venv` and `pip install -e ".[dev]"`. Ticked both Acceptance lines in `docs/todo.md`. No code changed.
+- **Decision:** None.
+- **Verification:** `agent\.venv\Scripts\python -m pytest -q` from `agent/`: 225 passed, 6 deselected. The expected 220 in the ticket is old, because tests were added since. The dev server was not running when checked.
+- **Follow-ups:** none.
+
 ### AL-20261206-08 · ENV-1 and ENV-6 merged into `feature/explore`; log IDs renumbered
 - **Date:** 2026-12-06
 - **Who:** Irfan (asked for the review and the merge). Claude (reviewed and merged). saklen did the ENV-1 and ENV-6 work on `feature/ENV-6-activation-link-ngrok`.

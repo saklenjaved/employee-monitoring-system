@@ -130,7 +130,9 @@
 - **What:**
   - Start the server: `cd monitoring-platform && .venv/bin/python manage.py runserver`
   - Create the agent venv: `cd agent && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"`
-- **Acceptance:** `agent/.venv/bin/python -m pytest -q` passes (expected 220).
+- **Acceptance:**
+  - [x] `agent/.venv/bin/python -m pytest -q` passes (expected 220). Verified again 2026-12-06 on Windows (`agent\.venv\Scripts\python -m pytest -q` from `agent/`): 225 passed, 6 deselected (see AL-20261206-12).
+  - [x] The agent venv exists. The dev server is started by hand when needed (it is not left running).
 
 ---
 
