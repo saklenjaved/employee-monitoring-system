@@ -46,9 +46,13 @@ More (HTTPS agent API, local S3, management commands) in architecture §10.3 and
   - Tests: `adversarial-tests` (for every change), `commit-coverage-gate` (before every commit).
   - Backend: `tenant-scoped-endpoint` (endpoints, pages, dashboards), `django-app-module`, `tenant-isolation-tests`, `screenshot-backend-flow`, `backend-testing`.
   - Agent: `add-agent-monitor`, `screenshot-flow`, `testing-and-debugging`.
-- `.claude/agents/`: two reviewers that only report.
-  - `agent-reviewer`: agent changes (privacy, security, sync, screenshots).
-  - `backend-permission-reviewer`: backend changes (tenant scope, roles, audit, privacy).
+- `.claude/agents/`: subagents that `feature-workflow` calls. Only `adversarial-tester` edits files (tests only); the others report.
+  - `requirements-analyst`: the user's intent → a draft ticket with testable Acceptance lines (step 1).
+  - `decision-analyst`: a brief with options and a recommendation for an open `DEC-` item (step 2).
+  - `adversarial-tester`: tests written from the ticket to break the change; reports bugs, does not fix code (step 6).
+  - `acceptance-verifier`: checks each Acceptance line in the running app on the demo database (step 6).
+  - `agent-reviewer`: agent changes (privacy, security, sync, screenshots) (step 7).
+  - `backend-permission-reviewer`: backend changes (tenant scope, roles, audit, privacy) (step 7).
 
 ## Status
 

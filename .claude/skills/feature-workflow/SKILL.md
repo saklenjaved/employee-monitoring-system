@@ -10,11 +10,12 @@ The user decides **WHAT** gets built and **HOW** it should be built. Claude does
 ## 1. Understand the request
 - Restate the task in one or two lines: the WHAT, and any HOW the user gave.
 - Find the ticket in `docs/todo.md`. If the user gave none, search for a matching one. If there is none and the task is more than a small fix, propose a ticket (with a **Why** line) as part of the plan.
+- If there is no ticket, or its **Acceptance** lines are missing or cannot be checked from outside, run the `requirements-analyst` agent with the user's words. Show its draft ticket and questions to the user, and write the ticket into `docs/todo.md` only after the user approves the Acceptance lines. Skip this for a small fix.
 - Read the feature's row in `docs/architecture-and-features.md` §7, and the newest entries in `docs/action-log.md` for recent context.
 
 ## 2. Check the guardrails
 - In scope? See [[project-scope-and-architecture]].
-- Does it depend on an open decision (architecture §9.3, a `DEC-` ID, or a ticket marked 🔒)? If yes, stop and ask. Do not pick a default yourself.
+- Does it depend on an open decision (architecture §9.3, a `DEC-` ID, or a ticket marked 🔒)? If yes, stop and ask. Do not pick a default yourself. Run the `decision-analyst` agent on the `DEC-` item and give the user its brief, so the question comes with options and a recommendation.
 - Does it touch keystrokes, screenshots, tokens, tenant data or roles? Re-read the matching rule before writing code.
 
 ## 3. Ask only what blocks the work
@@ -40,10 +41,10 @@ Use the skill that matches the work:
 - An endpoint or event change updates `contracts/` in the same change ([[api-contract-sync]]).
 
 ## 6. Verify
-- Write tests with the `adversarial-tests` skill: their job is to break the change, not to pass. See [[test-every-change]].
+- Write tests with the `adversarial-tests` skill: their job is to break the change, not to pass. See [[test-every-change]]. For anything larger than a small fix, run the `adversarial-tester` agent instead of writing the tests yourself. Give it the ticket ID and which half changed, not an explanation of the code: it works from the Acceptance lines first. It edits test files only and reports bugs; you fix them and run it again.
 - Agent: the `testing-and-debugging` skill. Backend: the `backend-testing` skill.
 - Run the affected tests, then the whole suite for each half you touched.
-- If the change shows up in the web UI, check it in the running app when possible.
+- If the change shows up in the web UI or the HTTP API, run the `acceptance-verifier` agent with the ticket ID once the tests pass. It checks each Acceptance line in the running app on the demo database. Fix every **Fail** and run it again. Report every **Not verified** line to the user.
 - Report results honestly: what passed, what failed, what was not checked and why.
 
 ## 7. Review

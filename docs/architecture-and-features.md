@@ -143,7 +143,7 @@ Basis: PRD v5.0 and the two Technical Architecture Documents (platform TAD and a
 | `monitoring-platform/` | Django project. One folder per app, plus `config/`, `templates/`, `static/`, `scripts/` (PowerShell local setup, HTTPS runner, demo certificate, S3 stand-in). |
 | `contracts/` | `api-contract.yaml` (OpenAPI 3) and `event-schema.json` (JSON Schema 2020-12). |
 | `docs/` | This file, [action-log.md](action-log.md) and [todo.md](todo.md). Nothing else. |
-| `.claude/` | Standing rules, skills (step-by-step guides) and reviewer agents. |
+| `.claude/` | Standing rules, skills (step-by-step guides) and subagents: requirements and decision analysts, an adversarial tester, an acceptance verifier and two reviewers. |
 
 ---
 
