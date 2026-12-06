@@ -1,0 +1,5 @@
+{# Empty state: one sentence and, when there is a next step, one action. Use: {% include "includes/_empty.html" with message="No teams yet." action_url=url action_label="Create a team" %} #}
+<div class="empty">
+  <p>{{ message }}</p>
+  {% if action_url %}<p><a class="button" href="{{ action_url }}">{{ action_label }}</a></p>{% endif %}
+</div>

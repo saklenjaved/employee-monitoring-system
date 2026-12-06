@@ -33,6 +33,121 @@
 
 ## Log
 
+### AL-20261206-23 · Decision: what needs the Super Admin (UX-27, UX-35)
+- **Date:** 2026-12-06
+- **Who:** Claude, because the owner said "Decide UX-27 and 35".
+- **Type:** Decision
+- **Ticket:** UX-27, UX-35.
+- **Why:** The dashboard and the organization page showed counts that supported no decision.
+- **What:** One rule, `organizations.services.attention_reasons`, now drives both pages. The dashboard "Needs attention" table (`analytics/services.py`) uses it. The organization page replaced its two figure tiles with a health line: the reasons, or "All clear", plus one plain summary line of people and PCs online. Deactivated organizations show a note, not alarms. Tests in `organizations/tests/test_ui_standard.py`. Suite: 1045 pass.
+- **Decision:** The Super Admin decides on four exceptions: no active Admin, an invitation unanswered for 3 days or more, people but no PC connected, and PCs connected but none online. The 3-day limit is a default, not an approved value. The owner can change the list or the limit.
+
+### AL-20261206-22 · Small UX tickets: sign-in errors, busy state, touch targets, one profile entry
+- **Date:** 2026-12-06
+- **Who:** Claude, on the owner's "Clear small tickets".
+- **Type:** Fix
+- **Ticket:** UX-19, 22, 37, 46. UX-4 and UX-5 stay open on purpose.
+- **Why:** The last small breaks on shared screens: sign-in errors a screen reader missed, a busy state only on sign-in, targets under 44 px on phones, two doors to one profile page.
+- **What:** Sign-in message is "The email or password is not right. Check both and try again." Failed forms mark bad fields (`aria-invalid`, `aria-describedby`) and focus the first one (`static/js/app.js`). One shared busy state (`data-busy-text`) and one copy-button handler in `app.js`; the page scripts on sign-in, activation and deployment are removed. At 375 px, buttons, inputs, selects, breadcrumb and help links, the brand link and the account menu are at least 44 px. The sidebar footer is plain identity text; the account menu is the one entry to the profile. Checked in the browser pane (sign-in failure). Four tests added; suite: 1040 pass.
+- **Decision:** UX-4 (page-local CSS copies) and UX-5 (inline styles and hex colours) remain. Their pages are Admin and Manager screens (analytics, rules), so they move with those personas.
+
+### AL-20261206-21 · Super Admin cosmetic leftovers cleared
+- **Date:** 2026-12-06
+- **Who:** Claude, on the owner's "Yes, clear them".
+- **Type:** Fix
+- **Ticket:** UX-16, 42, 43, 47, 48.
+- **Why:** The live audit (AL-20261206-20) found the last small breaks on the Super Admin pages.
+- **What:** Audit Description shows "User #26", not a model path. Empty audit and Admins lists show only the empty block, with no header row above it. Breadcrumbs stop before the current page (profile, change password, organizations, new organization, organization page, Admins, new and edit Admin). The dead top-bar crumb paragraph is removed. The organization page "updated" time uses the audit log format. Tests added in `organizations/tests/test_ui_standard.py`. Suite: 1036 pass.
+- **Decision:** None. UX-4, 5, 19, 22, 27, 29, 30, 35, 37, 41 and 46 stay open (see AL-20261206-20).
+
+### AL-20261206-20 · Super Admin screens rebuilt to the UI standard (structure first)
+- **Date:** 2026-12-06
+- **Who:** Claude, on the owner's approval of the structure-first order and of the recommendations for UX-27 and UX-38.
+- **Type:** Feature
+- **Ticket:** UX-6 to 10, 17, 18, 20, 21, 23, 25, 26, 28, 31 to 34, 36, 38, 39, 40, 44, 45 (ticked); UX-30 partly.
+- **Why:** The Super Admin pages repeated data across pages, had a deletable audit log and mixed wording. The owner wants this persona finished before the next.
+- **What:** Dashboard is now "Needs attention" with three linked tiles. Admins are managed under their organization, and no hard delete exists. The audit page has no delete route or control, no summary cards, no IP column, readable action names and an Organization filter. `audit/admin.py` refuses delete for everyone. New organization opens its page. Sign-in wording, theme icon on signed-out pages, `role="alert"` on form errors, show/hide on password change, dialog titles and a Tab trap, 44 px touch targets at 375 px, a solid primary button for contrast. Tests: `audit/tests/test_audit_delete.py` rewritten for "no delete", `organizations/tests/test_ui_wording_and_a11y.py` added. Full suite: 1033 tests pass.
+- **Review:** `ui-ia-auditor`, `ui-consistency-auditor` and `ui-ux-auditor` (live, 1440/768/375 px). New tickets UX-39 to UX-48.
+- **Decision:** Audit entries have no UI delete (AL-20261206-19). The retention period and the purge command wait for DEC-19. `delete_entries` stays unused until then.
+- **Still open:** UX-4, 5, 16, 19, 22 (rest), 27 and 35 (tiles, owner decision), 29, 30 (purge), 37, 41 (export, 🔒), 42, 43, 46, 47, 48. Not checked live: 403/404 pages, non-clear "Needs attention", other roles.
+
+### AL-20261206-19 · Audit-log decision (no UI delete) and information-architecture checks
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked Claude to choose). Claude (decided and did the work).
+- **Type:** Decision
+- **Ticket:** UX-30, DEC-19 (new), SA10 (obsolete once UX-30 is built)
+- **Why:** the owner questioned UI deletion of audit entries and asked for rules that catch product-level problems, not only visual ones.
+- **What:** chose option B for audit logs: no UI deletion; a system-run purge after a retention period, export first, `AuditDeletion` written on every purge. Updated `.claude/rules/audit-sensitive-actions.md` (the old exception is now transitional), architecture §3.4 text, §9.1 and §9.3 (DEC-19), and tickets UX-30, SA10, DEC-19. Extended `ui-ux-standard.md` with screen archetypes (§0.1), navigation and role landing (§0.2), numbers and record lifecycle (§0.3), density (§0.4) and a required redundancy matrix in plans (§0.5). Added skill `ui-information-architecture` and agent `ui-ia-auditor`. Linked them from `ui-ux-review`, `ui-page-build`, `ui-ux-auditor`, `feature-workflow`, `CLAUDE.md` and `How We Work Here.html`.
+- **Decision:** option B, because A (never delete) leaves no way to meet storage and privacy limits, and C keeps a delete button on a record. The retention period is not chosen: it is DEC-19, open.
+- **Verification:** documents only. The current code still has the Super Admin delete until UX-30 is built. The new agent was not run before this entry.
+- **Follow-ups:** DEC-19 for the owner; UX-30 build; run `ui-ia-auditor` for the Super Admin; then the P2 UX fixes.
+
+### AL-20261206-18 · UI standard extended to catch product-level problems
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked, after reviewing the Super Admin dashboard and audit log). Claude (did the work).
+- **Type:** Docs
+- **Ticket:** UX-26 to UX-30 (new)
+- **Why:** both audits passed pages that repeat other pages, show figures that support no decision, and let a log be deleted. The rules checked how a screen looks and works, not whether it should exist in that form.
+- **What:** added section 0 "Purpose and information architecture" to `.claude/rules/ui-ux-standard.md`, section 0b to the `ui-ux-review` skill, job and decision lines to `ui-page-build` step 1, and product-level checks to both audit agents. Wrote UX-26 to UX-30 in `docs/todo.md` from the owner's review. The planned P2 fixes were not started.
+- **Decision:** none. UX-30 asks the product owner to reconsider the approved audit-delete exception. The rule `audit-sensitive-actions` was not changed.
+- **Verification:** documents only. The new checks were not run by an agent yet.
+- **Follow-ups:** decide UX-27 and UX-30; run both auditors again; then the P2 fixes.
+
+### AL-20261206-17 · Re-audit of the P1 fixes
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked). `ui-ux-auditor` (audited). Claude (fixed the rest).
+- **Type:** Investigation
+- **Ticket:** UX-1, 2, 3, 11, 12, 13, 15 verified; UX-14, UX-24 fixed after; new UX-24, UX-25
+- **Why:** to check the fixes in AL-20261206-16 in the running app.
+- **What:** the auditor passed UX-1, 2, 3, 11 (all text 4.5:1 or more in both themes), 12, 13, 15. UX-14 failed only on the Admins list: its table had no `<thead>`, so the header row stayed on phones. Claude moved the header of `includes/_list_head.html` into `<thead>` and gave empty headers a hidden "Actions" label. UX-25 (the primary gradient button is 4.47:1 at its light end) stays open.
+- **Decision:** none.
+- **Verification:** backend suite pass; new test for the shared list header. The Admins list at 375 px was not looked at again after the last change.
+- **Follow-ups:** UX-25, UX-8 (rest), the P2 tickets.
+
+### AL-20261206-16 · Fixed the P1 UI/UX findings on the Super Admin screens
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked). Claude (did the work).
+- **Type:** Fix
+- **Ticket:** UX-1, UX-2, UX-3, UX-12, UX-13, UX-15 done. UX-11, UX-14 partly done.
+- **Why:** the first audit (AL-20261206-15) found contrast, keyboard and mobile problems and one dangerous bug: a confirmed row Delete on the audit log lost which row it was for.
+- **What:** `templates/base.html` (skip link, danger and success text tokens, role pill, solid chip and danger button colours, sort links, 375 px column labels, no inner scroll box on stacked tables); `static/js/shell.js` (drawer focus, Tab loop, Escape, "Close menu"); `static/js/app.js` (confirm dialog passes the pressed button); `scope="col"` on all column headers; page-level focus overrides removed; `organizations/views.py` and `organizations/list.html`, `detail.html` (deactivate dialog names the organization and counts); new tests `organizations/tests/test_ui_standard.py`.
+- **Decision:** none. The audit-log Delete fix is client-side. No server rule changed.
+- **Verification:** full backend suite 1029 pass. In the running demo app as Super Admin: dialog text, Active pill 4.84:1, drawer focus and Tab loop, 375 px labels, and the audit Delete submit carrying `single=<id>` (submit blocked, nothing deleted). Not verified: dark-theme "Resend invitation" and the Admins list header at 375 px (browser pane hidden, transitions did not finish); no automated JS test exists for the drawer and the confirm fix.
+- **Follow-ups:** re-run `ui-ux-auditor` for UX-11 and UX-14; P2 tickets UX-4 to UX-10 and UX-16 to UX-23.
+
+### AL-20261206-15 · First UI/UX audit of the Super Admin screens
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked, gave the local test sign-in). Claude and the two audit agents (did the work).
+- **Type:** Investigation
+- **Ticket:** UX-1 to UX-23 (new)
+- **Why:** to find what makes the Super Admin screens look unfinished, using the new UI standard.
+- **What:** `ui-consistency-auditor` scanned all templates and wrote UX-1 to UX-10. `ui-ux-auditor` used the running app (demo database, port 8765, 1440/768/375 px, light and dark, keyboard) and wrote UX-11 to UX-23. It confirmed UX-1, 6, 9, 10 and part of UX-7. UX-2 was not confirmed and needs a manual check. UX-3, 4, 5, 8 were not checked live. P1 items: contrast, skip link, mobile drawer focus, 375 px table labels, deactivate-organization dialog.
+- **Decision:** none. No code was changed.
+- **Verification:** the audit agents' reports. Not checked: success toasts, busy states, server-side form errors, empty states, other roles, dark theme at 768 and 375 px.
+- **Follow-ups:** fix the P1 UX tickets; check UX-2 by hand; run the auditors for Admin, Manager and Employee roles.
+
+### AL-20261206-14 · UI audit agents added
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked). Claude (did the work).
+- **Type:** Docs
+- **Ticket:** none (supports X12)
+- **Why:** the UI standard (AL-20261206-13) needs a way to find problems on real screens and keep them in the backlog, not in chat.
+- **What:** added agents `.claude/agents/ui-ux-auditor.md` (live app, demo data) and `.claude/agents/ui-consistency-auditor.md` (code scan). Both add `UX-n` tickets only to the new section "UI/UX audit findings" in `docs/todo.md` (section 9), and skip problems already tracked. Added the `UX` prefix to the ID list. Updated `feature-workflow` step 7, `CLAUDE.md` and `How We Work Here.html` (new section, two phrases, Review stop).
+- **Decision:** the auditors may edit one section of `docs/todo.md`. This is a change from "only adversarial-tester edits files". Irfan asked for it.
+- **Verification:** documents only. The agents were not run. Not verified.
+- **Follow-ups:** run both agents once on the Super Admin screens.
+
+### AL-20261206-13 · UI/UX rules and skills added
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked). Claude (did the work).
+- **Type:** Docs
+- **Ticket:** none (supports X7, X8, X9, X4, X12)
+- **Why:** the Super Admin screens work but look unfinished and inconsistent. Future work needs one standard so every screen meets an industry bar.
+- **What:** added rules `.claude/rules/ui-ux-standard.md` (clarity, states, forms, privacy, WCAG 2.2 AA, responsive, copy, glossary) and `.claude/rules/ui-components.md` (tokens and shared components in `base.html` and `templates/includes/`). Added skills `ui-page-build` and `ui-ux-review`. Linked them from `feature-workflow` (build and verify steps) and `CLAUDE.md`. Surveyed `base.html`: tokens exist, but all CSS is one inline block, empty-state and shared confirm dialog are not built, and HTMX and Chart.js load from a CDN.
+- **Decision:** none. The standard follows WCAG 2.2 AA and common usability heuristics. No existing screen was changed.
+- **Verification:** documents only; no code changed, tests not run. The rules were not yet applied to any page.
+- **Follow-ups:** apply the standard to the Super Admin screens (needs a ticket with Acceptance lines); X4, X7, X8, X9, X12 in `docs/todo.md`; consider moving CSS to a static file and CDN scripts to local files.
+
 ### AL-20261206-12 · ENV-5 checked and ticked on Windows
 - **Date:** 2026-12-06
 - **Who:** Irfan (asked). Claude (did the work).

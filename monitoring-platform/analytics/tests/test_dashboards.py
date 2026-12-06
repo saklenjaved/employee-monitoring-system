@@ -169,9 +169,7 @@ class ReportServiceTests(DashboardTestCase):
         )
         self.assertEqual((report["employee_count"], report["admin_count"]), (5, 2))
         self.assertEqual((report["device_count"], report["online_count"]), (2, 1))
-        actions = [entry.action for entry in report["recent_activity"]]
-        self.assertIn("department.created", actions)
-        self.assertNotIn("device.registered", actions)
+        self.assertNotIn("recent_activity", report)  # the audit log is the one home for activity
         self.assertFalse({"apps", "websites", "employees", "totals"} & set(report))
 
     def test_only_the_super_admin_gets_the_platform_report(self):

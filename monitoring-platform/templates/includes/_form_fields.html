@@ -1,4 +1,4 @@
-{% for error in form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+{% for error in form.non_field_errors %}<p class="field-error" role="alert" data-form-error>{{ error }}</p>{% endfor %}
 {% for field in form %}
   {% if field.is_hidden %}
     {{ field }}
@@ -6,8 +6,8 @@
     <div class="field">
       <label for="{{ field.id_for_label }}">{{ field.label }}</label>
       {{ field }}
-      {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-      {% if field.help_text %}<p class="help">{{ field.help_text|safe }}</p>{% endif %}
+      {% for error in field.errors %}<p class="field-error" role="alert" data-error-for="{{ field.id_for_label }}">{{ error }}</p>{% endfor %}
+      {% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}
     </div>
   {% endif %}
 {% endfor %}

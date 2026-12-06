@@ -86,8 +86,16 @@ class AdminListTests(TestCase):
         self.assertContains(response, "Ivan Inactive")
         self.assertNotContains(response, "Pat Pending")
 
-    def test_a_pending_admin_can_be_sent_a_new_invitation_from_the_list(self):
+    def test_the_directory_has_no_management_controls_only_a_link_to_the_organization(self):
         response = self.get()
+        for name in ("organization_admin_resend_invite", "organization_admin_set_active", "organization_admin_edit"):
+            self.assertNotContains(response, reverse(name, args=[self.pending.pk]))
+        self.assertNotContains(response, "/delete/")
+        self.assertContains(response, reverse("organization_detail", args=[self.pending.organization_id]))
+
+    def test_a_pending_admin_can_be_sent_a_new_invitation_from_their_organization_page(self):
+        self.client.force_login(self.super_admin)
+        response = self.client.get(reverse("organization_detail", args=[self.pending.organization_id]))
         self.assertContains(response, reverse("organization_admin_resend_invite", args=[self.pending.pk]))
         self.assertNotContains(response, reverse("organization_admin_resend_invite", args=[self.active.pk]))
 
@@ -120,16 +128,17 @@ class PlatformDashboardAdminStatsTests(TestCase):
 
         report = analytics_services.platform_report(self.super_admin)
         self.assertEqual((report["admin_count"], report["active_admin_count"], report["pending_admin_count"]), (2, 1, 1))
-        self.assertEqual({admin.email for admin in report["admins"]}, {"a@acme.test", "p@acme.test"})
+        self.assertNotIn("admins", report)  # the Admin list has its own page
 
         page = self.client.get(reverse("dashboard_platform"))
-        for text in ("Total Admins", "Active Admins", "Pending invitations", "Admins across all organizations", "Active One", "Pending One"):
-            self.assertContains(page, text)
         self.assertContains(page, f'{reverse("admin_list")}?status=pending')
+        self.assertNotContains(page, "Active One")  # no copy of the Admin list on the dashboard
 
-    def test_the_dashboard_lists_every_admin_across_organizations(self):
+    def test_the_dashboard_counts_every_admin_but_does_not_list_them(self):
         for number in range(7):
             open_invitation(self.super_admin, self.org, f"n{number}@acme.test", f"Name {number}", Role.ADMIN)
+        self.client.force_login(self.super_admin)
         report = analytics_services.platform_report(self.super_admin)
-        self.assertEqual(len(report["admins"]), 7)
         self.assertEqual(report["admin_count"], 7)
+        page = self.client.get(reverse("dashboard_platform"))
+        self.assertNotContains(page, "n3@acme.test")

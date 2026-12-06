@@ -1,6 +1,6 @@
 {% load analytics_extras %}
 <table class="data-table">
-  <tr><th>Name</th><th>Category</th><th>Employees</th><th>Time</th></tr>
+  <tr><th scope="col">Name</th><th scope="col">Category</th><th scope="col">Employees</th><th scope="col">Time</th></tr>
   {% for item in items %}
     <tr>
       <td>{{ item.name }}</td>

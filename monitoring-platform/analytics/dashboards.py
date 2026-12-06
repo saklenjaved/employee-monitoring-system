@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 from datetime import timedelta
 
 from django.db.models import Q
+from django.urls import reverse
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -334,7 +335,8 @@ def organization_monitoring_export(request):
 
 @role_required(Role.SUPER_ADMIN)
 def platform_dashboard(request):
-    return render(request, "analytics/platform.html", {"report": platform_report(request.user)})
+    context = {"report": platform_report(request.user), "new_organization_url": reverse("organization_create")}
+    return render(request, "analytics/platform.html", context)
 
 
 # --- Chart data and live panels (fetched by the pages with HTMX and Chart.js) -------------

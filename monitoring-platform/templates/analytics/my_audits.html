@@ -17,7 +17,7 @@
   <p class="muted">Shows your own actions, changes to your account, and actions on your screenshots. Other people are shown as Administrator.</p>
   <div class="table-wrap">
     <table class="chart-table">
-      <tr><th>When</th><th>Action</th><th>Who</th><th>Detail</th></tr>
+      <tr><th scope="col">When</th><th scope="col">Action</th><th scope="col">Who</th><th scope="col">Detail</th></tr>
       {% for row in audits %}
         <tr><td>{{ row.time|date:"j M Y, H:i" }}</td><td>{{ row.action }}</td><td>{{ row.who }}</td><td>{{ row.detail|default:"—" }}</td></tr>
       {% empty %}

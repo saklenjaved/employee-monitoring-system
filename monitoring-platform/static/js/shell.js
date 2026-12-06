@@ -14,9 +14,23 @@
     try { localStorage.setItem(key, on ? '1' : '0'); } catch (e) { /* storage blocked: keep the default */ }
   }
 
+  function drawerLinks() {
+    return Array.prototype.slice.call(app.querySelectorAll('.sidebar a'))
+      .filter(function (link) { return link.offsetParent !== null; });
+  }
+
   function setNav(open) {
+    var wasOpen = app.classList.contains('nav-open');
     app.classList.toggle('nav-open', open);
     menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    // Keyboard users: move into the drawer when it opens, and back to the button when it closes.
+    if (open && !wasOpen) {
+      var links = drawerLinks();
+      if (links.length) links[0].focus();
+    } else if (!open && wasOpen && app.contains(document.activeElement) && document.activeElement.closest('.sidebar')) {
+      menu.focus();
+    }
   }
 
   // Every menu link loads a new page, which starts with the sidebar at the top. Keep its scroll position
@@ -48,8 +62,20 @@
     link.addEventListener('click', function () { setNav(false); });
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') setNav(false);
+    if (e.key === 'Escape') {
+      var wasOpen = app.classList.contains('nav-open');
+      setNav(false);
+      if (wasOpen) menu.focus();
+      return;
+    }
+    // While the drawer is open, Tab stays inside it instead of going to the page behind the scrim.
+    if (e.key === 'Tab' && app.classList.contains('nav-open')) {
+      var links = drawerLinks();
+      if (!links.length) return;
+      var first = links[0], last = links[links.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!app.querySelector('.sidebar').contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    }
   });
-  var crumb = document.getElementById('crumb');
-  if (crumb && !crumb.textContent.trim()) crumb.textContent = document.title;
 })();

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Audit logs{% endblock %}
-{% block crumbs %}<a href="{% url 'dashboard' %}">Dashboard</a><span class="sep">/</span>Audit logs{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard' %}">Dashboard</a>{% endblock %}
 {% block content %}
 <style>
   /* Audit logs page. Uses the page tokens from base.html, with the same card look as the Admin dashboard. */
@@ -9,14 +9,9 @@
   .al-head p { margin: 0; max-width: 680px; }
   .al-total { font-size: .9em; color: var(--c-muted); margin: 0; }
   .al-total strong { color: var(--c-text); font-size: 1.25em; }
-  .al-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-  @media (min-width: 900px) { .al-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .al-card { min-height: 96px; padding: 16px; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
-  .al-card-label { margin: 0; color: var(--c-muted); font-size: .85em; }
-  .al-card-value { margin: 6px 0 0; font-size: 1.6em; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
   .al-panel { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px; overflow: hidden; }
   .al-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--c-border); }
-  @media (min-width: 760px) { .al-filters { grid-template-columns: minmax(180px, 2fr) repeat(4, minmax(0, 1fr)) auto; align-items: end; } }
+  .al-filters { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; }
   .al-filters label { display: grid; gap: 4px; font-size: .82em; color: var(--c-muted); font-weight: 600; }
   .al-filters input, .al-filters select { width: 100%; box-sizing: border-box; height: 38px; }
   .al-filters .al-buttons { display: flex; gap: 8px; align-items: center; }
@@ -47,12 +42,6 @@
   .al-footer p { margin: 0; }
   .al-empty { text-align: center; padding: 36px 20px; }
   .al-empty p { margin: 0 auto; max-width: 440px; }
-  .al-bulk { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--c-border); background: var(--c-bg); font-size: .92em; }
-  .al-bulk .al-count { font-variant-numeric: tabular-nums; }
-  .al-bulk button { height: 36px; padding: 0 14px; box-sizing: border-box; }
-  .al-bulk button[disabled] { opacity: .5; cursor: not-allowed; box-shadow: none; }
-  .al-check { width: 36px; padding-right: 0 !important; }
-  .al-row-delete { height: 32px; padding: 0 12px; font-size: .85em; }
   .al-history { margin-top: 18px; }
   .al-history h2 { font-size: 1.05em; margin: 0; padding: 14px 16px; border-bottom: 1px solid var(--c-border); }
   @media (max-width: 760px) {
@@ -68,35 +57,24 @@
 <header class="al-head">
   <div>
     <h1>Audit logs</h1>
-    {% if can_delete %}<p class="muted">Every important activity in every organization is recorded here: account changes, monitoring, devices and access to screenshots. Entries cannot be changed. As Super Admin you can delete entries; each deletion is recorded permanently.</p>{% else %}<p class="muted">Every important activity in your organization is recorded here: account changes, monitoring, devices and access to screenshots. Entries cannot be changed or removed.</p>{% endif %}
+    <p class="muted">A permanent record of account changes, monitoring changes, devices and access to screenshots{% if user.role == "super_admin" %}, across every organization{% endif %}. Entries cannot be edited or deleted.</p>
   </div>
-  <p class="al-total"><strong>{{ summary.total }}</strong> event{{ summary.total|pluralize }} recorded</p>
+  <p class="al-total"><strong>{{ total }}</strong> event{{ total|pluralize }} recorded</p>
 </header>
-
-<section class="al-cards" aria-label="Summary">
-  <article class="al-card">
-    <p class="al-card-label">Total events</p>
-    <p class="al-card-value">{{ summary.total }}</p>
-  </article>
-  <article class="al-card">
-    <p class="al-card-label">Today's activities</p>
-    <p class="al-card-value">{{ summary.today }}</p>
-  </article>
-  <article class="al-card">
-    <p class="al-card-label">User activities</p>
-    <p class="al-card-value">{{ summary.users }}</p>
-  </article>
-  <article class="al-card">
-    <p class="al-card-label">Security events</p>
-    <p class="al-card-value">{{ summary.security }}</p>
-  </article>
-</section>
 
 <div class="al-panel">
   <form method="get" class="al-filters" role="search" aria-label="Filter audit logs">
     <label>Search
       <input type="search" name="q" value="{{ listing.query }}" placeholder="User, activity or detail" maxlength="100">
     </label>
+    {% if user.role == "super_admin" %}
+    <label>Organization
+      <select name="organization">
+        <option value="">All organizations</option>
+        {% for value, label in listing.filters.2.choices %}<option value="{{ value }}"{% if value == listing.filters.2.selected %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endif %}
     <label>Action
       <select name="action">
         <option value="">All actions</option>
@@ -122,33 +100,15 @@
   </form>
   {% if date_error %}<p class="al-error" role="alert">{{ date_error }}</p>{% endif %}
 
-  {% if can_delete %}
-  <form method="post" action="{% url 'audit_log_delete' %}" id="al-delete-form" data-confirm="Delete the selected audit entries permanently?" data-confirm-label="Delete" data-confirm-danger>
-    {% csrf_token %}
-    <input type="hidden" name="q" value="{{ listing.query }}">
-    <input type="hidden" name="action" value="{{ listing.filters.0.selected }}">
-    <input type="hidden" name="status" value="{{ listing.filters.1.selected }}">
-    <input type="hidden" name="organization" value="{{ listing.filters.2.selected }}">
-    <input type="hidden" name="from" value="{{ date_from }}">
-    <input type="hidden" name="to" value="{{ date_to }}">
-    <input type="hidden" name="sort" value="{{ listing.sort }}">
-    <input type="hidden" name="dir" value="{{ listing.direction }}">
-    <input type="hidden" name="select_matching" id="al-select-matching-input" value="">
-    <div class="al-bulk" role="group" aria-label="Delete audit entries">
-      <span class="al-count"><strong id="al-selected-count">0</strong> selected</span>
-      <button type="button" class="secondary" id="al-select-matching" hidden data-total="{{ listing.page.paginator.count }}">Select all {{ listing.page.paginator.count }} matching entries</button>
-      <button type="submit" class="danger" id="al-bulk-delete" disabled>Delete selected</button>
-    </div>
-  {% endif %}
+  {% if listing.page %}
   <div class="table-wrap">
     <table class="al-table">
       <thead>
-        <tr>{% if can_delete %}<th class="al-check"><input type="checkbox" id="al-select-all" aria-label="Select all entries on this page"></th>{% endif %}<th>Date &amp; time ({{ zone_label }})</th><th>User</th><th>Action</th><th>Description</th><th>IP address</th><th>Status</th>{% if can_delete %}<th></th>{% endif %}</tr>
+        <tr><th scope="col">Date &amp; time ({{ zone_label }})</th><th scope="col">User</th><th scope="col">Action</th><th scope="col">Description</th><th scope="col">Status</th></tr>
       </thead>
       <tbody>
         {% for row in listing.page %}
           <tr>
-            {% if can_delete %}<td class="al-check"><input type="checkbox" name="entry" value="{{ row.pk }}" class="al-entry" aria-label="Select this entry"></td>{% endif %}
             <td class="al-when" data-label="Date &amp; time">
               <time class="al-when-date" datetime="{{ row.created_at|date:'c' }}">{{ row.local_date }}</time>
               <span class="al-when-time">{{ row.local_time }} · {{ row.ago }} ago</span>
@@ -157,110 +117,52 @@
               <span class="al-user" title="{{ row.actor_email|default:'System' }}">{{ row.actor_email|default:"System" }}</span>
               {% if user.role == "super_admin" %}<span class="al-org">{{ row.organization.name|default:"Platform" }}</span>{% endif %}
             </td>
-            <td data-label="Action"><span class="al-action">{{ row.action }}</span></td>
+            <td data-label="Action">{{ row.action_label }}</td>
             <td data-label="Description">
               <span class="al-desc" title="{{ row.detail }}">{{ row.detail|default:"-" }}</span>
-              {% if row.target_type %}<span class="al-target">{{ row.target_type }} #{{ row.target_id }}</span>{% endif %}
+              {% if row.target_type %}<span class="al-target">{{ row.target_label }} #{{ row.target_id }}</span>{% endif %}
             </td>
-            <td data-label="IP address"><span class="al-muted" title="Not stored with audit entries yet">Not recorded</span></td>
             <td data-label="Status">
               {% if row.status == "Active" %}<span class="al-badge active">Active</span>
               {% elif row.status == "Pending" %}<span class="al-badge pending">Pending</span>
               {% elif row.status == "Blocked" or row.status == "Revoked" %}<span class="al-badge bad">{{ row.status }}</span>
               {% else %}<span class="al-badge recorded">Recorded</span>{% endif %}
             </td>
-            {% if can_delete %}<td><button type="submit" name="single" value="{{ row.pk }}" class="danger al-row-delete" data-single>Delete</button></td>{% endif %}
           </tr>
-        {% empty %}
-          <tr><td colspan="{% if can_delete %}8{% else %}6{% endif %}">
-            <div class="al-empty">
-              {% if listing.filtered %}
-                <p class="muted">No entries match your search or filters. <a href="{{ request.path }}">Reset filters</a>.</p>
-              {% else %}
-                <p class="muted">No audit entries yet. Activity appears here as your team uses the system.</p>
-              {% endif %}
-            </div>
-          </td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-  {% if can_delete %}</form>{% endif %}
+  {% else %}
+            {% if listing.filtered %}
+              {% include "includes/_empty.html" with message="No entries match your search or filters." action_url=request.path action_label="Reset filters" %}
+            {% else %}
+              {% include "includes/_empty.html" with message="No audit entries yet. Activity appears here as your team uses the system." %}
+            {% endif %}
+  {% endif %}
   <div class="al-footer">
     {% include "includes/_list_footer.html" %}
   </div>
 </div>
 
-{% if can_delete %}
+{% if user.role == "super_admin" and deletions %}
 <div class="al-panel al-history">
-  <h2>Deletion history</h2>
+  <h2>Removal history</h2>
   <div class="table-wrap">
     <table class="al-table">
-      <thead><tr><th>Deleted on</th><th>By</th><th>Entries</th><th>How</th></tr></thead>
+      <thead><tr><th scope="col">Removed on</th><th scope="col">By</th><th scope="col">Entries</th><th scope="col">How</th></tr></thead>
       <tbody>
         {% for item in deletions %}
           <tr>
-            <td data-label="Deleted on">{{ item.created_at|date:"j M Y H:i" }} UTC</td>
+            <td data-label="Removed on">{{ item.local_when }}</td>
             <td data-label="By">{{ item.actor_email|default:"-" }}</td>
             <td data-label="Entries">{{ item.entry_count }}</td>
-            <td data-label="How">{{ item.method }}</td>
+            <td data-label="How">{{ item.method_label }}</td>
           </tr>
-        {% empty %}
-          <tr><td colspan="4"><div class="al-empty"><p class="muted">No audit entries have been deleted.</p></div></td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
-<script>
-(function () {
-  var form = document.getElementById("al-delete-form");
-  if (!form) return;
-  var all = document.getElementById("al-select-all");
-  var boxes = Array.prototype.slice.call(form.querySelectorAll(".al-entry"));
-  var count = document.getElementById("al-selected-count");
-  var bulk = document.getElementById("al-bulk-delete");
-  var matchingButton = document.getElementById("al-select-matching");
-  var matchingInput = document.getElementById("al-select-matching-input");
-  var total = Number(matchingButton.dataset.total);
-
-  function selected() { return boxes.filter(function (box) { return box.checked; }).length; }
-
-  function refresh() {
-    var picked = selected();
-    var matching = matchingInput.value === "1";
-    count.textContent = matching ? total : picked;
-    bulk.disabled = !(picked || matching);
-    all.checked = boxes.length > 0 && picked === boxes.length;
-    all.indeterminate = picked > 0 && picked < boxes.length;
-    // Offer every matching entry (all pages) once the whole page is ticked and there is more than this page.
-    matchingButton.hidden = matching || !(picked === boxes.length && total > boxes.length);
-  }
-
-  all.addEventListener("change", function () {
-    boxes.forEach(function (box) { box.checked = all.checked; });
-    matchingInput.value = "";
-    refresh();
-  });
-  boxes.forEach(function (box) {
-    box.addEventListener("change", function () { matchingInput.value = ""; refresh(); });
-  });
-  matchingButton.addEventListener("click", function () { matchingInput.value = "1"; refresh(); });
-
-  // The confirmation text is set when a delete button is pressed, before the form asks "Are you sure?".
-  bulk.addEventListener("click", function () {
-    var n = matchingInput.value === "1" ? total : selected();
-    form.dataset.confirm = "Delete " + (n === 1 ? "this audit entry" : n + " audit entries") +
-      " permanently? Entries cannot be restored. The deletion will be recorded.";
-  });
-  form.querySelectorAll("[data-single]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      matchingInput.value = "";
-      form.dataset.confirm = "Delete this audit entry permanently? It cannot be restored. The deletion will be recorded.";
-    });
-  });
-  refresh();
-})();
-</script>
 {% endif %}
 {% endblock %}

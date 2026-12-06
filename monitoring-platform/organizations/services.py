@@ -4,8 +4,7 @@ from zoneinfo import ZoneInfo
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Count, ProtectedError, Q
-from django.db.models.deletion import Collector
+from django.db.models import Count, Q
 from django.utils import timezone
 
 from accounts.models import MembershipStatus, Role, User
@@ -14,6 +13,32 @@ from audit.services import record_event
 from devices.models import Device
 
 from .models import Organization
+
+
+def _display_time(moment):
+    """One date format across the Super Admin pages: "6 Dec 2026, 07:06 PM" (same as the audit log)."""
+    local = moment.astimezone(ZoneInfo(settings.DISPLAY_TIMEZONE))
+    return f"{local.day} {local:%b %Y}, {local:%I:%M %p}"
+
+
+INVITATION_STALE_DAYS = 3  # an Admin invitation open longer than this is worth a nudge
+
+
+def attention_reasons(active_admins, stale_invite_days, employee_count, device_count, online_count):
+    """The reasons an active organization needs the Super Admin, worst first. An empty list means all clear.
+
+    One rule for the platform dashboard and the organization page, so they never disagree.
+    """
+    reasons = []
+    if not active_admins:
+        reasons.append("No active Admin")
+    if stale_invite_days:
+        reasons.append(f"Invitation not accepted for {stale_invite_days} days")
+    if employee_count and not device_count:
+        reasons.append("No PC connected")
+    elif device_count and not online_count:
+        reasons.append(f"No PC online (0 of {device_count})")
+    return reasons
 
 
 def organization_figures(viewer, organization):
@@ -30,15 +55,25 @@ def organization_figures(viewer, organization):
         inactive=Count("pk", filter=Q(admin_status="inactive")),
     )
     devices = Device.objects.filter(organization=organization, is_active=True)
+    employee_count = User.objects.filter(organization=organization, role=Role.EMPLOYEE).count()
+    device_count = devices.count()
+    online_count = devices.filter(last_seen_at__gte=cutoff).count()
+    now = timezone.now()
+    stale_before = now - timedelta(days=INVITATION_STALE_DAYS)
+    stale_days = 0
+    for joined in platform_admins(viewer).filter(organization=organization, admin_status="pending", date_joined__lt=stale_before).values_list("date_joined", flat=True):
+        stale_days = max(stale_days, (now - joined).days, INVITATION_STALE_DAYS)
+    reasons = attention_reasons(admins["active"], stale_days, employee_count, device_count, online_count) if organization.is_active else []
     return {
+        "attention": reasons,
         "admin_total": admins["total"],
         "admin_active": admins["active"],
         "admin_pending": admins["pending"],
         "admin_inactive": admins["inactive"],
-        "employee_count": User.objects.filter(organization=organization, role=Role.EMPLOYEE).count(),
-        "device_count": devices.count(),
-        "online_count": devices.filter(last_seen_at__gte=cutoff).count(),
-        "updated_label": timezone.now().astimezone(ZoneInfo(settings.DISPLAY_TIMEZONE)).strftime("%d %b %Y, %I:%M:%S %p"),
+        "employee_count": employee_count,
+        "device_count": device_count,
+        "online_count": online_count,
+        "updated_label": _display_time(timezone.now()),
     }
 
 
@@ -86,30 +121,3 @@ def update_organization_admin(actor, admin, email, full_name):
         admin.full_name = full_name
         admin.save(update_fields=["email", "full_name"])
         record_event(actor, "admin.updated", organization=admin.organization, target=admin)
-
-
-def delete_organization_admin(actor, admin):
-    """Super Admin: permanently delete an Admin's account and its Admin membership.
-
-    Only the account and its Admin membership (and their invitation codes) are removed. The organization, its
-    employees, devices and monitoring data are never touched. If anything else still depends on the account
-    (for example a transfer), nothing is deleted and the Admin should be deactivated instead.
-    """
-    if actor.role != Role.SUPER_ADMIN or admin.role != Role.ADMIN or admin.organization_id is None:
-        raise PermissionDenied
-    organization = admin.organization
-    with transaction.atomic():
-        try:
-            admin.memberships.filter(role=Role.ADMIN).delete()
-            collector = Collector(using="default")
-            collector.collect([admin])
-        except ProtectedError as error:
-            raise ValueError("This Admin has records that must be kept. Deactivate the account instead.") from error
-        removed_labels = {model._meta.label for model in collector.data}
-        if not removed_labels <= ALLOWED_ADMIN_DELETE_MODELS:
-            raise ValueError("This Admin has records that must be kept. Deactivate the account instead.")
-        record_event(actor, "admin.deleted", organization=organization, target=admin)
-        admin.delete()
-
-
-ALLOWED_ADMIN_DELETE_MODELS = {"accounts.User", "accounts.Membership", "accounts.ActivationCode", "accounts.MonitoringPin"}

@@ -1,15 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Edit Admin{% endblock %}
-{% block crumbs %}<a href="{% url 'dashboard' %}">Dashboard</a><span class="sep">/</span><a href="{% url 'organization_list' %}">Organizations</a><span class="sep">/</span><a href="{% url 'admin_list' %}">Admins</a><span class="sep">/</span>Edit Admin{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard' %}">Dashboard</a><span class="sep">/</span><a href="{% url 'organization_list' %}">Organizations</a><span class="sep">/</span><a href="{% url 'organization_detail' admin.organization.pk %}">{{ admin.organization.name }}</a>{% endblock %}
 {% block content %}
 <div class="card">
   <h1>Edit Admin</h1>
   <p class="muted">{{ admin.organization.name }}. Changes take effect at the Admin's next sign-in.</p>
   <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save changes</button>
-    <a href="{% url 'admin_list' %}">Cancel</a>
+    {% include "includes/_form_fields.html" %}
+    <div class="actions">
+      <button type="submit">Save changes</button>
+      <a href="{% url 'organization_detail' admin.organization.pk %}">Cancel</a>
+    </div>
   </form>
 </div>
 {% endblock %}

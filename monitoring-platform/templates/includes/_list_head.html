@@ -1,5 +1,5 @@
-<tr hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" hx-push-url="true">
+<thead><tr hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" hx-push-url="true">
   {% for column in listing.columns %}
-    <th>{% if column.link %}<a href="?{{ column.link }}">{{ column.label }} {{ column.arrow }}</a>{% else %}{{ column.label }}{% endif %}</th>
+    <th scope="col">{% if column.link %}<a href="?{{ column.link }}">{{ column.label }} {{ column.arrow }}</a>{% elif column.label %}{{ column.label }}{% else %}<span class="visually-hidden">Actions</span>{% endif %}</th>
   {% endfor %}
-</tr>
+</tr></thead>

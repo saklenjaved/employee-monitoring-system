@@ -30,8 +30,9 @@ class OrganizationManagementTests(TestCase):
     def test_super_admin_can_create_organization_and_it_is_audited(self):
         self.client.force_login(self.super_admin)
         response = self.client.post(reverse("organization_create"), {"name": "New Co"})
-        self.assertRedirects(response, reverse("organization_list"))
         org = Organization.objects.get(name="New Co")
+        # The Super Admin lands on the new organization, where "Add Admin" is.
+        self.assertRedirects(response, reverse("organization_detail", args=[org.pk]))
         entry = AuditLog.objects.get(action="organization.created")
         self.assertEqual(entry.actor, self.super_admin)
         self.assertEqual(entry.organization, org)
@@ -75,7 +76,7 @@ class OrganizationManagementTests(TestCase):
         self.client.force_login(self.super_admin)
         url = reverse("organization_admin_create", args=[self.org_b.pk])
         response = self.client.post(url, {"email": "New.Admin@B.test", "full_name": "New Admin"})
-        self.assertRedirects(response, reverse("organization_list"))
+        self.assertRedirects(response, reverse("organization_detail", args=[self.org_b.pk]))  # stays in context
 
         admin = User.objects.get(email="new.admin@b.test")
         self.assertEqual(admin.role, Role.ADMIN)
@@ -110,7 +111,7 @@ class OrganizationManagementTests(TestCase):
         self.client.force_login(self.super_admin)
         url = reverse("organization_admin_create", args=[self.org_b.pk])
         response = self.client.post(url, {"email": "ADMIN@a.test", "full_name": "Admin B"})
-        self.assertRedirects(response, reverse("organization_list"))
+        self.assertRedirects(response, reverse("organization_detail", args=[self.org_b.pk]))
         accounts = User.objects.filter(email="admin@a.test").order_by("pk")
         self.assertEqual([account.organization for account in accounts], [self.org_a, self.org_b])
         self.assertEqual(len(mail.outbox), 1)

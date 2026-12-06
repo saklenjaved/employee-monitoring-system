@@ -151,12 +151,3 @@ class AuditTimeAndFilterTests(TestCase):
         second = self.get(f"from={today}&page=2")
         self.assertEqual(len(second.context["listing"]["page"]), 1)
         self.assertEqual(len(self.get(f"from={(self.today_ist() + timedelta(days=1)).isoformat()}").context["listing"]["page"]), 0)
-
-    def test_summary_cards_count_the_whole_visible_log(self):
-        record_event(self.admin, "user.name_changed", organization=self.org, detail="x")
-        record_event(self.admin, "device.revoked", organization=self.org)
-        summary = self.get("q=nothing-matches").context["summary"]
-        self.assertEqual(summary["total"], 2)
-        self.assertEqual(summary["today"], 2)
-        self.assertEqual(summary["users"], 2)
-        self.assertEqual(summary["security"], 1)

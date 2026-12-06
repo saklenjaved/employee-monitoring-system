@@ -1,14 +1,11 @@
 from django.contrib import admin
 
-from accounts.models import Role
-
 from .models import AuditDeletion, AuditLog
-from .services import delete_entries
 
 
 @admin.register(AuditLog)
 class AuditLogAdmin(admin.ModelAdmin):
-    """Nobody can add or change audit records here. Only the Super Admin can delete them, which is recorded."""
+    """Nobody can add, change or delete audit records here."""
 
     list_display = ("created_at", "actor_email", "action", "organization", "target_type", "target_id")
     list_filter = ("action",)
@@ -21,14 +18,8 @@ class AuditLogAdmin(admin.ModelAdmin):
         return False
 
     def has_delete_permission(self, request, obj=None):
-        return request.user.role == Role.SUPER_ADMIN
-
-    # Deleting goes through the audit service, so the permission check and the deletion record always apply.
-    def delete_model(self, request, obj):
-        delete_entries(request.user, AuditLog.objects.filter(pk=obj.pk), "single")
-
-    def delete_queryset(self, request, queryset):
-        delete_entries(request.user, queryset, "selected")
+        # Nobody deletes audit entries from the admin site either. Removal will be a system-run purge (DEC-19).
+        return False
 
 
 @admin.register(AuditDeletion)

@@ -25,6 +25,7 @@ from devices.start import STATUS_ACTIVE, STATUS_PAUSED, monitoring_statuses
 from monitoring.models import EventType, MonitoringEvent
 from monitoring.services import report_zone
 from organizations.models import Organization
+from organizations.services import INVITATION_STALE_DAYS, attention_reasons
 from productivity.models import UNCLASSIFIED, Category, ItemType
 from productivity.services import Classifier, create_rule
 from workforce.models import EmployeeProfile, UserTeam
@@ -271,6 +272,33 @@ def organization_report(viewer, start_date, end_date=None):
     }
 
 
+def _organizations_needing_attention(organizations, admins):
+    """Active organizations with a problem the Super Admin can act on, worst first.
+
+    Each item is {"organization": org, "reasons": [text, ...]}. Counts only, no employee data.
+    """
+    now = timezone.now()
+    stale_before = now - timedelta(days=INVITATION_STALE_DAYS)
+    active_admins, stale_invites = {}, {}
+    for organization_id, status, joined in admins.values_list("organization_id", "admin_status", "date_joined"):
+        if status == "active":
+            active_admins[organization_id] = active_admins.get(organization_id, 0) + 1
+        elif status == "pending" and joined < stale_before:
+            days = max((now - joined).days, INVITATION_STALE_DAYS)
+            stale_invites[organization_id] = max(stale_invites.get(organization_id, 0), days)
+    items = []
+    for org in organizations:
+        if not org.is_active:
+            continue
+        reasons = attention_reasons(
+            active_admins.get(org.pk), stale_invites.get(org.pk), org.employee_count, org.device_count, org.online_count
+        )
+        if reasons:
+            items.append({"organization": org, "reasons": reasons})
+    items.sort(key=lambda item: (-len(item["reasons"]), item["organization"].name))
+    return items
+
+
 def platform_report(viewer):
     """Counts for the whole platform, for the Super Admin. Anyone else gets None.
 
@@ -288,18 +316,13 @@ def platform_report(viewer):
             online_count=Count("devices", filter=live & Q(devices__last_seen_at__gte=cutoff), distinct=True),
         ).order_by("name")
     )
-    # Administrative actions by Super Admins and Admins. Employee device events are left out.
-    recent = list(
-        AuditLog.objects.filter(actor__role__in=[Role.SUPER_ADMIN, Role.ADMIN])
-        .select_related("organization")
-        .order_by("-created_at", "-id")[:15]
-    )
     admins = platform_admins(viewer)
     admin_totals = admins.aggregate(
         active=Count("pk", filter=Q(admin_status="active")),
         pending=Count("pk", filter=Q(admin_status="pending")),
         inactive=Count("pk", filter=Q(admin_status="inactive")),
     )
+    attention = _organizations_needing_attention(organizations, admins)
     return {
         "organizations": organizations,
         "organization_count": len(organizations),
@@ -310,10 +333,9 @@ def platform_report(viewer):
         "active_admin_count": admin_totals["active"],
         "pending_admin_count": admin_totals["pending"],
         "inactive_admin_count": admin_totals["inactive"],
-        "admins": list(admins.order_by("organization__name", "full_name", "pk")),
         "device_count": sum(org.device_count for org in organizations),
         "online_count": sum(org.online_count for org in organizations),
-        "recent_activity": recent,
+        "attention": attention,
     }
 
 

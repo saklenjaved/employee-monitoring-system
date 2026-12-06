@@ -309,7 +309,7 @@
     <p class="muted">Application changes, newest first, in {{ zone_label }}. Up to 200 shown.</p>
     <div class="table-wrap">
       <table class="chart-table" id="timeline-list">
-        <tr><th>Time</th><th>Application</th><th>Length</th><th>State</th></tr>
+        <tr><th scope="col">Time</th><th scope="col">Application</th><th scope="col">Length</th><th scope="col">State</th></tr>
         {% for row in timeline %}
           <tr data-app="{{ row.app|lower }}">
             <td>{{ row.time|date:"j M, H:i:s" }}</td>

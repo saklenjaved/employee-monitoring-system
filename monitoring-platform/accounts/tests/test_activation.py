@@ -221,7 +221,7 @@ class ActivationPageTests(TestCase):
         open_invitation(self.admin, self.org, "new@acme.test", "New", Role.EMPLOYEE)
         response = self.client.post(reverse("login"), {"username": "new@acme.test", "password": "guess-it-now-1"})
         self.assertNotContains(response, "not active yet")
-        self.assertContains(response, "Please enter a correct")
+        self.assertContains(response, "The email or password is not right")
 
 
 class PendingPeopleInWorkforceTests(TestCase):
@@ -290,4 +290,4 @@ class DeactivatedLoginTests(TestCase):
         self.set_user_active(self.admin, self.person, False)
         response = self.client.post(reverse("login"), {"username": "sam@acme.test", "password": "guess-it-now-1"})
         self.assertNotContains(response, "deactivated by your administrator")
-        self.assertContains(response, "Please enter a correct")
+        self.assertContains(response, "The email or password is not right")

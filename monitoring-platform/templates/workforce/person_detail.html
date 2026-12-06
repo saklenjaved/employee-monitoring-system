@@ -18,7 +18,7 @@
     <button type="submit" class="secondary">Send a new activation code</button>
   </form>
   {% else %}
-  <form method="post" action="{% url 'person_set_active' person.pk %}" class="form-gap"{% if person.is_active %} data-confirm="Deactivate this person? They will be signed out and lose access until reactivated." data-confirm-label="Deactivate" data-confirm-danger{% endif %}>
+  <form method="post" action="{% url 'person_set_active' person.pk %}" class="form-gap"{% if person.is_active %} data-confirm="Deactivate this person? They will be signed out and lose access until reactivated." data-confirm-title="Deactivate this person?" data-confirm-label="Deactivate" data-confirm-danger{% endif %}>
     {% csrf_token %}
     {% if person.is_active %}
       <input type="hidden" name="active" value="0">
@@ -46,7 +46,7 @@
   <p class="muted">A PC stays connected after approval. It reconnects by itself and needs no new download, unless you revoke it.</p>
   <div class="table-wrap">
   <table class="data-table">
-    <tr><th>Name</th><th>Status</th><th>Last seen</th><th>Agent</th><th></th></tr>
+    <tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Last seen</th><th scope="col">Agent</th><th scope="col"></th></tr>
     {% for device in devices %}
       <tr>
         <td>{{ device.name }}</td>
@@ -55,7 +55,7 @@
         <td>{{ device.agent_version }}</td>
         <td>
           {% if device.is_active %}
-            <form method="post" action="{% url 'device_revoke' device.pk %}" class="inline-form" data-confirm="Revoke this device? WinAgent on that PC will stop working." data-confirm-label="Revoke" data-confirm-danger>
+            <form method="post" action="{% url 'device_revoke' device.pk %}" class="inline-form" data-confirm="Revoke this device? WinAgent on that PC will stop working." data-confirm-title="Revoke this device?" data-confirm-label="Revoke" data-confirm-danger>
               {% csrf_token %}<button type="submit" class="secondary">Revoke</button>
             </form>
           {% endif %}
@@ -73,7 +73,7 @@
   <p class="muted">Reported by the agent on each check-in. Updates when the agent next reports.</p>
   <div class="table-wrap">
   <table class="data-table">
-    <tr><th>Name</th><th>Monitoring</th><th>Session</th><th>Queue</th><th>Last upload</th><th>Last error</th><th>Rules version</th></tr>
+    <tr><th scope="col">Name</th><th scope="col">Monitoring</th><th scope="col">Session</th><th scope="col">Queue</th><th scope="col">Last upload</th><th scope="col">Last error</th><th scope="col">Rules version</th></tr>
     {% for device in devices %}
       <tr>
         <td>{{ device.name }}</td>

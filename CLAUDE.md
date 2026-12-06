@@ -44,13 +44,17 @@ More (HTTPS agent API, local S3, management commands) in architecture §10.3 and
 - `.claude/skills/`:
   - Workflow: `feature-workflow` (start of every task), `docs-sync` (end of every task).
   - Tests: `adversarial-tests` (for every change), `commit-coverage-gate` (before every commit).
+  - UI: `ui-information-architecture` (should this screen exist, where do its records live), `ui-page-build` (building any screen), `ui-ux-review` (checking it). Rules `ui-ux-standard` and `ui-components` apply to every template or style change.
   - Backend: `tenant-scoped-endpoint` (endpoints, pages, dashboards), `django-app-module`, `tenant-isolation-tests`, `screenshot-backend-flow`, `backend-testing`.
   - Agent: `add-agent-monitor`, `screenshot-flow`, `testing-and-debugging`.
-- `.claude/agents/`: subagents that `feature-workflow` calls. Only `adversarial-tester` edits files (tests only); the others report.
+- `.claude/agents/`: subagents that `feature-workflow` calls. Only `adversarial-tester` edits files (tests only); the three UI auditors edit only the "UI/UX audit findings" section of `docs/todo.md`; the others report.
   - `requirements-analyst`: the user's intent → a draft ticket with testable Acceptance lines (step 1).
   - `decision-analyst`: a brief with options and a recommendation for an open `DEC-` item (step 2).
   - `adversarial-tester`: tests written from the ticket to break the change; reports bugs, does not fix code (step 6).
   - `acceptance-verifier`: checks each Acceptance line in the running app on the demo database (step 6).
+  - `ui-ux-auditor`: audits screens in the running app on demo data and adds `UX-` tickets to `docs/todo.md` (UI changes, step 7).
+  - `ui-consistency-auditor`: scans templates and styles for breaks of the UI rules and adds `UX-` tickets to `docs/todo.md` (UI changes, step 7).
+  - `ui-ia-auditor`: reads navigation and dashboards, checks one home per object, role questions and immutable records, and adds `UX-` tickets (new screens, menu or dashboard changes).
   - `agent-reviewer`: agent changes (privacy, security, sync, screenshots) (step 7).
   - `backend-permission-reviewer`: backend changes (tenant scope, roles, audit, privacy) (step 7).
 

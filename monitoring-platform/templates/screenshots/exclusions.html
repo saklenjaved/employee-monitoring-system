@@ -6,7 +6,7 @@
   <h1>Screenshot exclusions</h1>
   <p class="muted">No screenshots are taken for the teams and employees listed here.</p>
   <table class="data-table">
-    <tr><th>Excluded</th><th></th></tr>
+    <tr><th scope="col">Excluded</th><th scope="col"></th></tr>
     {% for exclusion in exclusions %}
       <tr>
         <td>{% if exclusion.team %}Team: {{ exclusion.team.name }}{% else %}Employee: {{ exclusion.user.full_name }}{% endif %}</td>
