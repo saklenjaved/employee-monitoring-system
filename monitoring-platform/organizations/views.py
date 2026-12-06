@@ -131,7 +131,7 @@ def organization_admin_create(request, pk):
         else:
             messages.warning(
                 request,
-                f"Admin invitation for {user.email} was created, but the email could not be sent. Send a new code.",
+                f"Admin invitation for {user.email} was created, but the email could not be sent. The server log shows the reason. Send a new code.",
             )
         return redirect("organization_list")
     pending_admins = User.objects.filter(
@@ -158,7 +158,7 @@ def organization_admin_resend_invite(request, pk):
         if sent:
             messages.success(request, f"A new activation code was emailed to {user.email}. The older code no longer works.")
         else:
-            messages.warning(request, f"The activation code for {user.email} could not be sent. Try again later.")
+            messages.warning(request, f"The activation code for {user.email} could not be sent. The server log shows the reason. Try again later.")
     return redirect("organization_admin_create", pk=user.organization_id)
 
 

@@ -101,7 +101,7 @@
 - **Acceptance:** a test with a hostname containing an apostrophe and spaces produces a valid EHLO name. Brevo (HTTPS) is unaffected.
 
 #### ENV-4 · Clearer email failure message
-`P2` · `Bug` · `S` · `Todo`
+`P2` · `Bug` · `S` · `Done` (2026-12-06, see AL-20261206-10; the plain-words rewrite stays with X9)
 - **Why:** "…the email could not be sent. Send a new code." gives the Admin no clue what to do.
 - **What:** add "The server log shows the reason", matching `devices/views.py:89`. Then (with X9) rewrite it for non-developers.
 - **Acceptance:** the message appears on every invitation-send failure path.
