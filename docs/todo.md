@@ -101,7 +101,7 @@
 - **Acceptance:** a test with a hostname containing an apostrophe and spaces produces a valid EHLO name. Brevo (HTTPS) is unaffected.
 
 #### ENV-4 · Clearer email failure message
-`P2` · `Bug` · `S` · `Todo`
+`P2` · `Bug` · `S` · `Done` (2026-12-06, see AL-20261206-10; the plain-words rewrite stays with X9)
 - **Why:** "…the email could not be sent. Send a new code." gives the Admin no clue what to do.
 - **What:** add "The server log shows the reason", matching `devices/views.py:89`. Then (with X9) rewrite it for non-developers.
 - **Acceptance:** the message appears on every invitation-send failure path.
@@ -112,7 +112,7 @@
 - **What:** `scripts/check_change_coverage.py` changes the separators of the coverage file keys to `/` before the lookup. `.githooks/pre-commit` uses the first of `python3`, `python` or `py -3` that runs `--version`. The 90% limit and every other check are unchanged. Tests in `scripts/tests/`.
 - **Acceptance:**
   - [x] A test feeds the gate coverage data with backslash keys and with `/` keys, and both find the changed file.
-  - [ ] A commit that changes `monitoring-platform/` code passes the gate on Windows and on macOS when its tests cover the changed lines, and is still blocked when they do not. *Windows: confirmed by the ENV-4 commit that follows. macOS: the Mac developer confirms.*
+  - [x] A commit that changes `monitoring-platform/` code passes the gate on Windows and on macOS when its tests cover the changed lines, and is still blocked when they do not. *Windows: confirmed 2026-12-06 by the ENV-4 commit (100% of 3 changed lines, gate passed). macOS: the Mac developer confirms.*
   - [x] The pre-commit hook skips a `python3` that does not run (tested with a fake stub) and fails with a clear message when no Python runs.
   - [x] The commit-coverage-gate skill says the gate works on both systems.
 

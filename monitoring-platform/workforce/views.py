@@ -194,7 +194,7 @@ def person_create(request):
             if email_sent:
                 messages.success(request, f"Invitation created. An activation code was emailed to {user.email}.")
             else:
-                messages.warning(request, f"Invitation for {user.email} was created, but the email could not be sent. Send a new code.")
+                messages.warning(request, f"Invitation for {user.email} was created, but the email could not be sent. The server log shows the reason. Send a new code.")
             return redirect("person_detail", pk=user.pk)
     return render(request, "workforce/person_create.html", {"form": form})
 
@@ -287,5 +287,5 @@ def person_resend_invite(request, pk):
         if sent:
             messages.success(request, f"A new activation code was emailed to {person.email}. The older code no longer works.")
         else:
-            messages.warning(request, f"The activation code for {person.email} could not be sent. Try again later.")
+            messages.warning(request, f"The activation code for {person.email} could not be sent. The server log shows the reason. Try again later.")
     return redirect("person_detail", pk=person.pk)

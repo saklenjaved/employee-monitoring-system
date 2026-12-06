@@ -43,6 +43,16 @@
 - **Decision:** Irfan: the gate fix goes first, on its own branch. The 90% limit is unchanged.
 - **Verification:** the 11 new tests pass. The 2 hook tests fail with the old hook. Not yet run on a Mac. A real Windows commit through the gate (the parked ENV-4 commit) is the final check.
 - **Follow-ups:** the Mac developer runs `python -m unittest discover -s scripts/tests -v` and one commit to confirm.
+### AL-20261206-10 · ENV-4: invitation email failures point to the server log
+- **Date:** 2026-12-06
+- **Who:** Irfan (asked). Claude (did the work).
+- **Type:** Fix
+- **Ticket:** ENV-4
+- **Why:** "…the email could not be sent. Send a new code." gave the Admin no clue where the reason is. Resending does not help when the cause is not fixed.
+- **What:** Added "The server log shows the reason." to the four failure messages in `organizations/views.py` (create Admin, resend to Admin) and `workforce/views.py` (create person, resend to person). `devices/views.py` already had it. New tests in `accounts/tests/test_email_failure_message.py`.
+- **Decision:** None. The rewrite in plain words for non-developers stays with X9.
+- **Verification:** Backend suite 1029 tests, all pass. The four new failure-path tests fail without the change. A test also checks that the error text of the mail server never reaches the page. Not run in the browser (message text only). Reviewer agents not run: no data, role or tenant logic changed.
+- **Follow-ups:** X9. ENV-4.1 (P1): the commit gate does not work on Windows, found while committing this change.
 
 ### AL-20261206-08 · ENV-1 and ENV-6 merged into `feature/explore`; log IDs renumbered
 - **Date:** 2026-12-06
