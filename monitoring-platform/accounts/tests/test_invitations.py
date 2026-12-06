@@ -101,7 +101,7 @@ class InvitationRuleTests(TestCase):
         self.assertFalse(user.is_active)
         self.assertEqual(membership.status, MembershipStatus.PENDING)
         response = self.client.post(reverse("login"), {"username": "new@a.test", "password": "guess-it-now-1"})
-        self.assertContains(response, "Please enter a correct")
+        self.assertContains(response, "The email or password is not right")
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_a_person_invited_back_to_the_same_organization_reuses_their_account(self):

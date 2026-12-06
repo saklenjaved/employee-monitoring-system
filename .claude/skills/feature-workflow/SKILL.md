@@ -33,6 +33,7 @@ Use the skill that matches the work:
 | Work | Skill |
 |---|---|
 | New or changed backend endpoint, page or dashboard | `tenant-scoped-endpoint` |
+| Any page, form, dialog, style or front-end script change (what a user sees) | `ui-page-build` (rules `ui-ux-standard`, `ui-components`) |
 | New Django app | `django-app-module` |
 | Screenshots, agent side / backend side | `screenshot-flow` / `screenshot-backend-flow` |
 | New agent signal or monitor | `add-agent-monitor` |
@@ -45,11 +46,13 @@ Use the skill that matches the work:
 - Agent: the `testing-and-debugging` skill. Backend: the `backend-testing` skill.
 - Run the affected tests, then the whole suite for each half you touched.
 - If the change shows up in the web UI or the HTTP API, run the `acceptance-verifier` agent with the ticket ID once the tests pass. It checks each Acceptance line in the running app on the demo database. Fix every **Fail** and run it again. Report every **Not verified** line to the user.
+- If the change touches templates, styles or front-end scripts, run the `ui-ux-review` skill on each changed page and fix every Blocker and Major item.
 - Report results honestly: what passed, what failed, what was not checked and why.
 
 ## 7. Review
 - Agent changes: the `agent-reviewer` agent.
 - Backend changes: the `backend-permission-reviewer` agent.
+- UI changes (templates, styles, front-end scripts): run the `ui-ia-auditor` agent for any new page, menu item or dashboard change, then the `ui-consistency-auditor` agent, then the `ui-ux-auditor` agent on the changed pages. They add `UX-` tickets to `docs/todo.md`. Fix the Blocker and Major ones on the pages you changed; leave the rest as tickets and list their IDs in the report.
 - Fix every Blocker and Major finding before reporting the task done, or explain why it is not one.
 
 ## 8. Record

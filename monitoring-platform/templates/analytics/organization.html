@@ -18,7 +18,7 @@
   /* Header buttons share one size: Apply, Refresh and the Attention link. */
   .dash-head .range-bar > button, .dash-head .range-bar > .notif, .dash-head .range-apply { min-width: 104px; height: 38px; box-sizing: border-box; padding: 0 16px; font-size: .92em; line-height: 1; display: inline-flex; align-items: center; justify-content: center; margin: 0; }
   .notif { gap: 8px; border: 1px solid #f59e0b; border-radius: 8px; color: var(--c-text); text-decoration: none; background: var(--c-surface); }
-  .notif:hover, .notif:focus-visible { outline: none; border-color: var(--c-primary); }
+  .notif:hover, .notif:focus-visible { border-color: var(--c-primary); }
   .notif-count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; background: #f59e0b; color: #fff; font-size: .8em; font-weight: 700; }
 
   /* Sections and rows. Cards in one row stretch to the same height. */
@@ -52,7 +52,7 @@
   .card-head a { font-size: .88em; white-space: nowrap; }
   .card-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
   .card-actions a { padding: 6px 12px; border: 1px solid var(--c-border); border-radius: 8px; color: var(--c-text); text-decoration: none; font-size: .88em; background: var(--c-surface); white-space: nowrap; }
-  .card-actions a:hover, .card-actions a:focus-visible { border-color: var(--c-primary); outline: none; }
+  .card-actions a:hover, .card-actions a:focus-visible { border-color: var(--c-primary); }
   .card-actions a.primary { background: var(--c-primary-solid); border-color: var(--c-primary-solid); color: #fff; }
 
   /* KPI cards (rendered by analytics/_live.html) */
@@ -215,7 +215,7 @@
   .ra-pager { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; padding-top: 12px; margin-top: auto; border-top: 1px solid var(--c-border); font-size: .9em; }
   .ra-pager a, .ra-pager .ra-disabled, .ra-pager .ra-current, .ra-pager .ra-gap { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 8px; box-sizing: border-box; }
   .ra-pager a { border: 1px solid var(--c-border); color: var(--c-text); text-decoration: none; background: var(--c-surface); }
-  .ra-pager a:hover, .ra-pager a:focus-visible { border-color: var(--c-primary); outline: none; }
+  .ra-pager a:hover, .ra-pager a:focus-visible { border-color: var(--c-primary); }
   .ra-pager .ra-disabled { color: var(--c-muted); opacity: .6; }
   .ra-pager .ra-current { background: var(--c-primary-solid); color: #fff; font-weight: 600; }
   .ra-pager .ra-gap { color: var(--c-muted); }
@@ -362,7 +362,7 @@
       <div class="card-body scroll-y">
         {% if team_performance %}
           <table class="team-table">
-            <thead><tr><th>Team</th><th>Productivity</th><th class="num">Monitored</th></tr></thead>
+            <thead><tr><th scope="col">Team</th><th scope="col">Productivity</th><th scope="col" class="num">Monitored</th></tr></thead>
             <tbody>
               {% for team in team_performance %}
                 <tr>
@@ -423,7 +423,7 @@
     <div class="table-wrap emp-scroll">
       <table class="live-table">
         <thead>
-          <tr><th>Employee</th><th>Monitoring</th><th>Agent</th><th>Current window</th><th class="live-num">Queued</th><th>Last seen</th><th class="live-num">Application time</th><th class="live-num">Productive</th><th class="live-num">Activity</th></tr>
+          <tr><th scope="col">Employee</th><th scope="col">Monitoring</th><th scope="col">Agent</th><th scope="col">Current window</th><th scope="col" class="live-num">Queued</th><th scope="col">Last seen</th><th scope="col" class="live-num">Application time</th><th scope="col" class="live-num">Productive</th><th scope="col" class="live-num">Activity</th></tr>
         </thead>
         <tbody>
         {% for row in monitoring_rows %}
@@ -465,7 +465,7 @@
       {% if overview.employees %}
         <div class="ms-scroll table-wrap">
           <table class="ms-table">
-            <thead><tr><th>Name</th><th>Team</th><th>Status</th></tr></thead>
+            <thead><tr><th scope="col">Name</th><th scope="col">Team</th><th scope="col">Status</th></tr></thead>
             <tbody>
               {% for person in overview.employees %}
                 <tr>
@@ -490,7 +490,7 @@
       {% if overview.teams %}
         <div class="ms-scroll table-wrap">
           <table class="ms-table">
-            <thead><tr><th>Team</th><th class="ms-num">Employees</th><th class="ms-num">Monitored</th></tr></thead>
+            <thead><tr><th scope="col">Team</th><th scope="col" class="ms-num">Employees</th><th scope="col" class="ms-num">Monitored</th></tr></thead>
             <tbody>
               {% for team in overview.teams %}
                 <tr>
@@ -515,7 +515,7 @@
     <div class="card">
       <div class="card-head"><div><h2>Departments</h2></div></div>
       <table class="plain-table">
-        <thead><tr><th>Department</th><th class="num">Employees</th><th class="num">Application time</th><th class="num">Productive</th></tr></thead>
+        <thead><tr><th scope="col">Department</th><th scope="col" class="num">Employees</th><th scope="col" class="num">Application time</th><th scope="col" class="num">Productive</th></tr></thead>
         <tbody>
           {% for row in report.departments %}
             <tr><td>{{ row.name }}</td><td class="num">{{ row.employee_count }}</td><td class="num">{{ row.app_seconds|duration }}</td><td class="num">{{ row.productive_percent|percent }}</td></tr>

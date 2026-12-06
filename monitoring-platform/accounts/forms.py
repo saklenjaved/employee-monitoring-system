@@ -63,6 +63,10 @@ class OrganizationLoginForm(AuthenticationForm):
     # Hidden until the form has to ask. It is a plain text field, so the chosen value is checked in clean().
     organization = forms.CharField(required=False, label="Organization", widget=forms.HiddenInput)
     needs_organization = False
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": "The email or password is not right. Check both and try again.",
+    }
     default_backend = "accounts.backends.OrganizationBackend"
 
     def clean_username(self):

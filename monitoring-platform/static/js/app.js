@@ -139,17 +139,18 @@
   }
 
   // Forms with data-confirm ask first. The dialog is built here, so no template needs markup for it.
-  function openConfirm(form) {
+  function openConfirm(form, submitter) {
     var backdrop = document.createElement("div");
     backdrop.className = "modal-backdrop";
     backdrop.innerHTML =
       '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">' +
-      '<h2 id="confirm-title">Are you sure?</h2>' +
+      '<h2 id="confirm-title"></h2>' +
       '<p class="muted"></p>' +
       '<div class="actions">' +
       '<button type="button" class="secondary" data-cancel>Cancel</button>' +
       '<button type="button" data-ok></button>' +
       "</div></div>";
+    backdrop.querySelector("h2").textContent = form.dataset.confirmTitle || "Are you sure?";
     backdrop.querySelector("p").textContent = form.dataset.confirm;
     var ok = backdrop.querySelector("[data-ok]");
     ok.textContent = form.dataset.confirmLabel || "Continue";
@@ -160,14 +161,23 @@
       backdrop.remove();
       form.querySelector("button, [type=submit]") && form.querySelector("button, [type=submit]").focus();
     }
-    function onKey(event) { if (event.key === "Escape") close(); }
+    function onKey(event) {
+      if (event.key === "Escape") { close(); return; }
+      if (event.key !== "Tab") return;
+      // Keep Tab inside the dialog: wrap from the last button to the first and back.
+      var buttons = backdrop.querySelectorAll("button");
+      var first = buttons[0], last = buttons[buttons.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
 
     backdrop.querySelector("[data-cancel]").addEventListener("click", close);
     backdrop.addEventListener("click", function (event) { if (event.target === backdrop) close(); });
     ok.addEventListener("click", function () {
       close();
       form.dataset.confirmed = "1";
-      form.requestSubmit();
+      // Pass the button that was pressed, so its name and value (for example one audit row's "single") are sent.
+      form.requestSubmit(submitter || undefined);
     });
     document.addEventListener("keydown", onKey);
     document.body.appendChild(backdrop);
@@ -181,7 +191,7 @@
       form.addEventListener("submit", function (event) {
         if (form.dataset.confirmed) { delete form.dataset.confirmed; return; }
         event.preventDefault();
-        openConfirm(form);
+        openConfirm(form, event.submitter);
       });
     });
   }
@@ -344,7 +354,66 @@
     });
   }
 
+  // Forms with data-busy-text disable their submit button and show that work is in progress, so a second press does nothing.
+  function setUpBusy(root) {
+    root.querySelectorAll("form[data-busy-text]").forEach(function (form) {
+      if (form.dataset.busyReady) return;
+      form.dataset.busyReady = "1";
+      form.addEventListener("submit", function (event) {
+        if (event.defaultPrevented) return;
+        var button = form.querySelector("button[type=submit]");
+        if (!button) return;
+        // Wait one tick so the browser still sends the form before the button is disabled.
+        setTimeout(function () { button.disabled = true; button.textContent = form.dataset.busyText; }, 0);
+      });
+    });
+  }
+
+  // Copy buttons: copy the text of the element named in data-copy and show "Copied" for a moment.
+  function setUpCopy(root) {
+    root.querySelectorAll("[data-copy]").forEach(function (button) {
+      if (button.dataset.copyReady) return;
+      button.dataset.copyReady = "1";
+      button.addEventListener("click", function () {
+        var source = document.getElementById(button.getAttribute("data-copy"));
+        if (!source || !navigator.clipboard) return;
+        navigator.clipboard.writeText(source.textContent.trim()).then(function () {
+          var label = button.textContent;
+          button.textContent = "Copied";
+          setTimeout(function () { button.textContent = label; }, 1500);
+        });
+      });
+    });
+  }
+
+  // After a failed submit, mark the bad fields and point them at their messages. The first one gets focus.
+  function setUpFormErrors(root) {
+    var first = null;
+    root.querySelectorAll("[data-error-for]").forEach(function (message, index) {
+      var input = document.getElementById(message.dataset.errorFor);
+      if (!input) return;
+      message.id = message.dataset.errorFor + "-error" + index;
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", message.id);
+      first = first || input;
+    });
+    root.querySelectorAll("form").forEach(function (form) {
+      var summary = form.querySelector("[data-form-error]");
+      if (!summary) return;
+      summary.id = summary.id || "form-error";
+      form.querySelectorAll("input:not([type=hidden])").forEach(function (input) {
+        input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", summary.id);
+        first = first || input;
+      });
+    });
+    if (first && root === document) first.focus();
+  }
+
   function setUp(root) {
+    setUpBusy(root);
+    setUpCopy(root);
+    setUpFormErrors(root);
     setUpToasts(root);
     setUpPasswordToggles(root);
     setUpConfirm(root);

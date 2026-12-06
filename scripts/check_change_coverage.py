@@ -227,6 +227,8 @@ def main():
             if not run_suite_with_coverage(half_name, json_path):
                 problems.append(f"{half_name}: tests failed (see the output above)")
             report = json.loads(json_path.read_text())
+            # On Windows coverage writes "accounts\forms.py"; the gate looks files up with "/".
+            report["files"] = {name.replace("\\", "/"): data for name, data in report["files"].items()}
             print(f"\n== {half_name}: coverage of the changed lines")
             covered, total, half_problems = report_half(half_name, report, added)
             covered_sum += covered

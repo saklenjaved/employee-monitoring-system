@@ -97,7 +97,7 @@
       <p class="muted">No token yet. Make one before IT installs WinAgent on any PC.</p>
     {% endif %}
     <div class="dep-foot">
-      <form method="post" action="{% url 'deployment_token_new' %}" data-confirm="Make a new token? The old token stops working for new installs. PCs that already connected are not affected.">
+      <form method="post" action="{% url 'deployment_token_new' %}" data-confirm-title="Make a new token?" data-confirm="Make a new token? The old token stops working for new installs. PCs that already connected are not affected.">
         {% csrf_token %}
         <p class="dep-help">Making a new token stops the old one from working for new installs. PCs that already connected are not affected.</p>
         <button type="submit" class="secondary">{% if has_token %}Make a new token{% else %}Make a token{% endif %}</button>
@@ -146,12 +146,12 @@
     <table class="dep-table">
       <thead>
         <tr>
-          <th>Employee</th>
-          <th>PC</th>
-          <th>Installation</th>
-          <th>Connection</th>
-          <th>Monitoring</th>
-          <th>Action</th>
+          <th scope="col">Employee</th>
+          <th scope="col">PC</th>
+          <th scope="col">Installation</th>
+          <th scope="col">Connection</th>
+          <th scope="col">Monitoring</th>
+          <th scope="col">Action</th>
         </tr>
       </thead>
       <tbody>
@@ -178,7 +178,7 @@
                   </form>
                 {% endif %}
                 {% if row.can_start %}
-                  <form method="post" action="{% url 'admin_monitoring_start' row.pk %}" data-confirm="Ask {{ row.name }} to approve monitoring on their dashboard?">
+                  <form method="post" action="{% url 'admin_monitoring_start' row.pk %}" data-confirm-title="Ask for approval?" data-confirm="Ask {{ row.name }} to approve monitoring on their dashboard?">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="deployment">
                     <button type="submit">Start monitoring</button>
@@ -197,18 +197,4 @@
 </div>
 </div>
 
-<script>
-  /* Copy buttons: copy the text of the element named in data-copy. Shows Copied for a moment. */
-  document.querySelectorAll('[data-copy]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      var source = document.getElementById(button.getAttribute('data-copy'));
-      if (!source || !navigator.clipboard) return;
-      navigator.clipboard.writeText(source.textContent.trim()).then(function () {
-        var label = button.textContent;
-        button.textContent = 'Copied';
-        setTimeout(function () { button.textContent = label; }, 1500);
-      });
-    });
-  });
-</script>
 {% endblock %}

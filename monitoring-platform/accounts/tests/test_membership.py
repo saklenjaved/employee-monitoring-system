@@ -59,7 +59,7 @@ class SignInThroughMembershipTests(TestCase):
         response = self.client.post(reverse("login"), {"username": "emp@acme.test", "password": PASSWORD})
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("_auth_user_id", self.client.session)
-        self.assertContains(response, "Please enter a correct")
+        self.assertContains(response, "The email or password is not right")
 
     def test_login_works_with_an_active_membership(self):
         user = self.make_employee()

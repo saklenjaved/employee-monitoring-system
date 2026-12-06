@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How We Work Here</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a friendly, exact onboarding page for a beginner developer
+   IDEA a transit line map: every task rides one line through nine stops
+   PICTURE the route itself, a token (the ticket) travelling stop to stop, gates marked
+   COLOUR deep green ground, white, lime-white for Saklen's gates, coral for Irfan's
+   TYPE Inter Tight 700 + Inter
+   LAYOUT laptop: title across the top, the line full width beneath; phone: the line runs downward */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1714);--ink:light-dark(#0e1f1b,#e8f1ee);--soft:light-dark(#4a5d58,#a9bcb6);--rule:light-dark(#dbe5e2,#22352f);--card:light-dark(#f4f8f6,#11231e);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--codebg:light-dark(#eef4f1,#0f2a24)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);text-wrap:balance;max-width:16ch}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:14px;text-wrap:balance}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:68ch}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--codebg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--green);color:#fff}
+.hero code{background:#0d5a4e;color:var(--lime)}
+.lede{font-size:18px;color:#d4ebe4;margin-top:14px;max-width:60ch}
+.lede b{color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:26px 0 8px;font-size:14px;color:#d4ebe4}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.k{width:14px;height:14px;border-radius:50%;border:3px solid #fff;display:inline-block}
+.k.you{background:var(--lime);border-color:var(--lime)}
+.k.irfan{background:var(--coral);border-color:var(--coral)}
+.k.claude{background:var(--green)}
+.rail{position:relative;list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
+.rail::before{content:"";position:absolute;left:5.5%;right:5.5%;top:21px;height:6px;background:#2f7a6c;border-radius:3px}
+.stop{position:relative;text-align:center;padding:0 4px;cursor:pointer;border:0;background:none;color:inherit;font:inherit}
+.stop .dot{display:block;width:30px;height:30px;margin:9px auto 12px;border-radius:50%;background:var(--green);border:5px solid #fff;position:relative;z-index:1;transition:transform .3s}
+.stop.you .dot{background:var(--lime);border-color:var(--lime)}
+.stop.irfan .dot{background:var(--coral);border-color:var(--coral)}
+.stop .n{display:block;font:700 17px/1.15 "Inter Tight",Inter,sans-serif}
+.stop .who{display:block;font-size:13px;color:#b8dcd2;margin-top:3px}
+.stop.on .dot{transform:scale(1.25)}
+.stop:focus-visible{outline:3px solid var(--lime);outline-offset:4px;border-radius:8px}
+.token{position:absolute;top:12px;left:0;width:24px;height:24px;margin-left:-12px;border-radius:6px;background:#fff;box-shadow:0 0 0 4px rgba(230,245,200,.45);z-index:2;transition:transform .9s cubic-bezier(.6,0,.3,1);pointer-events:none}
+.token::after{content:"";position:absolute;inset:6px;border-radius:2px;background:var(--coral)}
+.caption{margin-top:26px;background:#0b5a4d;border-radius:10px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:baseline;min-height:84px}
+.caption .cn{font:700 22px/1.1 "Inter Tight",Inter,sans-serif;color:var(--lime);white-space:nowrap}
+.caption .ct{color:#fff;font-size:17px}
+.caption .cs{grid-column:2;font-size:14px;color:#b8dcd2}
+.ctrl{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+.btn:hover{background:#0b5a4d}
+.btn:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:6px}
+.gate{border-top:6px solid var(--lime);padding-top:14px}
+.gate.ir{border-color:var(--coral)}
+.gate .big{font:700 40px/1 "Inter Tight",Inter,sans-serif;color:var(--green)}
+:root[data-theme=dark] .gate .big{color:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .gate .big{color:var(--lime)}}
+.stops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px;transition:box-shadow .3s,border-color .3s}
+.card.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+.card .tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:20px;margin-bottom:10px;background:var(--rule)}
+.card .tag.you{background:var(--lime);color:#0e1f1b}
+.card .tag.irfan{background:var(--coral);color:#fff}
+.card dl{margin:10px 0 0;display:grid;gap:8px}
+.card dt{font-size:13px;font-weight:600;color:var(--soft)}
+.card dd{margin:0}
+.say{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.copy{min-height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+ol.steps{margin:0;padding-left:22px}
+ol.steps li{margin-bottom:12px}
+pre{background:var(--codebg);border-radius:8px;padding:12px 14px;margin:8px 0 0;overflow-x:auto}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+.scroll{overflow-x:auto}
+.lesson td:first-child{font-weight:600}
+.alt{background:var(--card)}
+.never{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 32px;padding:0;list-style:none;margin:0}
+.never li{padding-left:28px;position:relative}
+.never li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:50%;background:var(--coral)}
+.report{border-left:6px solid var(--lime);background:var(--card);padding:16px 18px;border-radius:0 10px 10px 0}
+.small{font-size:14px;color:var(--soft)}
+.good{background:var(--green);color:#fff}
+.good p{color:#d4ebe4}
+@media (max-width:860px){.stops{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+.rail{grid-template-columns:minmax(0,1fr)}
+.rail::before{left:19px;right:auto;top:24px;bottom:24px;width:6px;height:auto}
+.stop{display:grid;grid-template-columns:44px minmax(0,1fr);text-align:left;align-items:center;padding:6px 0}
+.stop .dot{margin:0 4px 0 7px}
+.stop .who{grid-column:2}
+.stop .n{grid-column:2;grid-row:1}
+.stop .dot{grid-row:1 / span 2}
+.token{top:0;left:22px}
+.gates,.two,.never{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){.stops{grid-template-columns:minmax(0,1fr)}.caption{grid-template-columns:minmax(0,1fr)}.caption .cs{grid-column:1}table{font-size:14px}th,td{padding:8px 6px}}
+@media (prefers-reduced-motion:reduce){.token,.stop .dot,.card{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>How we work on this repo</h1>
+<p class="lede">Every task rides the same line. <b>Start it with the ticket ID</b>, for example <code>Work on ENV-2</code>, and Claude runs the line for you, calling the right agent at each stop. Your job is the lime stops: decide what "done" means, and only believe what you have seen.</p>
+<div class="legend" aria-hidden="true">
+<span><i class="k you"></i>You decide</span>
+<span><i class="k irfan"></i>Irfan decides</span>
+<span><i class="k claude"></i>Claude and its agents do it</span>
+</div>
+<div style="position:relative">
+<ol class="rail" id="rail" aria-label="The nine stops of every task"></ol>
+<div class="token" id="token" aria-hidden="true"></div>
+</div>
+<div class="caption" aria-live="polite"><span class="cn" id="cn"></span><span class="ct" id="ct"></span><span class="cs" id="cs"></span></div>
+<div class="ctrl"><button class="btn" id="play" type="button">Pause the tour</button><button class="btn" id="next" type="button">Next stop</button></div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+<h2>You own three things. Claude does the rest.</h2>
+<div class="gates">
+<div class="gate"><div class="big">1</div><h3>Approve the Acceptance lines</h3><p>Before anything is built, read each line and ask: "Could I check this myself, from outside the code?" If not, fix it or ask. These lines are the contract for the whole task.</p></div>
+<div class="gate"><div class="big">2</div><h3>Tick a box only with evidence</h3><p>Tick only what the verifier marked <b>Pass</b>, or what you checked yourself and wrote down how. "Tests pass" is not evidence that a phone can open a link.</p></div>
+<div class="gate ir"><div class="big">3</div><h3>Never decide a DEC item</h3><p>If the work depends on an open decision (a <code>DEC-</code> ID or a 🔒 ticket), stop. Ask Claude for the decision brief and send it to Irfan. Do not pick a value, even a sensible one.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>The nine stops in detail</h2>
+<p class="small">Click a stop on the line above to jump to its card.</p>
+<div class="stops" id="stops"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap two">
+<div>
+<h2>Once, on your PC</h2>
+<ol class="steps">
+<li>Turn on the commit gate, so a commit with failing tests or untested code is blocked:<pre><code>git config core.hooksPath .githooks</code></pre></li>
+<li>Choose <b>Opus</b> or <b>Sonnet</b> as the model for your sessions, not Haiku. The workflow is long and the tester and verifier need careful judgement.</li>
+<li>Pull <code>feature/explore</code> and open a <b>new</b> session. The agents load only when a session starts.</li>
+</ol>
+</div>
+<div>
+<h2>Before every task</h2>
+<ol class="steps">
+<li>Start from the latest <code>feature/explore</code>, never from an old branch:<pre><code>git switch feature/explore
+git pull
+git switch -c feature/ENV-2-short-name</code></pre></li>
+<li>Open a new Claude session on that branch.</li>
+<li>Type the ticket ID: <code>Work on ENV-2</code>. No ticket yet? Type <code>New task:</code> and describe what you want in plain words.</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>What to type, and when</h2>
+<div class="scroll">
+<table id="phrases"><thead><tr><th>When</th><th>Type this</th><th>What runs</th></tr></thead><tbody></tbody></table>
+</div>
+<p class="small" style="margin-top:12px">The workflow calls most of these by itself. Type them when you want to run one again, or when Claude skipped it.</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap two">
+<div>
+<h2>Changed a screen? Audit it.</h2>
+<p>Any change to a page, form, style or front-end script follows the UI standard. Claude reads two rules (<code>ui-ux-standard</code>, <code>ui-components</code>), builds with the <code>ui-page-build</code> skill, and checks with <code>ui-ux-review</code>.</p>
+<p>Three agents then audit the screens and write what they find into <code>docs/todo.md</code>, in the section "UI/UX audit findings", as <code>UX-</code> tickets:</p>
+<ul>
+<li><b>ui-ux-auditor</b> uses the running app on demo data. It checks themes, 375 / 768 / 1440 px, keyboard use, states and roles.</li>
+<li><b>ui-ia-auditor</b> reads menus, dashboards and pages. It asks whether a screen should exist: one home for each record, a dashboard that shows what needs attention, no delete on a record that must stay.</li>
+<li><b>ui-consistency-auditor</b> reads the code. It finds inline styles, raw forms, missing empty states and developer wording on all pages at once.</li>
+</ul>
+</div>
+<div>
+<h2>What you do with a UX ticket</h2>
+<ol class="steps">
+<li>Read the new <code>UX-</code> lines in <code>docs/todo.md</code>. P0 and P1 are Blockers and Majors.</li>
+<li>Fix the ones in your own task before you say "done". Leave the others as tickets.</li>
+<li>Never delete or tick a <code>UX-</code> ticket the agents wrote unless you fixed it and saw it work.</li>
+<li>If a ticket needs a product decision, tell Irfan. Do not decide it.</li>
+</ol>
+<p class="small">The agents never change code. They only add lines to the UX section of <code>docs/todo.md</code>. They skip a problem that is already a ticket.</p>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>What ENV-6 taught us</h2>
+<p>ENV-6 was good work: every changed line was tested and it merged on the first try. These five points are what the new agents and habits now catch for us.</p>
+<div class="scroll">
+<table class="lesson"><thead><tr><th>What happened</th><th>The habit that prevents it</th></tr></thead><tbody>
+<tr><td>The branch started from an old commit, so two action-log entries got the same ID as entries on <code>feature/explore</code>.</td><td>Pull <code>feature/explore</code> and branch from it before every task.</td></tr>
+<tr><td>"The admin can log in" was ticked because the dashboard appeared after activation. Activation signs the person in by itself, so no real login was tested.</td><td>The acceptance verifier would have marked it <b>Not verified</b>. Sign out and sign in again before you tick it.</td></tr>
+<tr><td>Only the invitation email had a test for <code>SITE_URL</code>. The setup and transfer emails could break without a test failing.</td><td>The adversarial tester attacks every path the ticket names, not only the one you changed first.</td></tr>
+<tr><td>The new setting <code>DJANGO_CSRF_TRUSTED_ORIGINS</code> was not added to the architecture file.</td><td>Let <code>docs-sync</code> finish: a new config key goes into architecture §8.</td></tr>
+<tr><td>An ngrok token was pasted into the chat and terminal.</td><td>Secrets never go into chat, logs, docs or commits. If one leaks, reset it the same day.</td></tr>
+</tbody></table>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap two">
+<div>
+<h2>Never</h2>
+<ul class="never">
+<li><code>git commit --no-verify</code>, or anything that gets round the gate</li>
+<li>Weaken or delete a test so the suite passes</li>
+<li>Paste a token, password or signed URL anywhere</li>
+<li>Tick a box you did not see working</li>
+<li>Choose a value for a <code>DEC-</code> item</li>
+<li>Capture keystrokes, typed text, clipboard, webcam, mic or recordings</li>
+<li>Trust an <code>organization_id</code> sent by the client</li>
+<li>Use real employee data to test or debug</li>
+</ul>
+</div>
+<div>
+<h2>How to say "done"</h2>
+<p>Every PR into <code>feature/explore</code> carries the verifier's table and the tester's bug list. Your message to Irfan looks like this:</p>
+<div class="report">
+<p><b>ENV-2 · 4 of 5 acceptance lines pass.</b></p>
+<p>Line 3 not verified: it needs a Windows PC, I will check it tomorrow. The tester found 2 bugs, both fixed. Reviewers: no Blockers or Majors. Gate: 96% of changed lines covered. Action log: AL-20261207-02.</p>
+</div>
+<p class="small" style="margin-top:8px">An example, not a real ticket. Irfan reviews and merges; you do not merge into <code>feature/explore</code> yourself.</p>
+</div>
+</div>
+</section>
+
+<section class="band good">
+<div class="wrap">
+<h2>Stuck? Ask early.</h2>
+<p>If a rule seems to block you, a test will not pass honestly, or you are not sure a box can be ticked, stop and message Irfan with what you tried. A short question costs minutes. A wrong tick costs a review.</p>
+</div>
+</section>
+
+<script>
+{
+const stops = [
+  {n:"Ticket", who:"you", w:"You approve", t:"Claude finds the ticket. If there is none, the requirements-analyst drafts one with testable Acceptance lines.", say:"Work on ENV-2", check:"Each Acceptance line is something you could check yourself. Approve it before any code is written.", agent:"requirements-analyst"},
+  {n:"Guardrails", who:"irfan", w:"Irfan, if blocked", t:"Claude checks the scope and any open decisions. A DEC- item stops the line until Irfan decides.", say:"Brief me on DEC-05", check:"If you see a DEC- ID or 🔒, send the decision-analyst's brief to Irfan and wait.", agent:"decision-analyst"},
+  {n:"Plan", who:"you", w:"You approve big ones", t:"Claude writes a short plan: files, approach, tests and anything it chose for you.", say:"Show me the plan first", check:"Say OK before it changes the contract, a data model, a default or what users see.", agent:"feature-workflow"},
+  {n:"Build", who:"claude", w:"Claude", t:"Claude builds with the skill for the job: endpoints, Django apps, screenshots or agent monitors.", say:"Go ahead", check:"Nothing. Let it follow the skills and rules in .claude/.", agent:"build skills"},
+  {n:"Break it", who:"claude", w:"Tester agent", t:"The adversarial-tester writes tests from the ticket, before reading the code, to find what breaks.", say:"Run the adversarial-tester on ENV-2", check:"Read its bug list. Claude fixes the code. A test is never weakened to pass.", agent:"adversarial-tester"},
+  {n:"Verify", who:"you", w:"You tick boxes", t:"The acceptance-verifier uses the running app as each role would, on demo data, and marks each line Pass, Fail or Not verified.", say:"Run the acceptance-verifier on ENV-2", check:"Tick only Pass lines. Not verified stays open until you check it and write down how.", agent:"acceptance-verifier"},
+  {n:"Review", who:"claude", w:"Reviewer agents", t:"The backend or agent reviewer checks tenant scope, roles, audit, privacy and security. For screen changes, the two UI auditors also check the look and use.", say:"Run the backend-permission-reviewer", check:"Every Blocker and Major is fixed before you call it done. New UX- tickets are not fixed in this task unless the ticket says so.", agent:"reviewers and UI auditors"},
+  {n:"Record", who:"claude", w:"Claude", t:"docs-sync writes the action-log entry, updates the ticket and the architecture file if facts changed.", say:"Run docs-sync", check:"The log says what was really verified, and what was not.", agent:"docs-sync"},
+  {n:"Ship", who:"irfan", w:"Irfan merges", t:"The commit gate runs the tests and needs 90% of changed lines covered. You push and open a PR into feature/explore.", say:"Commit and push", check:"The PR has the verifier table and the bug list. Irfan reviews and merges.", agent:"commit gate"}
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rail = document.getElementById("rail");
+rail.innerHTML = stops.map((s,i) => `<li><button class="stop ${s.who}" type="button" data-i="${i}" aria-label="Stop ${i+1}: ${esc(s.n)}, ${esc(s.w)}"><span class="dot"></span><span class="n">${esc(s.n)}</span><span class="who">${esc(s.w)}</span></button></li>`).join("");
+document.getElementById("stops").innerHTML = stops.map((s,i) => `<article class="card" id="stop-${i}"><span class="tag ${s.who}">${i+1} · ${esc(s.w)}</span><h3>${esc(s.n)}</h3><p>${esc(s.t)}</p><dl><dt>You type</dt><dd class="say"><code>${esc(s.say)}</code><button class="copy" type="button" data-copy="${esc(s.say)}">Copy</button></dd><dt>You check</dt><dd>${esc(s.check)}</dd></dl></article>`).join("");
+const phrases = [
+  ["Starting a ticket", "Work on ENV-2", "feature-workflow, from start to finish"],
+  ["An idea with no ticket", "New task: <what you want, in plain words>", "requirements-analyst drafts the ticket"],
+  ["Blocked on a DEC- item", "Brief me on DEC-05", "decision-analyst writes a brief for Irfan"],
+  ["The code is written", "Run the adversarial-tester on ENV-2", "adversarial-tester"],
+  ["Tests pass, it looks done", "Run the acceptance-verifier on ENV-2", "acceptance-verifier"],
+  ["You changed a screen", "Run the ui-ux-auditor on <page or role>", "ui-ux-auditor looks at the running app and adds UX- tickets to todo.md"],
+  ["You added a page, a menu item or changed a dashboard", "Run the ui-ia-auditor for the Super Admin", "ui-ia-auditor checks duplicates and the role question, then adds UX- tickets"],
+  ["You changed templates or styles", "Run the ui-consistency-auditor", "ui-consistency-auditor scans the code and adds UX- tickets to todo.md"],
+  ["Before you commit", "Run the reviewers, then commit", "reviewer agents, then the commit gate"]
+];
+document.querySelector("#phrases tbody").innerHTML = phrases.map(p => `<tr><td>${esc(p[0])}</td><td class="say"><code>${esc(p[1])}</code><button class="copy" type="button" data-copy="${esc(p[1])}">Copy</button></td><td>${esc(p[2])}</td></tr>`).join("");
+
+const token = document.getElementById("token");
+const btns = [...rail.querySelectorAll(".stop")];
+const cards = [...document.querySelectorAll(".card")];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let cur = 0, playing = !reduce, timer = null;
+function place(){
+  const dot = btns[cur].querySelector(".dot");
+  const box = rail.parentElement.getBoundingClientRect();
+  const d = dot.getBoundingClientRect();
+  const x = d.left + d.width/2 - box.left;
+  const y = d.top + d.height/2 - box.top - 12;
+  const vertical = innerWidth <= 760;
+  token.style.left = "0px"; token.style.top = "0px"; token.style.marginLeft = "0px";
+  token.style.transform = `translate(${x-12}px, ${y}px)`;
+}
+function show(i){
+  cur = (i + stops.length) % stops.length;
+  btns.forEach((b,k) => b.classList.toggle("on", k===cur));
+  cards.forEach((c,k) => c.classList.toggle("on", k===cur));
+  const s = stops[cur];
+  document.getElementById("cn").textContent = `${cur+1} · ${s.n}`;
+  document.getElementById("ct").textContent = s.t;
+  document.getElementById("cs").textContent = `Who: ${s.w}. Uses: ${s.agent}.`;
+  place();
+}
+function tick(){ show(cur+1); }
+function setPlay(on){
+  playing = on;
+  clearInterval(timer);
+  if (on) timer = setInterval(tick, 2600);
+  document.getElementById("play").textContent = on ? "Pause the tour" : "Play the tour";
+}
+btns.forEach(b => b.addEventListener("click", () => {
+  setPlay(false); show(+b.dataset.i);
+  document.getElementById("stop-"+b.dataset.i).scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"center"});
+}));
+document.getElementById("play").addEventListener("click", () => setPlay(!playing));
+document.getElementById("next").addEventListener("click", () => { setPlay(false); tick(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest(".copy"); if (!b) return;
+  const done = t => { b.textContent = t; setTimeout(() => b.textContent = "Copy", 1400); };
+  try { navigator.clipboard.writeText(b.dataset.copy).then(() => done("Copied"), () => done("Select and copy")); }
+  catch (err) { done("Select and copy"); }
+});
+const ro = new ResizeObserver(() => place());
+ro.observe(rail);
+show(0);
+setPlay(playing);
+if (reduce) document.getElementById("play").textContent = "Play the tour";
+}
+</script>
+</body>
+</html>

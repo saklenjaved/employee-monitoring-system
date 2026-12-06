@@ -32,7 +32,7 @@
   </div>
   <div class="table-wrap">
     <table class="chart-table">
-      <tr><th>Employee</th><th>Email</th><th>Status</th><th></th></tr>
+      <tr><th scope="col">Employee</th><th scope="col">Email</th><th scope="col">Status</th><th scope="col"></th></tr>
       {% for employee in employees %}
         <tr>
           <td>{{ employee.full_name|default:employee.email }}</td>

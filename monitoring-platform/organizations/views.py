@@ -3,13 +3,18 @@
 The Super Admin works across all organizations by design, so these views do
 not filter by a single organization. Every other role gets 403 Forbidden.
 """
+from datetime import timedelta
+
+from django.conf import settings
 from django.contrib import messages
 from django.db.models import Count, Q
+from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.permissions import role_required
-from accounts.models import MembershipStatus, Role, User
+from accounts.models import Role, User
 from accounts.services import create_organization_admin, platform_admins, resend_invite
 from common.listing import Column, Filter, build_listing
 
@@ -17,7 +22,6 @@ from .forms import AdminAccountForm, AdminEditForm, OrganizationForm
 from .models import Organization
 from .services import (
     create_organization,
-    delete_organization_admin,
     organization_figures,
     set_organization_active,
     set_organization_admin_active,
@@ -31,7 +35,6 @@ ADMIN_COLUMNS = (
     Column("Organization", "organization", "organization__name", True),
     Column("Status", "status", "admin_status"),
     Column("Created", "created", "date_joined"),
-    Column(""),
 )
 ADMIN_STATUS_CHOICES = [("active", "Active"), ("pending", "Pending"), ("inactive", "Inactive")]
 
@@ -54,15 +57,26 @@ def admin_list(request):
         default_sort="created",
         default_descending=True,
     )
-    return render(request, "organizations/admin_list.html", {"listing": listing})
+    return render(request, "organizations/admin_list.html", {"listing": listing, "organizations_url": reverse("organization_list")})
 
 
 @role_required(Role.SUPER_ADMIN)
 def organization_list(request):
     organizations = Organization.objects.annotate(
-        admin_count=Count("users", filter=Q(users__role=Role.ADMIN))
+        admin_count=Count("users", filter=Q(users__role=Role.ADMIN), distinct=True),
+        employee_count=Count("users", filter=Q(users__role=Role.EMPLOYEE), distinct=True),
+        device_count=Count("devices", filter=Q(devices__is_active=True), distinct=True),
+        online_count=Count(
+            "devices",
+            filter=Q(devices__is_active=True, devices__last_seen_at__gte=timezone.now() - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)),
+            distinct=True,
+        ),
     ).order_by("name")
-    return render(request, "organizations/list.html", {"organizations": organizations})
+    return render(
+        request,
+        "organizations/list.html",
+        {"organizations": organizations, "new_organization_url": reverse("organization_create")},
+    )
 
 
 @role_required(Role.SUPER_ADMIN)
@@ -94,8 +108,8 @@ def organization_create(request):
     form = OrganizationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         organization = create_organization(request.user, form.cleaned_data["name"])
-        messages.success(request, f"Organization '{organization.name}' created.")
-        return redirect("organization_list")
+        messages.success(request, f"Organization '{organization.name}' created. Add its first Admin below.")
+        return redirect("organization_detail", pk=organization.pk)
     return render(request, "organizations/create.html", {"form": form})
 
 
@@ -133,17 +147,15 @@ def organization_admin_create(request, pk):
                 request,
                 f"Admin invitation for {user.email} was created, but the email could not be sent. The server log shows the reason. Send a new code.",
             )
-        return redirect("organization_list")
-    pending_admins = User.objects.filter(
-        memberships__organization=organization,
-        memberships__role=Role.ADMIN,
-        memberships__status=MembershipStatus.PENDING,
-    ).order_by("email")
-    return render(
-        request,
-        "organizations/admin_create.html",
-        {"form": form, "organization": organization, "pending_admins": pending_admins},
-    )
+        return redirect("organization_detail", pk=organization.pk)
+    return render(request, "organizations/admin_create.html", {"form": form, "organization": organization})
+
+
+def _back_to_organization(admin):
+    """Admins are managed on their organization's page. An Admin with no organization goes to the Admins list."""
+    if admin.organization_id:
+        return redirect("organization_detail", pk=admin.organization_id)
+    return redirect("admin_list")
 
 
 @role_required(Role.SUPER_ADMIN)
@@ -159,7 +171,7 @@ def organization_admin_resend_invite(request, pk):
             messages.success(request, f"A new activation code was emailed to {user.email}. The older code no longer works.")
         else:
             messages.warning(request, f"The activation code for {user.email} could not be sent. The server log shows the reason. Try again later.")
-    return redirect("organization_admin_create", pk=user.organization_id)
+    return _back_to_organization(user)
 
 
 @role_required(Role.SUPER_ADMIN)
@@ -174,9 +186,8 @@ def organization_admin_set_active(request, pk):
     else:
         state = "activated" if active else "deactivated"
         messages.success(request, f"Admin {user.email} {state}.")
-    if request.POST.get("next") == "organization" and user.organization_id:
-        return redirect("organization_detail", pk=user.organization_id)
-    return redirect("admin_list")
+    # Admins are managed on their organization's page, so that is where the Super Admin stays.
+    return _back_to_organization(user)
 
 
 @role_required(Role.SUPER_ADMIN)
@@ -191,20 +202,5 @@ def organization_admin_edit(request, pk):
             messages.error(request, str(error))
         else:
             messages.success(request, f"Admin {admin.email} was updated.")
-            return redirect("admin_list")
+            return _back_to_organization(admin)
     return render(request, "organizations/admin_edit.html", {"admin": admin, "form": form})
-
-
-@role_required(Role.SUPER_ADMIN)
-@require_POST
-def organization_admin_delete(request, pk):
-    """Super Admin: permanently delete an Admin's account. The organization and its employees are kept."""
-    admin = get_object_or_404(platform_admins(request.user), pk=pk)
-    email = admin.email
-    try:
-        delete_organization_admin(request.user, admin)
-    except ValueError as error:
-        messages.error(request, str(error))
-    else:
-        messages.success(request, f"Admin {email} was deleted. The organization and its employees were kept.")
-    return redirect("admin_list")

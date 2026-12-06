@@ -7,7 +7,7 @@
   <h1>My teams</h1>
   {% include "analytics/_filters.html" %}
   <table class="data-table">
-    <tr><th>Team</th><th>Employees</th><th>Application time</th><th>Productive share</th><th>Activity</th></tr>
+    <tr><th scope="col">Team</th><th scope="col">Employees</th><th scope="col">Application time</th><th scope="col">Productive share</th><th scope="col">Activity</th></tr>
     {% for row in rows %}
       <tr>
         <td><a href="{% url 'dashboard_team' row.team.pk %}">{{ row.team.name }}</a></td>

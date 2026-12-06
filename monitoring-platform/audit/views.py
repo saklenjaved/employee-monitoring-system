@@ -1,7 +1,7 @@
 """The audit log page. Admins see their own organization; the Super Admin sees every organization.
 
-Audit entries can never be changed. Admins can only read them. Only the Super Admin can delete entries,
-one at a time or in bulk, and every deletion leaves a permanent AuditDeletion record.
+Audit entries can never be changed or deleted from this page, by any role. (Decision 2026-12-06: removal will
+be a system-run purge after a retention period, DEC-19. Until it exists, nothing is removed.)
 
 Times are stored in UTC. They are converted to settings.DISPLAY_TIMEZONE once, here, when the page is built.
 """
@@ -9,15 +9,10 @@ from datetime import date, datetime, time, timedelta
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from types import SimpleNamespace
-
 from django.conf import settings
-from django.contrib import messages
-from django.shortcuts import redirect, render
-from django.urls import reverse
+from django.shortcuts import render
 from django.utils import timezone
 from django.utils.timesince import timesince
-from django.views.decorators.http import require_POST
 
 from accounts.permissions import role_required
 from accounts.models import Role
@@ -25,7 +20,6 @@ from common.listing import Column, Filter, build_listing
 from organizations.models import Organization
 
 from .models import AuditDeletion, AuditLog
-from .services import delete_entries
 
 DISPLAY_ZONE = ZoneInfo(settings.DISPLAY_TIMEZONE)
 
@@ -104,16 +98,10 @@ def _date_range(request):
     return start, end, ""
 
 
-def _summary(entries):
-    """Counts for the cards. Uses the whole visible log, not the current filters."""
-    today = timezone.now().astimezone(DISPLAY_ZONE).date()
-    today_start = datetime.combine(today, time.min, tzinfo=DISPLAY_ZONE)
-    return {
-        "total": entries.count(),
-        "today": entries.filter(created_at__gte=today_start).count(),
-        "users": entries.filter(actor__isnull=False).count(),
-        "security": entries.filter(action__in=SECURITY_ACTIONS).count(),
-    }
+def action_label(action):
+    """A readable name for an action code: "membership.invited" becomes "Membership invited"."""
+    words = action.replace(".", " ").replace("_", " ").strip()
+    return words[:1].upper() + words[1:]
 
 
 def _show(entry):
@@ -123,14 +111,15 @@ def _show(entry):
     entry.local_time = local.strftime("%I:%M %p")  # 02:45 PM
     entry.ago = timesince(entry.created_at).split(",")[0]  # 5 minutes
     entry.status = STATUS_BY_ACTION.get(entry.action, DEFAULT_STATUS)
+    entry.action_label = action_label(entry.action)
+    entry.target_label = entry.target_type.split(".")[-1]  # "accounts.User" shows as "User"
     return entry
 
 
 def _build_listing(request, viewer):
     """The filtered, searched and sorted entries for `request.GET`. Returns (listing, visible, date_error).
 
-    The list page and the delete action both call this, so "every entry matching the filters" always means
-    exactly what the page shows. `visible` is the viewer's whole log, before any filter.
+    The list page is the only caller. `visible` is the viewer's whole log, before any filter.
     """
     visible = entries_for(viewer)
     start, end, date_error = _date_range(request)
@@ -140,7 +129,7 @@ def _build_listing(request, viewer):
     if end:
         entries = entries.filter(created_at__lt=end)
 
-    actions = [(action, action) for action in visible.values_list("action", flat=True).distinct().order_by("action")]
+    actions = [(action, action_label(action)) for action in visible.values_list("action", flat=True).distinct().order_by("action")]
     filters = [
         Filter("action", "Action", actions, lambda rows, value: rows.filter(action=value)),
         Filter("status", "Status", STATUS_CHOICES, _by_status),
@@ -178,54 +167,19 @@ def audit_log_list(request):
 
     context = {
         "listing": listing,
-        "summary": _summary(visible),
+        "total": visible.count(),
         "date_from": request.GET.get("from", ""),
         "date_to": request.GET.get("to", ""),
         "date_error": date_error,
         "zone_label": datetime.now(DISPLAY_ZONE).strftime("%Z"),
-        "can_delete": viewer.role == Role.SUPER_ADMIN,
     }
-    if context["can_delete"]:
-        context["deletions"] = AuditDeletion.objects.all()[:10]
+    if viewer.role == Role.SUPER_ADMIN:
+        # A read-only record of earlier removals. The log itself has no delete controls.
+        deletions = list(AuditDeletion.objects.all()[:10])
+        method_words = {"single": "One entry", "selected": "Selected entries", "matching": "All matching a filter"}
+        for item in deletions:
+            item.method_label = method_words.get(item.method, item.method)
+            local = item.created_at.astimezone(DISPLAY_ZONE)
+            item.local_when = f"{local.day} {local:%b %Y}, {local:%I:%M %p}"  # same format as the log
+        context["deletions"] = deletions
     return render(request, "audit/log_list.html", context)
-
-
-KEPT_QUERY_KEYS = ("q", "action", "status", "organization", "from", "to", "sort", "dir")
-
-
-@role_required(Role.SUPER_ADMIN)
-@require_POST
-def audit_log_delete(request):
-    """Delete audit entries. Only the Super Admin gets here (the decorator, not the hidden buttons, enforces it).
-
-    One entry ("single"), the ticked entries ("selected"), or every entry matching the filters ("matching").
-    """
-    keep = {key: request.POST[key] for key in KEPT_QUERY_KEYS if request.POST.get(key)}
-    back = reverse("audit_log_list") + (f"?{urlencode(keep)}" if keep else "")
-    single = request.POST.get("single", "")
-    if single:
-        method, ids = "single", [single]
-    elif request.POST.get("select_matching") == "1":
-        # The filters travel with the form. A bad date range is refused, so it never deletes more than the page showed.
-        listing, _, date_error = _build_listing(SimpleNamespace(GET=request.POST), request.user)
-        if date_error:
-            messages.error(request, date_error)
-            return redirect(back)
-        method, ids = "matching", None
-    else:
-        method, ids = "selected", request.POST.getlist("entry")
-    if method == "matching":
-        entries = listing["rows"]
-    else:
-        valid_ids = [int(value) for value in ids if str(value).isdigit()]
-        if not valid_ids:
-            messages.error(request, "Select at least one audit entry to delete.")
-            return redirect(back)
-        entries = AuditLog.objects.filter(pk__in=valid_ids)
-    deleted = delete_entries(request.user, entries, method)
-    if deleted:
-        noun = "entry" if deleted == 1 else "entries"
-        messages.success(request, f"Deleted {deleted} audit {noun}. The deletion was recorded.")
-    else:
-        messages.info(request, "Nothing was deleted.")
-    return redirect(back)

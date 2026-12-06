@@ -195,7 +195,7 @@ Core entities (TAD 5): Organization, User, Role and Permission, Department, Team
 ### 3.4 Audit (PRD FR-21)
 
 - Audited: screenshot view and download, monitoring and screenshot policy changes, permission and role changes, classification rule changes, organization create, update and deactivate, employee activation and deactivation, own name change (`user.name_changed`, the only entry that holds the old and new name), pairing events, device revoke, CSV export.
-- Entries are never edited. Admins read only their own organization's entries. **Only the Super Admin** can delete entries, through `audit.services.delete_entries`, and every deletion writes a permanent `AuditDeletion` row.
+- Entries are never edited. Admins read only their own organization's entries. Entries are immutable from the UI (decision 2026-12-06, ticket UX-30): no page, route or Django admin action deletes them. Removal will be a system-run purge after export (DEC-19 retention, not built); `audit.services.delete_entries` is reserved for it and every deletion writes a permanent `AuditDeletion` row.
 - Today the UI shows raw action codes such as `membership.invited` and an IP column that is always empty (see todo X3).
 
 ---
@@ -456,7 +456,7 @@ Off until the Admin chooses an **interval, retention and blur** (no defaults on 
 | Login and hosting | Email and password with reset by email. No MFA in the first release. Docker locally, AWS EC2 later. |
 | Pairing | Admin opens a setup window, the employee approves the PC with their **password**. The monitoring PIN was dropped and replaced by a consent step. |
 | Installer | Per-user Inno Setup with silent switches. No admin rights. |
-| Audit deletion | Only the Super Admin, through `audit.services.delete_entries`, always with a permanent `AuditDeletion` record. |
+| Audit deletion | Replaced 2026-12-06: no UI deletion. A system-run purge after a retention period (DEC-19 open), exported first, always with a permanent `AuditDeletion` record. The old Super Admin delete stays only until UX-30 ships. |
 | Contracts location | `contracts/` at the repository root (decided 2026-12-05). |
 
 ### 9.2 Defaults in use (to confirm)
@@ -479,6 +479,7 @@ Off until the Admin chooses an **interval, retention and blur** (no defaults on 
 
 | ID | Item | Source | Why it matters |
 |---|---|---|---|
+| DEC-19 | Audit-log retention period before the system purge, and the export format | UX-30 | Sets how long entries are kept; legal and storage cost |
 | DEC-01 | Supported Windows versions, 32 or 64-bit | TAD 13 | Compatibility and test coverage |
 | DEC-02 | Code-signing certificate | TAD 13 | SmartScreen warnings, policy blocks, reliable silent install |
 | DEC-03 | Browser support and extension responsibility | TAD 13 | How websites are captured and deduplicated |

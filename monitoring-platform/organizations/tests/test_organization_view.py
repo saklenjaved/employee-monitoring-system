@@ -28,8 +28,8 @@ class OrganizationViewTests(TestCase):
         html = self.client.get(reverse("organization_list")).content.decode()
         self.assertIn(f'href="{reverse("organization_detail", args=[self.org.pk])}"', html)
         self.assertIn(f'href="{reverse("organization_detail", args=[self.other.pk])}"', html)
-        self.assertIn('class="btn-sm btn-view"', html)
-        self.assertIn('aria-label="View Org View"', html)
+        self.assertIn('>Org View</a>', html)  # the name is the link; no second "View" button
+        self.assertNotIn('aria-label="View Org View"', html)
 
     def test_detail_shows_the_total_number_of_admins(self):
         response = self.client.get(reverse("organization_detail", args=[self.org.pk]))

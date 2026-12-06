@@ -1,7 +1,7 @@
 {% load analytics_extras %}
 <div class="table-wrap">
   <table class="chart-table">
-    <tr><th>Measure</th><th>Value</th></tr>
+    <tr><th scope="col">Measure</th><th scope="col">Value</th></tr>
     <tr><td>Application time</td><td>{{ stats.app_seconds|duration }}</td></tr>
     <tr><td>Active time</td><td>{{ stats.active_seconds|duration }}</td></tr>
     <tr><td>Idle time</td><td>{{ stats.idle_seconds|duration }}</td></tr>
