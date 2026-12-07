@@ -35,10 +35,11 @@ class NoRepeatLinksTests(DashboardTestCase):
         page = self.page()
         self.assertContains(page, '<a class="primary" href="%s">Add employee</a>' % reverse("person_create"))
 
-    def test_export_csv_and_employee_monitoring_links_stay(self):
+    def test_export_csv_link_stays_and_the_employee_index_link_is_gone(self):
+        # UX-88: "View an employee's monitoring" was removed with the employee index.
         page = self.page()
         self.assertContains(page, ">Export CSV</a>")
-        self.assertContains(page, ">View an employee's monitoring</a>")
+        self.assertNotContains(page, ">View an employee's monitoring</a>")
 
     def test_removed_pages_still_have_a_home_in_the_sidebar(self):
         page = self.page()

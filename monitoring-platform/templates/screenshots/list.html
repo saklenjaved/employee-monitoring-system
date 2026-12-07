@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static tz %}
 {% block title %}Screenshots{% endblock %}
-{% block crumbs %}{% if context_employee %}<a href="{% url 'dashboard' %}">Dashboard</a><span class="sep">/</span><a href="{% url 'dashboard_employees' %}">Employees</a><span class="sep">/</span><a href="{{ back_url }}">{{ context_employee.full_name|default:context_employee.email }}</a><span class="sep">/</span>Screenshots{% endif %}{% endblock %}
+{% block crumbs %}{% if context_employee %}<a href="{% url 'dashboard' %}">Dashboard</a><span class="sep">/</span>{% if user.role == "admin" %}<a href="{% url 'person_list' %}">People</a><span class="sep">/</span>{% endif %}<a href="{{ back_url }}">{{ context_employee.full_name|default:context_employee.email }}</a><span class="sep">/</span>Screenshots{% endif %}{% endblock %}
 {% block content %}
 <style>
   .gal-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 4px 0 18px; }

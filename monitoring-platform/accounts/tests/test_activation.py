@@ -235,8 +235,8 @@ class PendingPeopleInWorkforceTests(TestCase):
     def test_the_list_shows_pending_people_as_pending_not_deactivated(self):
         self.client.force_login(self.admin_a)
         response = self.client.get(reverse("person_list"))
-        self.assertContains(response, "<td>Pending activation</td>")
-        self.assertNotContains(response, "<td>Deactivated</td>")
+        self.assertContains(response, "<td data-label=\"Status\">Pending activation</td>")
+        self.assertNotContains(response, "<td data-label=\"Status\">Deactivated</td>")
 
     def test_the_deactivated_filter_does_not_include_pending_people(self):
         self.client.force_login(self.admin_a)

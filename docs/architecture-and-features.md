@@ -345,7 +345,7 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Profile and password change | Built | `/account/`, `/account/password/` | Only the name can be edited (audited). | — |
 | Departments | Partial | `/workforce/departments/` | No rename or delete. | A10 |
 | Teams and manager assignment | Partial | `/workforce/teams/` | The only place to give a Manager teams. No delete or counts. | A8, A10 |
-| People (invite, edit, deactivate, activate) | Partial | `/workforce/people/` | One at a time. No role change, no remove. Activate and Deactivate both revoke all PCs without saying so. | A6, A7, A9, A11, A12 |
+| People (invite, edit, deactivate, activate) | Partial | `/workforce/people/` | The one list of people. For Employees it shows monitoring state, last seen and today's productive share, with a link to their monitoring page. One at a time. No role change, no remove. Activate and Deactivate both revoke all PCs without saying so. | A6, A7, A9, A11, A12 |
 | Monitoring policy | Partial | `/monitoring/settings/` | Time zone is free text, default UTC, while the UI shows IST. | X2, A2 |
 | Screenshot policy | Built | `/screenshots/settings/` | No defaults on purpose. Capture cannot be enabled until interval, retention and blur are set. Hosts the monitoring-duration setting by mistake. | A3 🔒, A4 |
 | Screenshot exclusions (team or employee) | Built | `/screenshots/exclusions/` | Not in the nav. Remove asks for confirmation (UX-95). | A5 |
@@ -364,7 +364,7 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Usage summaries | Partial | `build_summaries` | Must be run or scheduled by hand. | X10 |
 | Organization dashboard | Built | `/dashboard/organization/` | "Needs attention" counts are wrong. Times are labelled IST. | A23, X2 |
 | Team dashboards (Manager) | Built | `/dashboard/teams/`, `/dashboard/teams/<pk>/` | No live roster. | M3, M4, M5 |
-| Employee monitoring page | Partial | `/dashboard/employees/<pk>/` | Not in the nav. The "Monitoring on" pill shows the org policy. The Manager's Profile button gives a 403. | A22, A24, M1 |
+| Employee monitoring page | Partial | `/dashboard/employees/<pk>/` | Not in the nav; Admins reach it from People and the dashboard, Managers from their team page. The "Monitoring on" pill shows the org policy. Profile button for Admins only. | A22, A24, M1 |
 | Employee self-view | Built | `/dashboard/me/`, Attendance, Audits | The Audits page text promises more than it shows. | E9 🔒 |
 | Screenshot gallery, view, download (no delete in the UI: screenshots are Immutable from the UI, removal only by the retention command, UX-61) | Partial | `/screenshots/` | Each thumbnail writes a view audit row. Managers see an empty page instead of "no permission". | A25 🔒, M2 |
 | CSV export | Partial | Organization dashboard employees table | Audited. No reports module. | ROAD-2 |

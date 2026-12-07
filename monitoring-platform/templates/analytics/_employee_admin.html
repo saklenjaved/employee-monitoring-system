@@ -177,7 +177,7 @@
     </div>
     <div class="actions">
       {% if can_view_screenshots %}<a class="button" href="{% url 'screenshot_list' %}?employee={{ employee.pk }}&amp;start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}">Screenshots</a>{% endif %}
-      <a class="button secondary" href="{% url 'person_detail' employee.pk %}?from=monitoring&amp;start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}">Profile</a>
+      {% if user.role == "admin" %}<a class="button secondary" href="{% url 'person_detail' employee.pk %}?from=monitoring&amp;start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}">Profile</a>{% endif %}
     </div>
   </header>
 

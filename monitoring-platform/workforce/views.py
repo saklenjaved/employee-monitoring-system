@@ -15,10 +15,12 @@ from django.views.decorators.http import require_POST
 from accounts.permissions import role_required
 from accounts.models import Role
 from accounts.services import resend_invite
+from analytics.services import people_monitoring
 from common.listing import Column, Filter, build_listing
 from devices.models import Device
 from devices.services import next_setup_step, setup_steps
 from devices.start import monitoring_status
+from monitoring.services import zone_context
 
 from . import services
 from .forms import DepartmentForm, PersonCreateForm, PersonEditForm, TeamForm
@@ -39,6 +41,9 @@ PERSON_COLUMNS = (
     Column("Role", "role", "role", True),
     Column("Department", "department", "department_name", True),
     Column("Status", "status", "is_active"),
+    Column("Monitoring"),
+    Column("Last seen"),
+    Column("Productive today"),
 )
 ROLE_CHOICES = [(Role.EMPLOYEE.value, "Employee"), (Role.MANAGER.value, "Manager")]
 STATUS_CHOICES = [("active", "Active"), ("pending", "Pending activation"), ("deactivated", "Deactivated")]
@@ -168,7 +173,12 @@ def person_list(request):
         ),
         default_sort="name",
     )
-    return render(request, "workforce/person_list.html", {"listing": listing})
+    # Only the people on this page are looked up, so a long list stays fast.
+    figures = people_monitoring(request.user, listing["page"])
+    for person in listing["page"]:
+        person.monitoring = figures.get(person.pk)
+    context = {"listing": listing, **zone_context(request.user.organization)}
+    return render(request, "workforce/person_list.html", context)
 
 
 @role_required(Role.ADMIN)

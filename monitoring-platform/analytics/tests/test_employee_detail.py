@@ -106,35 +106,34 @@ class EmployeeDetailPageTests(TestCase):
     def test_the_detail_page_links_back_to_the_employee_list(self):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("dashboard_employee", args=[self.employee.pk]))
-        self.assertContains(response, reverse("dashboard_employees"))
+        # UX-88: the Admin's breadcrumb points at People, the one list of people.
+        self.assertContains(response, reverse("person_list"))
 
 
-class EmployeeIndexTests(TestCase):
+class EmployeeIndexRemovedTests(TestCase):
+    """UX-88: the separate employee index is gone. People is the one list of people, Admin only."""
+
     @classmethod
     def setUpTestData(cls):
         cls.org = make_org("Org A")
-        cls.other_org = make_org("Org B")
         cls.admin = make_user("admin@a.test", Role.ADMIN, cls.org)
-        cls.ayesha = make_user("ayesha@a.test", Role.EMPLOYEE, cls.org, "Ayesha Khan")
-        cls.rahul = make_user("rahul@a.test", Role.EMPLOYEE, cls.org, "Rahul Mehta")
-        cls.outsider = make_user("ayesha@b.test", Role.EMPLOYEE, cls.other_org, "Ayesha Other Org")
+        cls.manager = make_user("manager@a.test", Role.MANAGER, cls.org)
 
-    def test_the_list_only_holds_the_admins_organization(self):
+    def test_the_old_index_url_no_longer_exists(self):
+        from django.urls import NoReverseMatch
+
+        with self.assertRaises(NoReverseMatch):
+            reverse("dashboard_employees")
+
+    def test_the_old_index_path_is_not_served(self):
         self.client.force_login(self.admin)
-        response = self.client.get(reverse("dashboard_employees"))
-        self.assertContains(response, "Ayesha Khan")
-        self.assertNotContains(response, "Ayesha Other Org")
+        self.assertEqual(self.client.get("/dashboard/employees/").status_code, 404)
 
-    def test_a_search_narrows_the_list_by_name(self):
+    def test_the_admin_dashboard_has_no_link_to_the_index(self):
         self.client.force_login(self.admin)
-        response = self.client.get(reverse("dashboard_employees"), {"q": "rahul"})
-        self.assertContains(response, "Rahul Mehta")
-        self.assertNotContains(response, "Ayesha Khan")
-
-    def test_an_employee_cannot_use_the_list(self):
-        self.client.force_login(self.ayesha)
-        response = self.client.get(reverse("dashboard_employees"))
-        self.assertNotEqual(response.status_code, 200)
+        response = self.client.get(reverse("dashboard_organization"))
+        self.assertNotContains(response, "/dashboard/employees/")
+        self.assertNotContains(response, "View an employee's monitoring")
 
 
 class OnlyThisEmployeeTests(TestCase):

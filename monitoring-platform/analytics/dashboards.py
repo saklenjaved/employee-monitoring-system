@@ -7,7 +7,6 @@ import calendar
 import csv
 from datetime import timedelta
 
-from django.db.models import Q
 from django.urls import reverse
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
@@ -181,16 +180,6 @@ def employee_dashboard(request, pk):
         }
 
     return _page(request, "analytics/employee.html", request.user.organization, context)
-
-
-@role_required(Role.ADMIN, Role.MANAGER)
-def employee_index(request):
-    """Find an employee and open their monitoring details. Lists only the employees the viewer may see."""
-    query = request.GET.get("q", "").strip()
-    employees = visible_employees(request.user).order_by("full_name")
-    if query:
-        employees = employees.filter(Q(full_name__icontains=query) | Q(email__icontains=query))
-    return render(request, "analytics/employee_index.html", {"employees": employees[:200], "query": query})
 
 
 @role_required(Role.ADMIN, Role.MANAGER)

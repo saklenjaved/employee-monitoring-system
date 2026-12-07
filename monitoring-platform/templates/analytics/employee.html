@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load analytics_extras tz %}
 {% block title %}{% if own %}My dashboard{% else %}{{ employee.full_name }}{% endif %}{% endblock %}
-{% block crumbs %}{% if not own %}<a href="{% url 'dashboard' %}">Dashboard</a><span class="sep">/</span><a href="{% url 'dashboard_employees' %}">Employees</a><span class="sep">/</span>{{ employee.full_name }}{% endif %}{% endblock %}
+{% block crumbs %}{% if not own %}<a href="{% url 'dashboard' %}">Dashboard</a><span class="sep">/</span>{% if user.role == "admin" %}<a href="{% url 'person_list' %}">People</a><span class="sep">/</span>{% endif %}{{ employee.full_name }}{% endif %}{% endblock %}
 {% block content %}
 {% if not own %}{% include "analytics/_employee_admin.html" %}{% else %}
 <style>

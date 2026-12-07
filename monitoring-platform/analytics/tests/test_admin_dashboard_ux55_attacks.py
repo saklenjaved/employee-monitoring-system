@@ -127,11 +127,9 @@ class KeptActionsTests(Ux55AttackBase):
         self.client.get(href)
         self.assertEqual(AuditLog.objects.count(), before + 1)
 
-    def test_view_an_employees_monitoring_link_opens_for_the_admin(self):
-        href = href_of(self.page_html(), r"View\s+an\s+employee(?:&#x27;|')s\s+monitoring")
-        self.assertIsNotNone(href)
-        self.client.force_login(self.admin_a)
-        self.assertEqual(self.client.get(href).status_code, 200)
+    def test_view_an_employees_monitoring_link_is_gone_with_the_index(self):
+        # UX-88: the employee index and its link were removed. Monitoring is reached from People.
+        self.assertNotIn("monitoring</a>", self.page_html().replace("Employees' monitoring", ""))
 
     def test_needs_attention_open_employees_link_is_kept_and_opens_for_admin(self):
         # Owner decision: this one stays. It must still work and show only this organization.

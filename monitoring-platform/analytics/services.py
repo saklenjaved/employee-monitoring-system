@@ -505,13 +505,16 @@ def employee_live(employee, now=None):
     return {"agent": sync_status(employee, now), "recent": recent_activity(employee)}
 
 
-def live_employee_rows(viewer, now=None):
+def live_employee_rows(viewer, now=None, employee_ids=None):
     """One row per visible employee: connection state, focused app and window, and queued items.
 
     The focus is shown only while the PC is online. An offline PC's last focus is not current, so it is hidden.
     """
     now = now or timezone.now()
-    employees = list(visible_employees(viewer).order_by("full_name")[:LIVE_ROW_LIMIT])
+    visible = visible_employees(viewer)
+    if employee_ids is not None:
+        visible = visible.filter(pk__in=employee_ids)
+    employees = list(visible.order_by("full_name")[:LIVE_ROW_LIMIT])
     latest = {}
     devices = Device.objects.filter(
         organization=viewer.organization, user_id__in=[e.pk for e in employees], is_active=True
@@ -541,6 +544,27 @@ def live_employee_rows(viewer, now=None):
             }
         )
     return rows
+
+
+def people_monitoring(viewer, people):
+    """Monitoring state, last seen and today's productive share for the Employees among `people`.
+
+    Admin only. Returns {user id: figures}; Managers and other organizations' people are left out.
+    The figures come from the same code as the Admin dashboard, so the two pages agree.
+    """
+    if viewer.role != Role.ADMIN:
+        return {}
+    live = live_employee_rows(viewer, employee_ids=[person.pk for person in people])
+    today = timezone.now().astimezone(report_zone()).date()
+    usage = _collect(viewer.organization, [row["id"] for row in live], today, today)[0]
+    return {
+        row["id"]: {
+            "monitoring": row["monitoring"],
+            "last_seen": row["last_seen"],
+            "productive_percent": usage[row["id"]]["productive_percent"],
+        }
+        for row in live
+    }
 
 
 LIVE_ACTIVITY_LIMIT = 8

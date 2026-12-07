@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load analytics_extras tz %}
 {% block title %}People{% endblock %}
 {% block crumbs %}<a href="{% url 'dashboard' %}">Dashboard</a><span class="sep">/</span>People{% endblock %}
 {% block content %}
@@ -6,20 +7,30 @@
   <h1>People</h1>
   <p><a class="button" href="{% url 'person_create' %}">New person</a></p>
   {% include "includes/_list_bar.html" %}
-  <table class="people">
+  <p class="help">Last seen times are in {{ zone_label }}.</p>
+  {% timezone zone %}
+  <div class="people-scroll">
+  <table class="data-table">
     {% include "includes/_list_head.html" %}
     {% for person in listing.page %}
       <tr>
-        <td><a href="{% url 'person_detail' person.pk %}">{{ person.full_name }}</a></td>
-        <td>{{ person.email }}</td>
-        <td>{{ person.get_role_display }}</td>
-        <td>{{ person.department_name|default:"-" }}</td>
-        <td>{% if person.has_pending_invite %}Pending activation{% elif person.is_active %}Active{% else %}Deactivated{% endif %}</td>
+        <td data-label="Name"><a href="{% url 'person_detail' person.pk %}">{{ person.full_name }}</a></td>
+        <td data-label="Email">{{ person.email }}</td>
+        <td data-label="Role">{{ person.get_role_display }}</td>
+        <td data-label="Department">{{ person.department_name|default:"-" }}</td>
+        <td data-label="Status">{% if person.has_pending_invite %}Pending activation{% elif person.is_active %}Active{% else %}Deactivated{% endif %}</td>
+        {% with figures=person.monitoring %}
+          <td data-label="Monitoring">{% if figures %}{% include "devices/_monitoring_badge.html" with status=figures.monitoring %}<a class="monitoring-link" aria-label="View monitoring for {{ person.full_name }}" href="{% url 'dashboard_employee' person.pk %}">View monitoring</a>{% else %}<span class="muted">-</span>{% endif %}</td>
+          <td data-label="Last seen" class="nowrap">{% if figures %}{{ figures.last_seen|date:"j M, H:i"|default:"never" }}{% else %}<span class="muted">-</span>{% endif %}</td>
+          <td data-label="Productive today">{% if figures %}{{ figures.productive_percent|percent }}{% else %}<span class="muted">-</span>{% endif %}</td>
+        {% endwith %}
       </tr>
     {% empty %}
-      <tr><td colspan="5" class="muted">{% if listing.filtered %}No people match your search or filters. <a href="{{ request.path }}">Clear search and filters</a>.{% else %}No people yet.{% endif %}</td></tr>
+      <tr><td colspan="8" class="muted">{% if listing.filtered %}No people match your search or filters. <a href="{{ request.path }}">Clear search and filters</a>.{% else %}No people yet.{% endif %}</td></tr>
     {% endfor %}
   </table>
+  </div>
+  {% endtimezone %}
   {% include "includes/_list_footer.html" %}
 </div>
 {% endblock %}
