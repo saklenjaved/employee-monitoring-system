@@ -66,6 +66,50 @@
 
 ## Log
 
+### AL-20261207-47 · UX-131 reviewed and committed
+- **Date:** 2026-12-07
+- **Who:** Irfan asked Claude to finish the checks on UX-131, then commit and push. The agents reviewed; Claude committed.
+- **Type:** Fix
+- **Ticket:** UX-131
+- **Why:** The two UI audits had not been run.
+- **What:** `ui-ux-auditor` and `ui-consistency-auditor`: no Blocker or Major caused by the change. UX-191 (P2) comes from it and was seen in the browser: the lower edge of the thumbnail button's ring shows under the image. Older problems ticketed: UX-180 (P1), UX-190, UX-192.
+- **Decision:** None.
+- **Verification:** HEAD plus only the UX-131 files: 1601 tests, OK.
+- **Follow-ups:** UX-172, UX-180, UX-190 to UX-192.
+
+### AL-20261207-45 · UX-131 checked in the running app
+- **Date:** 2026-12-07
+- **Who:** Irfan asked Claude to run the acceptance-verifier on UX-131.
+- **Type:** Investigation
+- **Ticket:** UX-131
+- **Why:** The focus ring had not been checked with real Tab-key focus in the app.
+- **What:** Browser check at 1024 px as the Northwind Admin on the demo database. No code changed.
+- **Decision:** None.
+- **Verification:** Solid ring seen on the links, buttons, presets, skip link, breadcrumbs and menu controls tried, in light and (for a smaller set) dark. Contrast calculated from the theme colours, not measured. Not checked: screenshot thumbnails (no demo screenshots), "Open Monitoring settings" (shown only when monitoring is off), 375 px, Manager and Employee.
+- **Follow-ups:** A focused breadcrumb link can be hidden under the sticky top bar. Same page-wide cause as UX-152 (`scroll-padding-top` is not set).
+
+### AL-20261207-42 · UX-131 corrected: three overrides still hid or faded the focus ring
+- **Date:** 2026-12-07
+- **Who:** Irfan asked Claude to run the adversarial-tester on UX-131. The tester found the bugs and Claude fixed them.
+- **Type:** Fix
+- **Ticket:** UX-131 (corrects AL-20261207-30)
+- **Why:** The first change fixed only the shared rule. More specific rules still removed or faded the ring on breadcrumb links, the skip link and screenshot thumbnails.
+- **What:** `templates/base.html`: breadcrumb links no longer set `outline: none`; the skip link ring is solid. `templates/screenshots/list.html`: the thumbnail ring is drawn on the card. The tester replaced `common/tests/test_focus_ring.py` with 13 tests.
+- **Decision:** None.
+- **Verification:** `manage.py test` ran 1616 tests, all OK. The thumbnail ring was seen in headless Edge, light and dark, on a standalone page built from the templates' CSS. No Tab-key pass in the running app.
+- **Follow-ups:** UX-172 (checkbox focus ring). Not committed.
+
+### AL-20261207-30 · UX-131: solid keyboard focus ring on links and buttons
+- **Date:** 2026-12-07
+- **Who:** Irfan asked Claude to work on UX-131. Claude made the change.
+- **Type:** Fix
+- **Ticket:** UX-131
+- **Why:** The focus ring on links and buttons was primary at 40% opacity, about 1.9:1 against the background, so a keyboard user could barely see focus. ui-ux-standard §6 needs 3:1.
+- **What:** `monitoring-platform/templates/base.html`: the shared `:focus-visible` rule now uses `outline: 3px solid var(--c-primary)` (was `color-mix(... 40%, transparent)`). New `monitoring-platform/common/tests/test_focus_ring.py` checks the rule is solid and not overridden with transparency, and that `--c-primary` reaches 3:1 against `--c-bg` in light and dark themes.
+- **Decision:** None.
+- **Verification:** `manage.py test` ran 1446 tests, all OK. The new focus-ring tests pass. The coverage gate had no agent or platform files staged, so it had nothing to check. Not yet checked in the browser at 1024 px; the ticket's ratio was worked from the computed outline.
+- **Follow-ups:** None. Not committed: the working tree also holds unrelated uncommitted changes (accounts/middleware.py, accounts/permissions.py, screenshots/services.py, workforce/lifecycle.py) that were not touched here.
+
 ### AL-20261207-44 · UX-111: failed or signed-out panel refreshes are handled
 - **Date:** 2026-12-07
 - **Who:** Irfan asked for UX-111, its reviews and the commit. Claude and its subagents did the work.

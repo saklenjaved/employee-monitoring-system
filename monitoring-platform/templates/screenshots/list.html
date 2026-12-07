@@ -42,7 +42,8 @@
   .shot-err { display: block; font-family: ui-monospace, Consolas, monospace; font-size: .9em; color: var(--c-danger); }
   .shot-thumb.is-broken .thumb-fallback { display: block; }
   .shot-thumb.is-broken img { display: none; }
-  .shot-thumb:focus-visible { outline: 3px solid color-mix(in srgb, var(--c-primary) 45%, transparent); outline-offset: -3px; }
+  /* The ring goes on the card: the image covers an inset ring and the card cuts off an outside one. */
+  .shot-card:has(.shot-thumb:focus-visible) { outline: 3px solid var(--c-primary); outline-offset: 2px; }
   @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
   .shot-meta { padding: 12px 14px 14px; display: grid; gap: 6px; min-width: 0; }
   .shot-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
