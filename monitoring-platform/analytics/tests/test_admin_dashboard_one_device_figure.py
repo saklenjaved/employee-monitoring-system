@@ -12,10 +12,6 @@ from analytics.tests.test_dashboards import DashboardTestCase
 from devices.models import PairingRequest
 
 
-def donut_of(response):
-    return response.context["donut"]
-
-
 class DeviceFigureTests(DashboardTestCase):
     def page(self, user=None):
         return self.get(user or self.admin_a, "dashboard_organization")

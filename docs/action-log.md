@@ -44,6 +44,16 @@
 - **Verification:** `git show 909ee5c -- monitoring-platform/templates/analytics/organization.html` shows the Employees table removed. Tests not run, because no code changed.
 - **Follow-ups:** None. The docs edits are not committed yet.
 
+### AL-20261207-29 · UX-56 review follow-up: unused dashboard data removed, badge uses one count
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for the review minors to be fixed. Claude did the work.
+- **Type:** Cleanup
+- **Ticket:** UX-56
+- **Why:** The backend reviewer (agent a042e17c0560fddb0, commit 909ee5c) found data the dashboard computed but did not show, a second query for the same count that could drift, and a tile that described the old rows.
+- **What:** `analytics/dashboards.py`: removed the device donut context and `_device_donut`. `analytics/services.py`: `command_center` no longer runs the audit activity feed (the feed is still `recent_activity_feed`). `templates/analytics/organization.html`: the list and the badge read `live.to_connect_count` and `live.unclassified_count`. `templates/analytics/_live.html`: the tile text now names monitoring, connections and categories. New test `analytics/tests/test_attention_badge_exact.py` pins the badge with hand-worked numbers (1, 2, 3, 4) and checks the badge matches the list rows. Existing tests updated: `test_live_and_trends.py` (feed checked through `recent_activity_feed`), `test_admin_dashboard_monitoring_off.py` (new tile wording), `test_admin_dashboard_one_device_figure.py` (unused helper removed).
+- **Decision:** Not changed: the Top departments and websites values in `organization_report` are still computed, because that report function is shared. Not changed: the 10-second poll still runs the unclassified and to-connect scans on each request. Caching it needs a decision on how stale the badge may be. Not changed: a PC of a deactivated employee still counts as offline (reviewer item 6, an owner question).
+- **Verification:** Full backend `manage.py test`: 1442 tests, OK.
+
 ### AL-20261207-28 · UX-56: Needs attention badge counts the rows the list shows
 - **Date:** 2026-12-07
 - **Who:** Claude, after the adversarial-tester (agent a5045b4431169e3b2) found the badge said "All clear" beside an open row.

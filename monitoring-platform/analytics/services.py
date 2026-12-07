@@ -867,7 +867,7 @@ def _activity_subjects(entries):
     return subjects
 
 
-def command_center(viewer, start_date, end_date=None, activity_page=1):
+def command_center(viewer, start_date, end_date=None):
     """Organization figures for the Admin dashboard. Admin only; None for other roles.
 
     Every figure comes from a database query. Nothing here is estimated.
@@ -901,7 +901,6 @@ def command_center(viewer, start_date, end_date=None, activity_page=1):
         screenshots.annotate(day=TruncDate("captured_at", tzinfo=zone)).values("day").annotate(n=Count("id")).values_list("day", "n")
     )
     labels = [start_date + timedelta(days=n) for n in range((end_date - start_date).days + 1)]
-    activity = recent_activity_feed(organization, page=activity_page)
     return {
         "employees": {
             "total": employees.count(),
@@ -930,5 +929,4 @@ def command_center(viewer, start_date, end_date=None, activity_page=1):
             "failed_in_range": screenshots.filter(status=ScreenshotStatus.FAILED).count(),
             "per_day": {"labels": [d.isoformat() for d in labels], "counts": [per_day.get(d, 0) for d in labels]},
         },
-        "activity": activity,
     }

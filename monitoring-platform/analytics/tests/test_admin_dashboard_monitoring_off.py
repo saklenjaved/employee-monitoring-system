@@ -73,4 +73,5 @@ class MonitoringOffAttentionTests(DashboardTestCase):
         self.set_enabled(self.org_a, False)
         tiles = self.get(self.admin_a, "dashboard_live")
         self.assertContains(tiles, f'<p class="kpi-value">{self.count()}</p>')
-        self.assertContains(tiles, "sign-ins and settings")
+        # The tile's context line now names every kind of row the count includes (UX-56 review, minor 3).
+        self.assertContains(tiles, "monitoring, connections and categories")

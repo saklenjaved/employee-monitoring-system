@@ -229,24 +229,6 @@ def team_dashboard(request, pk):
     return _page(request, "analytics/team.html", request.user.organization, context)
 
 
-def _device_donut(agents, pending):
-    """Numbers for the Device Status ring: online and offline as shares of the registered PCs, from the agents."""
-    total = agents["total"] - agents["revoked"]
-
-    def share(count):
-        return round(100 * count / total) if total else 0
-
-    online_end = share(agents["online"])
-    return {
-        "total": total,
-        "online": agents["online"],
-        "offline": agents["offline"],
-        "pending": pending,
-        "online_end": online_end,
-        "offline_end": min(100, online_end + share(agents["offline"])),
-    }
-
-
 @role_required(Role.ADMIN)
 def organization_dashboard(request):
     def context(start, end):
@@ -287,7 +269,6 @@ def organization_dashboard(request):
             "monitoring_group": request.GET.get("group", "") if request.GET.get("group") in MONITORING_GROUPS else "",
             "monitoring_group_label": MONITORING_GROUPS.get(request.GET.get("group", ""), ""),
             "command": command_center(request.user, start, end),
-            "donut": _device_donut(live["agents"], live["pending_approvals"]),
             "policy": policy,
             "policy_days": ", ".join(calendar.day_abbr[day] for day in sorted(policy.days)),
             **zone_context(organization),

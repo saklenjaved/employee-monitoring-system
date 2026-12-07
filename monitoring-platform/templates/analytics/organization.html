@@ -193,7 +193,7 @@
       <span class="attn-toggle">Details</span>
     </summary>
   {% with pending=live.pending_approvals not_signed=live.not_signed_in_count offline=command.devices.offline %}
-  {% if pending or not_signed or offline or to_connect.count or command.devices.with_errors or live.monitoring_off or report.unclassified_count %}
+  {% if pending or not_signed or offline or live.to_connect_count or command.devices.with_errors or live.monitoring_off or live.unclassified_count %}
   <ul class="attn-list">
     {% if live.monitoring_off %}
       <li class="bad"><span>Monitoring is turned off, so nothing is being collected.</span><a class="go" href="{% url 'policy_settings' %}">Open Monitoring settings</a></li>
@@ -204,8 +204,8 @@
     {% if not_signed %}
       <li><span>{{ not_signed }} employee{{ not_signed|pluralize }} {{ not_signed|pluralize:"has,have" }} not signed in yet (invitation pending).</span><a class="go" href="{% url 'person_list' %}">Open Employees</a></li>
     {% endif %}
-    {% if to_connect.count %}
-      <li class="bad"><span>{{ to_connect.count }} active employee{{ to_connect.count|pluralize }} with no connected PC.</span><a class="go" href="{% url 'deployment' %}?connection=not_connected#employees">Show employees</a></li>
+    {% if live.to_connect_count %}
+      <li class="bad"><span>{{ live.to_connect_count }} active employee{{ live.to_connect_count|pluralize }} with no connected PC.</span><a class="go" href="{% url 'deployment' %}?connection=not_connected#employees">Show employees</a></li>
     {% endif %}
     {% if offline %}
       <li class="bad"><span>{{ offline }} device{{ offline|pluralize }} disconnected. Check the employee table below for the last seen time.</span><a class="go" href="#employee-monitoring">Investigate</a></li>
@@ -213,8 +213,8 @@
     {% if command.devices.with_errors %}
       <li class="bad"><span>{{ command.devices.with_errors }} device{{ command.devices.with_errors|pluralize }} reported an error on the last check.</span><a class="go" href="{% url 'deployment' %}?connection=failed#employees">Show PCs</a></li>
     {% endif %}
-    {% if report.unclassified_count %}
-      <li class="info"><span>{{ report.unclassified_count }} unclassified app or website{{ report.unclassified_count|pluralize }} need a category.</span><a class="go" href="{% url 'unclassified_list' %}">Classify</a></li>
+    {% if live.unclassified_count %}
+      <li class="info"><span>{{ live.unclassified_count }} unclassified app or website{{ live.unclassified_count|pluralize }} need a category.</span><a class="go" href="{% url 'unclassified_list' %}">Classify</a></li>
     {% endif %}
   </ul>
   {% else %}

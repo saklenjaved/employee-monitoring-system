@@ -316,8 +316,12 @@ class CommandCenterTests(TestCase):
         self.client.force_login(self.admin_a)
         center = self.client.get(reverse("dashboard_organization"), RANGE).context["command"]
         self.assertEqual(center["devices"]["with_errors"], 1)
-        self.assertEqual([row["detail"] for row in center["activity"]], ["PC-A"])
-        self.assertIn("successfully registered WinAgent", center["activity"][0]["text"])
+        # The activity feed left the dashboard context (UX-56), so the feed itself is checked here.
+        from analytics.services import recent_activity_feed
+
+        feed = recent_activity_feed(self.admin_a.organization)
+        self.assertEqual([row["detail"] for row in feed], ["PC-A"])
+        self.assertIn("successfully registered WinAgent", feed[0]["text"])
 
     def test_only_admins_get_the_command_center_figures(self):
         from analytics.services import command_center
