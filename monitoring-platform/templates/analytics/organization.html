@@ -133,12 +133,6 @@
   .chart-small { position: relative; height: 240px; }
   .chart-empty { margin: 8px 0 0; }
 
-  /* System status bar */
-  .status-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--c-border); background: var(--c-surface); font-size: .93em; }
-  .status-bar.ok { border-left: 3px solid var(--color-online); }
-  .status-bar.warn { border-left: 3px solid var(--c-warn); }
-  .status-bar .meta { color: var(--c-muted); font-size: .9em; }
-
   /* Employees table */
   .emp-scroll { overflow-x: auto; }
   .live-table { width: 100%; min-width: 960px; border-collapse: collapse; }
@@ -425,13 +419,5 @@
 <p class="section" id="monitoring-settings">
   <a href="{% url 'policy_settings' %}">Monitoring: {% if policy.enabled %}On, {{ policy_days }} {{ policy.start_time|time:"H:i" }}–{{ policy.end_time|time:"H:i" }} ({{ policy.timezone }}){% else %}Off{% endif %}</a>
 </p>
-
-<section class="section" aria-label="System status">
-  {% if command.devices.offline or command.devices.with_errors %}
-    <div class="status-bar warn"><span>Some devices need attention. See Needs attention above.</span><span class="meta">Checked {{ live.checked_at|time:"H:i:s" }} {{ zone_label }}</span></div>
-  {% else %}
-    <div class="status-bar ok"><span>All systems are running smoothly.</span><span class="meta">Checked {{ live.checked_at|time:"H:i:s" }} {{ zone_label }} · Monitoring starts: {{ command.monitoring.starts_requested }} requested, {{ command.monitoring.starts_confirmed }} confirmed</span></div>
-  {% endif %}
-</section>
 {% endtimezone %}
 {% endblock %}

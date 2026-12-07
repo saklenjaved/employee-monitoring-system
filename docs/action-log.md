@@ -78,6 +78,18 @@
 - **Verification:** `manage.py test analytics`: 309 tests, OK. Not checked in the browser; no adversarial-tester or reviewer run for this item.
 - **Follow-ups:** None.
 
+### AL-20261207-09 · UX-54: remove the "System status" bar from the Admin dashboard
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for UX-54. Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-54
+- **Why:** The bar supported no decision, its warning repeated the Needs attention list, and its counts linked nowhere (ui-ux-standard §0.1).
+- **What:** Removed the section and its `.status-bar` styles from `templates/analytics/organization.html`. Removed the now-unused `starts_requested` and `starts_confirmed` counts from `command_center` in `analytics/services.py`. New test `analytics/tests/test_admin_dashboard_no_status_bar.py` checks the bar is gone and that a device error is still reported in Needs attention.
+- **Fix found by testing:** with the bar gone, a device error alone left the closed Needs attention summary saying "All clear", because the attention count left errors out. `live_status` now adds active PCs with an error to `attention_count`, and the tile caption reads "Approvals, devices, sign-ins and settings". A PC that is both offline and in error counts twice. The rest of the count/list mismatch stays in UX-58. Tests: `analytics/tests/test_admin_dashboard_status_bar_attacks.py`; full backend suite 1209 tests, OK.
+- **Decision:** None.
+- **Verification:** `manage.py test analytics devices accounts organizations`: 813 tests, OK. Acceptance run on the demo database (2026-12-07): the bar is gone and offline devices keep the summary off "All clear"; a device error and 375 px were not checked in the browser.
+- **Follow-ups:** None.
+
 ### AL-20261207-08 · UX-53: replace the settings card on the Admin dashboard with one line
 - **Date:** 2026-12-07
 - **Who:** Irfan asked for UX-53. Claude did the work.

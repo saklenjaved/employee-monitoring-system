@@ -630,8 +630,10 @@ def live_status(viewer):
         "employees": employees,
         "checked_at": timezone.now(),
     }
-    # Attention: PCs waiting for approval, devices that stopped reporting, and employees not signed in yet.
-    live["attention_count"] = live["pending_approvals"] + live["not_signed_in_count"] + agents["offline"]
+    # Attention: PCs waiting for approval, devices that stopped reporting or report an error, and
+    # employees not signed in yet. A device error must never leave the dashboard saying "All clear".
+    device_errors = Device.objects.filter(organization=organization, is_active=True).exclude(last_error_code="").count()
+    live["attention_count"] = live["pending_approvals"] + live["not_signed_in_count"] + agents["offline"] + device_errors
     # With monitoring switched off nothing is collected, so the dashboard must not say "All clear".
     # Read only: no policy row is created, and an organization without one has monitoring on.
     live["monitoring_off"] = MonitoringPolicy.objects.filter(organization=organization, enabled=False).exists()
@@ -868,7 +870,7 @@ def command_center(viewer, start_date, end_date=None, activity_page=1):
 
     Every figure comes from a database query. Nothing here is estimated.
     """
-    from devices.models import MonitoringStart, PairingRequest
+    from devices.models import PairingRequest
     from devices.start import STATUS_ACTIVE, STATUS_PAUSED, monitoring_statuses
     from screenshots.models import Screenshot, ScreenshotStatus
 
@@ -898,9 +900,6 @@ def command_center(viewer, start_date, end_date=None, activity_page=1):
     )
     labels = [start_date + timedelta(days=n) for n in range((end_date - start_date).days + 1)]
     activity = recent_activity_feed(organization, page=activity_page)
-    monitoring_starts = MonitoringStart.objects.filter(
-        organization=organization, requested_at__gte=day_start, requested_at__lt=day_end
-    )
     return {
         "employees": {
             "total": employees.count(),
@@ -922,8 +921,6 @@ def command_center(viewer, start_date, end_date=None, activity_page=1):
             "monitored_now": monitored_now,
             "paused_now": paused_now,
             "not_monitored_now": max(active_count - monitored_now - paused_now, 0),
-            "starts_requested": monitoring_starts.count(),
-            "starts_confirmed": monitoring_starts.filter(status=MonitoringStart.Status.CONFIRMED).count(),
         },
         "screenshots": {
             "in_range": screenshots.count(),
