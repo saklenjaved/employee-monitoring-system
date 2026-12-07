@@ -20,7 +20,7 @@ from accounts.models import Role, User
 from accounts.services import platform_admins
 from audit.models import AuditLog
 from devices.models import Device, MonitoringStart
-from devices.services import connected_now_user_ids, sync_state, sync_status
+from devices.services import connected_now_user_ids, devices_with_errors, sync_state, sync_status
 from devices.start import STATUS_ACTIVE, STATUS_PAUSED, monitoring_statuses
 from monitoring.models import EventType, MonitoringEvent, MonitoringPolicy
 from monitoring.services import report_zone
@@ -629,7 +629,7 @@ def live_status(viewer):
     }
     # Attention: PCs waiting for approval, devices that stopped reporting or report an error, and
     # employees not signed in yet. A device error must never leave the dashboard saying "All clear".
-    device_errors = Device.objects.filter(organization=organization, is_active=True).exclude(last_error_code="").count()
+    device_errors = devices_with_errors(organization).count()
     live["attention_count"] = live["pending_approvals"] + live["not_signed_in_count"] + agents["offline"] + device_errors
     # With monitoring switched off nothing is collected, so the dashboard must not say "All clear".
     # Read only: no policy row is created, and an organization without one has monitoring on.
@@ -912,7 +912,7 @@ def command_center(viewer, start_date, end_date=None, activity_page=1):
             "pending_approval": PairingRequest.objects.filter(
                 organization=organization, status=PairingRequest.Status.PENDING, expires_at__gt=now
             ).count(),
-            "with_errors": devices.filter(is_active=True).exclude(last_error_code="").count(),
+            "with_errors": devices_with_errors(organization).count(),
         },
         "monitoring": {
             "monitored_now": monitored_now,

@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.db.models import F
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
@@ -17,7 +18,7 @@ from accounts.ratelimit import client_ip, hit, too_many
 from accounts.models import Role
 from audit.services import record_event
 from workforce.models import UserTeam
-from workforce.services import get_person, visible_employees
+from workforce.services import get_person, people_for, visible_employees
 
 from .forms import MonitoringPinForm, PairingApproveForm
 from .pairing import (
@@ -35,6 +36,7 @@ from .models import Device, SetupWindow
 from .start import give_consent, monitoring_statuses, request_approval
 from .services import (
     connected_now_user_ids,
+    devices_with_errors,
     issue_registration_code,
     revoke_device,
     send_setup_invitation,
@@ -245,6 +247,7 @@ def _deployment_row(person, device, statuses, link_open, teams, now):
         "teams": ", ".join(teams) or "No team",
         "device_name": "",
         "last_seen": None,
+        "url": reverse("dashboard_employee", args=[person.pk]),
     }
     if device is None:
         waiting_approval = person.pk in link_open and waiting_pcs_for(person, now).exists()
@@ -283,7 +286,7 @@ def _deployment_row(person, device, statuses, link_open, teams, now):
     elif stage == "offline":
         row["next_text"] = "Waiting for the PC to come online."
     else:
-        row["next_text"] = "Ask the employee to reinstall WinAgent, or check the PC with IT."
+        row["next_text"] = "Reinstall WinAgent on this PC, or check the PC with IT."
     row["send_link"] = device is None and person.pk not in link_open
     row["resend_link"] = device is None and person.pk in link_open
     row["can_start"] = stage == "connected" and monitor_key == "ready_to_start"
@@ -341,6 +344,8 @@ def _deployment_rows(admin, query="", install="", connection="", now=None):
         for person in employees
     ]
     summary = _deployment_summary(rows)
+    if connection == "failed":
+        rows = _error_rows(admin, now)
     needle = query.strip().lower()
     shown = [
         r for r in rows
@@ -349,6 +354,31 @@ def _deployment_rows(admin, query="", install="", connection="", now=None):
         and _matches_connection(r, connection, connected_now)
     ]
     return shown, summary
+
+
+def _error_rows(admin, now):
+    """One row for every PC with an error: also a person's older second PC, and PCs of people who are not
+    active Employees. The other lists show only each active Employee's latest PC."""
+    devices = list(
+        devices_with_errors(admin.organization).select_related("user").order_by("user__full_name", "name", "pk")
+    )
+    statuses = monitoring_statuses(devices, now)
+    team_names = defaultdict(list)
+    for user_id, team_name in UserTeam.objects.filter(
+        organization=admin.organization, user__in=[device.user_id for device in devices]
+    ).values_list("user_id", "team__name"):
+        team_names[user_id].append(team_name)
+    # One query for the people this Admin may open, instead of one lookup per row.
+    openable = set(people_for(admin).values_list("pk", flat=True))
+    rows = []
+    for device in devices:
+        person = device.user
+        row = _deployment_row(person, device, statuses, set(), sorted(team_names[person.pk]), now)
+        if person.role != Role.EMPLOYEE or not person.is_active:
+            # Only an Employee has a monitoring page. Other people open on their People page, if they have one.
+            row["url"] = reverse("person_detail", args=[person.pk]) if person.pk in openable else ""
+        rows.append(row)
+    return rows
 
 
 def _matches_connection(row, connection, connected_now):

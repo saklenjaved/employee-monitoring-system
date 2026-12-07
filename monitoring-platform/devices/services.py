@@ -233,6 +233,12 @@ def connected_now_user_ids(organization, now=None):
     return Device.objects.filter(organization=organization, is_active=True, last_seen_at__gte=cutoff).values("user_id")
 
 
+def devices_with_errors(organization):
+    """Active PCs in `organization` whose agent reported an error, whoever they belong to. One definition for
+    the Admin dashboard counts and the Deployment "Connection failed" list, so a broken PC is never hidden."""
+    return Device.objects.filter(organization=organization, is_active=True).exclude(last_error_code="")
+
+
 def connection_state(user, now=None):
     """The employee's PC, as "connected", "waiting" (registered, agent not seen lately) or "not_connected"."""
     now = now or timezone.now()
