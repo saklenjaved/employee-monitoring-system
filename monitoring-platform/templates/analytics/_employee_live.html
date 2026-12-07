@@ -3,7 +3,8 @@
 <div class="card live-card" id="employee-live" hx-get="{% url 'dashboard_employee_live' employee.pk %}" hx-trigger="every 10s" hx-swap="outerHTML">
   <div class="live-head">
     <h2>Live status</h2>
-    {% if live.agent.state == "up_to_date" or live.agent.state == "uploading" %}<span class="live-chip ok"><span class="dot dot-online" aria-hidden="true"></span>PC online</span>
+    {% if live.agent.error %}<span class="live-chip bad"><span class="dot dot-offline" aria-hidden="true"></span>PC reported an error</span>
+    {% elif live.agent.state == "up_to_date" or live.agent.state == "uploading" %}<span class="live-chip ok"><span class="dot dot-online" aria-hidden="true"></span>PC online</span>
     {% elif live.agent.state == "offline" %}<span class="live-chip bad"><span class="dot dot-offline" aria-hidden="true"></span>PC offline</span>
     {% else %}<span class="live-chip wait"><span class="dot" aria-hidden="true"></span>No PC</span>{% endif %}
   </div>

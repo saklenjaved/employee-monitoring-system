@@ -273,6 +273,8 @@ def sync_status(user, now=None):
     state = sync_state(device, now)
     return {
         "state": state,
+        # The agent reported an error. Deployment shows the same flag, so the two pages agree.
+        "error": bool(device.last_error_code),
         # What the PC is focused on right now. Hidden while it is offline, because it would not be current.
         "focus_app": device.focus_app if state != "offline" else "",
         "focus_title": device.focus_title if state != "offline" else "",

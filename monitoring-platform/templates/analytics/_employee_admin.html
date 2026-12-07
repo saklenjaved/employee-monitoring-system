@@ -168,7 +168,8 @@
       </div>
     </div>
     <div class="pills">
-      {% if live.agent.state == "up_to_date" or live.agent.state == "uploading" %}<span class="pill ok">PC online</span>
+      {% if live.agent.error %}<span class="pill bad">PC reported an error</span>
+      {% elif live.agent.state == "up_to_date" or live.agent.state == "uploading" %}<span class="pill ok">PC online</span>
       {% elif live.agent.state == "offline" %}<span class="pill bad">PC offline</span>
       {% else %}<span class="pill wait">No PC connected</span>{% endif %}
       {% if monitoring_window.enabled %}<span class="pill ok">Monitoring on</span>{% else %}<span class="pill">Monitoring off</span>{% endif %}
