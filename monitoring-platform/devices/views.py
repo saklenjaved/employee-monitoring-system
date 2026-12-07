@@ -33,7 +33,12 @@ from .pairing import (
 )
 from .models import Device, SetupWindow
 from .start import give_consent, monitoring_statuses, request_approval
-from .services import issue_registration_code, revoke_device, send_setup_invitation
+from .services import (
+    connected_now_user_ids,
+    issue_registration_code,
+    revoke_device,
+    send_setup_invitation,
+)
 
 # Guesses per network address per hour, on top of the per-employee lock in accounts.pin.
 MONITORING_START_PER_IP_PER_HOUR = 30
@@ -177,6 +182,7 @@ CONNECTION_FILTERS = (
     ("connected", "Device connected"),
     ("offline", "Device offline"),
     ("failed", "Connection failed"),
+    ("not_connected", "Not connected now"),  # same people the Admin dashboard counts as "no connected PC"
 )
 # Connection stages a PC goes through, as (label, what the Admin should know).
 STAGE_LABELS = {
@@ -326,6 +332,9 @@ def _deployment_rows(admin, query="", install="", connection="", now=None):
         "user_id", "team__name"
     ):
         team_names[user_id].append(team_name)
+    connected_now = set()
+    if connection == "not_connected":
+        connected_now = set(connected_now_user_ids(admin.organization, now).values_list("user_id", flat=True))
 
     rows = [
         _deployment_row(person, latest.get(person.pk), statuses, link_open, sorted(team_names[person.pk]), now)
@@ -337,9 +346,18 @@ def _deployment_rows(admin, query="", install="", connection="", now=None):
         r for r in rows
         if (not needle or needle in r["name"].lower() or needle in r["email"].lower())
         and (not install or r["install"] == install)
-        and (not connection or r["stage"] == connection)
+        and _matches_connection(r, connection, connected_now)
     ]
     return shown, summary
+
+
+def _matches_connection(row, connection, connected_now):
+    """"not_connected" means no active PC seen recently, the same test as the dashboard count. Other values are stages."""
+    if not connection:
+        return True
+    if connection == "not_connected":
+        return row["pk"] not in connected_now
+    return row["stage"] == connection
 
 
 def _setup_steps(summary):

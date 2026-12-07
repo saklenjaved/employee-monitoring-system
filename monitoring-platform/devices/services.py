@@ -225,6 +225,14 @@ def next_setup_step(steps):
     return next((label for label, done in steps if not done), None)
 
 
+def connected_now_user_ids(organization, now=None):
+    """User ids in `organization` with an active PC seen within DEVICE_ONLINE_SECONDS. One definition for the
+    Admin dashboard count and the Deployment filter, so the two always agree."""
+    now = now or timezone.now()
+    cutoff = now - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)
+    return Device.objects.filter(organization=organization, is_active=True, last_seen_at__gte=cutoff).values("user_id")
+
+
 def connection_state(user, now=None):
     """The employee's PC, as "connected", "waiting" (registered, agent not seen lately) or "not_connected"."""
     now = now or timezone.now()

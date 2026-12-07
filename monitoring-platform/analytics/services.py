@@ -20,7 +20,7 @@ from accounts.models import Role, User
 from accounts.services import platform_admins
 from audit.models import AuditLog
 from devices.models import Device, MonitoringStart
-from devices.services import sync_state, sync_status
+from devices.services import connected_now_user_ids, sync_state, sync_status
 from devices.start import STATUS_ACTIVE, STATUS_PAUSED, monitoring_statuses
 from monitoring.models import EventType, MonitoringEvent, MonitoringPolicy
 from monitoring.services import report_zone
@@ -402,10 +402,7 @@ def employees_to_connect(viewer):
     """
     if viewer.role != Role.ADMIN:
         return None
-    cutoff = timezone.now() - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)
-    connected = Device.objects.filter(
-        organization=viewer.organization, is_active=True, last_seen_at__gte=cutoff
-    ).values("user_id")
+    connected = connected_now_user_ids(viewer.organization)
     waiting = visible_employees(viewer).filter(is_active=True).exclude(pk__in=connected).order_by("full_name")
     return {"count": waiting.count(), "people": list(waiting[:EMPLOYEES_TO_CONNECT_LIMIT])}
 

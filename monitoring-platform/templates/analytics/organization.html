@@ -67,6 +67,8 @@
   /* Needs attention: one compact bar; the list opens on demand */
   .attn-details { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px; }
   .attn-details[open] { padding-bottom: 14px; }
+  /* A closed <details> must hide its list. Without this rule the list is drawn below the bar and covers the cards. */
+  .attn-details:not([open]) > :not(summary) { display: none; }
   .attn-summary { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; list-style: none; }
   .attn-summary::-webkit-details-marker { display: none; }
   .attn-title { font-weight: 700; font-size: 1.02em; }
@@ -215,7 +217,7 @@
       <li><span>{{ not_signed }} employee{{ not_signed|pluralize }} {{ not_signed|pluralize:"has,have" }} not signed in yet (invitation pending).</span><a class="go" href="{% url 'person_list' %}">Open Employees</a></li>
     {% endif %}
     {% if to_connect.count %}
-      <li class="bad"><span>{{ to_connect.count }} active employee{{ to_connect.count|pluralize }} with no connected PC.</span><a class="go" href="{% url 'deployment' %}?install=waiting#employees">Show employees</a></li>
+      <li class="bad"><span>{{ to_connect.count }} active employee{{ to_connect.count|pluralize }} with no connected PC.</span><a class="go" href="{% url 'deployment' %}?connection=not_connected#employees">Show employees</a></li>
     {% endif %}
     {% if offline %}
       <li class="bad"><span>{{ offline }} device{{ offline|pluralize }} disconnected. Check the employee table below for the last seen time.</span><a class="go" href="#employee-monitoring">Investigate</a></li>
