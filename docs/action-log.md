@@ -15,6 +15,39 @@
 ### Entry template
 
 ```markdown
+### AL-20261207-40 · UX-71 reviewed and committed
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for the reviewers, then a commit. The agents reviewed; Claude committed.
+- **Type:** Fix
+- **Ticket:** UX-71
+- **Why:** Record the review results before the change lands.
+- **What:** `backend-permission-reviewer`: no privacy, tenant or role problem; one test depended on uncommitted sign-in code and now checks only that no table data is returned. `ui-ux-auditor` and `ui-consistency-auditor`: no Blocker or P1; added UX-150 to 153 and UX-160 to 163 (all P2). Two tests added for the wrap and cut rules. The "Queued" part of UX-73 is resolved by this change.
+- **Decision:** None.
+- **Verification:** HEAD plus only the UX-71 files: 1549 tests, OK.
+- **Follow-ups:** UX-150, 151, 160 and 162 come from this change and stay open.
+
+### AL-20261207-39 · UX-71: two layout bugs found by the adversarial-tester, fixed
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for the adversarial-tester. The agent tested; Claude fixed.
+- **Type:** Fix
+- **Ticket:** UX-71
+- **Why:** A long name with no spaces filled the pinned column at 375 px and hid every other column. Long status words and process names still pushed the table past the page at 1440 px.
+- **What:** `templates/analytics/organization.html`: the name wraps anywhere; the Monitoring column wraps; the Current window text is cut at 150 px instead of 200 px; the pinned column's divider is a shadow so it moves with the column. New tests `analytics/tests/test_admin_dashboard_ux71_attacks.py` (18).
+- **Decision:** None.
+- **Verification:** Full backend suite: 1588 tests, OK. Demo app with worst-case text put in the page: table 1075 px in a 1075 px box at 1440 px; name column 130 px at 375 px with 33 and 58 character names, and the last column can be scrolled into view.
+- **Follow-ups:** Not committed. Not fixed: the section and the table box are both named "Employees"; scroll position resets on refresh (UX-110); live PC state is limited to 200 employees while the table lists everyone and has no paging (older, from a code read, no ticket yet).
+
+### AL-20261207-38 · UX-71 fixed: the Employees table scroll box (corrects AL-20261207-29; first version of this entry was lost)
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for the fix. Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-71
+- **Why:** Part of the Admin dashboard Employees table could not be reached with the keyboard, and rows lost their names when scrolled. AL-20261207-29 closed the ticket as moot, but the table is still on the dashboard.
+- **What:** `templates/analytics/organization.html`: the scroll box takes focus, is named by the "Employees" heading, has an id (so focus survives the 30 s refresh), shows a focus outline and has no 340 px cap. The Employee column stays in view. The "Queued" column is removed (the count stays on the Person page). Tests `analytics/tests/test_admin_dashboard_ux71_scroll_box.py` (6). Layout follow-up fixes are in AL-20261207-39, which was done after this.
+- **Decision:** Claude chose "Queued" as the column to cut (the developer term named in UX-73). Irfan can reverse it.
+- **Verification:** The 6 tests failed before the change and pass after it.
+- **Follow-ups:** Not committed.
+
 ### AL-YYYYMMDD-NN · <short title>
 - **Date:** YYYY-MM-DD
 - **Who:** <person> / Claude / both. Say who asked and who did the work.
