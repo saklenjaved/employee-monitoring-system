@@ -217,6 +217,9 @@
     /* Empty state: one sentence and one action, centred in its card. */
     .empty { text-align: center; padding: 28px 16px; }
     .empty p { margin: 0 auto 10px; max-width: 46ch; }
+    /* A live panel whose background refresh failed: the words say so, the colour only adds emphasis. */
+    .refresh-note { margin: 0 0 12px; padding: 8px 12px; border-left: 4px solid var(--c-danger); border-radius: 8px; background: var(--c-danger-bg); color: var(--c-danger-text); font-weight: 600; }
+    .refresh-note ~ .live-note, .refresh-note ~ .org-fig-foot { display: none; }
     /* Skip link: the first thing a keyboard user reaches. Hidden until it has focus. */
     .skip-link { position: fixed; top: 8px; left: 8px; z-index: 100; padding: 10px 16px; border-radius: 8px; background: var(--c-primary-solid); color: #fff; font-weight: 600; text-decoration: none; transform: translateY(-200%); }
     .skip-link:focus { transform: none; outline: 3px solid color-mix(in srgb, var(--c-primary) 60%, transparent); outline-offset: 2px; }

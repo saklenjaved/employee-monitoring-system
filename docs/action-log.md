@@ -66,6 +66,17 @@
 
 ## Log
 
+### AL-20261207-44 · UX-111: failed or signed-out panel refreshes are handled
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for UX-111, its reviews and the commit. Claude and its subagents did the work.
+- **Type:** Fix
+- **Ticket:** UX-111
+- **Why:** A failed background refresh showed nothing, so old figures looked current. After the session ended, the sign-in page was swapped into the panel or the panel vanished.
+- **What:** `accounts/permissions.py` and `accounts/middleware.py`: an HTMX request with no session gets `HX-Redirect` to sign-in. `static/js/app.js` and `templates/base.html`: a failed refresh puts a note inside the panel and hides its "Live" line until a refresh works. Tests in `accounts/tests/test_htmx_sign_in_attacks.py` and `analytics/tests/test_panel_refresh_sign_in.py`. This entry replaces earlier UX-111 entries that were lost while several sessions edited this file.
+- **Decision:** Irfan: `next` keeps the page path only, with no query string, so filters are lost after signing in again. Irfan: neutral note text and no "Live" line while updates fail.
+- **Verification:** Full backend suite and commit gate on a clean worktree holding only UX-111. Browser checks on demo data: the note in all six panels, sign-in redirect, return to the right page, both themes and 375, 768 and 1440 px (not every combination). Reviews: backend permission (no Blocker or Major), UI consistency and UI/UX (findings fixed except as listed). The reworded note was seen on the demo Admin dashboard. Not checked: a real screen reader.
+- **Follow-ups:** UX-166 stays open: screen-reader check, silent recovery, two identical notes on the Admin dashboard.
+
 ### AL-20261207-35 · UX-116: one number per label on the Admin dashboard and Deployment
 - **Date:** 2026-12-07
 - **Who:** Irfan asked Claude to work on UX-116. Claude made the change.

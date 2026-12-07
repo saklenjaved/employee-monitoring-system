@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.auth import logout
-from django.shortcuts import redirect
+from django.http import HttpResponse
+from django.shortcuts import redirect, resolve_url
 
 from .models import Membership, MembershipStatus, Role
 
@@ -27,5 +28,10 @@ class MembershipMiddleware:
             )
             if request.membership is None:
                 logout(request)
+                if request.headers.get("HX-Request"):
+                    # A background refresh must not swap the sign-in page into a panel.
+                    in_place = HttpResponse("")
+                    in_place["HX-Redirect"] = resolve_url(settings.LOGIN_URL)
+                    return in_place
                 return redirect(settings.LOGIN_URL)
         return self.get_response(request)

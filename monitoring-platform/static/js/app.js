@@ -265,6 +265,27 @@
     setUpToasts(container);
   });
 
+  // A live panel (one that refreshes itself every few seconds) whose refresh failed says so inside the panel,
+  // so the figures are not shown as current with no sign. The next good refresh replaces the panel and the note with it.
+  document.body.addEventListener("htmx:responseError", showRefreshFailure);
+  document.body.addEventListener("htmx:sendError", showRefreshFailure);
+
+  function showRefreshFailure(event) {
+    var detail = event.detail || {};
+    var panel = detail.target || detail.elt || event.target;
+    if (!panel || !panel.matches || !panel.matches('[hx-trigger*="every"]')) return;
+    if (panel.querySelector(":scope > .refresh-note")) return;
+    var note = document.createElement("p");
+    note.className = "refresh-note";
+    note.setAttribute("role", "status");
+    panel.prepend(note);
+    // The words go in after the empty box is on the page, so screen readers announce them.
+    // The cause is not named: it may be the network, the server or a changed sign-in.
+    setTimeout(function () {
+      note.textContent = "Live updates are not working, so this may be out of date. We will keep trying.";
+    }, 100);
+  }
+
   // Light / dark theme. base.html applies the saved choice before the page paints; this keeps the buttons in step.
   function currentTheme() {
     return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
