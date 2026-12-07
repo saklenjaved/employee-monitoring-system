@@ -33,6 +33,18 @@
 
 ## Log
 
+### AL-20261207-13 · UX-95: ask before removing a screenshot exclusion
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for UX-95. Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-95
+- **Why:** One mis-click on "Remove" turned screenshots back on for a person or team, silently.
+- **What:** `templates/screenshots/exclusions.html`: the remove form uses the shared confirm dialog (`data-confirm`), names the team or person, and says what changes (screenshots can be taken from the next capture, if they are turned on and no other exclusion applies; images taken meanwhile are kept). New tests in `screenshots/tests/test_exclusion_remove_confirm.py`.
+- **Fixes found by testing:** the dialog promised "You can add the exclusion back" for people the add form refuses (no longer an Employee here); they now get a sentence saying it cannot be added back. Older bug: two overlapping removals wrote two `screenshot_exclusion.removed` entries; `remove_exclusion` now records only when a row was deleted. Tests: `screenshots/tests/test_exclusion_remove_attacks.py`; full backend suite 1243 tests, OK.
+- **Decision:** None.
+- **Verification:** `manage.py test screenshots`: 121 tests, OK. Acceptance run on the demo database (2026-12-07): dialog, focus, Cancel, Escape, removal, toast, one audit entry, light and dark all passed; 375 px and the "no longer an Employee" wording were not checked in the browser.
+- **Follow-ups:** UX-96 (row buttons need the row name), X7 (the add form still uses `form.as_p`).
+
 ### AL-20261207-12 · Reviews of UX-53 and UX-104, two test fixes
 - **Date:** 2026-12-07
 - **Who:** Irfan asked for it. Claude did the work.

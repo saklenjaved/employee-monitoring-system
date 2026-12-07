@@ -11,7 +11,9 @@
       <tr>
         <td>{% if exclusion.team %}Team: {{ exclusion.team.name }}{% else %}Employee: {{ exclusion.user.full_name }}{% endif %}</td>
         <td>
-          <form method="post" action="{% url 'screenshot_exclusion_remove' exclusion.pk %}">
+          <form method="post" action="{% url 'screenshot_exclusion_remove' exclusion.pk %}"
+                data-confirm-title="Remove this exclusion?" data-confirm-label="Remove exclusion" data-confirm-danger
+                data-confirm="{% if exclusion.team %}Screenshots can be taken of members of the team {{ exclusion.team.name }} again, from the next capture, if screenshots are turned on and no other exclusion applies. You can add the exclusion back, but screenshots taken in the meantime are kept.{% elif exclusion.can_add_back %}Screenshots can be taken of {{ exclusion.user.full_name }} again, from the next capture, if screenshots are turned on and no other exclusion applies. You can add the exclusion back, but screenshots taken in the meantime are kept.{% else %}{{ exclusion.user.full_name }} is no longer an Employee in your organization, so you cannot add this exclusion back after removing it. If they are still in your organization, screenshots can be taken of them when screenshots are turned on and no other exclusion applies.{% endif %}">
             {% csrf_token %}<button type="submit" class="secondary">Remove</button>
           </form>
         </td>

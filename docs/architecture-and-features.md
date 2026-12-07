@@ -348,7 +348,7 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | People (invite, edit, deactivate, activate) | Partial | `/workforce/people/` | One at a time. No role change, no remove. Activate and Deactivate both revoke all PCs without saying so. | A6, A7, A9, A11, A12 |
 | Monitoring policy | Partial | `/monitoring/settings/` | Time zone is free text, default UTC, while the UI shows IST. | X2, A2 |
 | Screenshot policy | Built | `/screenshots/settings/` | No defaults on purpose. Capture cannot be enabled until interval, retention and blur are set. Hosts the monitoring-duration setting by mistake. | A3 🔒, A4 |
-| Screenshot exclusions (team or employee) | Built | `/screenshots/exclusions/` | Not in the nav. Remove has no confirm. | A5 |
+| Screenshot exclusions (team or employee) | Built | `/screenshots/exclusions/` | Not in the nav. Remove asks for confirmation (UX-95). | A5 |
 | Classification rules and Unclassified | Partial | `/productivity/rules/`, `/analytics/unclassified/` | No delete button. Organization-level rules only from Unclassified. Empty without `build_summaries`. | A26, X10 |
 | Deployment page | Partial | `/devices/deployment/` | Token card, install command, installer and `Deploy-WinAgent.ps1` downloads, per-employee next step. Resend link fails. The token page can be re-posted. | A15, A17, A19 |
 | Enrollment token | Built | Deployment page, `issue_enrollment_token --org` | Shown once. A new token replaces the old one. | — |

@@ -102,7 +102,11 @@ def exclusions_page(request):
         else:
             messages.success(request, "Exclusion added.")
             return redirect("screenshot_exclusions")
-    exclusions = ScreenshotExclusion.objects.filter(organization=organization).select_related("team", "user")
+    exclusions = list(ScreenshotExclusion.objects.filter(organization=organization).select_related("team", "user"))
+    # The remove question only promises an undo when the add form would accept the same person again.
+    addable_ids = set(form.fields["employee"].queryset.values_list("pk", flat=True))
+    for exclusion in exclusions:
+        exclusion.can_add_back = exclusion.team_id is not None or exclusion.user_id in addable_ids
     return render(request, "screenshots/exclusions.html", {"form": form, "exclusions": exclusions})
 
 

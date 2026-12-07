@@ -115,7 +115,8 @@ def add_exclusion(actor, organization, team=None, user=None):
 def remove_exclusion(actor, exclusion):
     with transaction.atomic():
         organization, exclusion_id = exclusion.organization, exclusion.pk
-        exclusion.delete()
+        if not exclusion.delete()[0]:
+            return  # another request removed it first, so there is nothing to record
         _bump_version(organization)
         record_event(
             actor, "screenshot_exclusion.removed", organization=organization, detail=f"exclusion {exclusion_id}"
