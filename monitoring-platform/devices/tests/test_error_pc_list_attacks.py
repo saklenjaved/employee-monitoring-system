@@ -235,8 +235,12 @@ class LinksAndActionsTests(Base):
         User.objects.filter(pk=off.pk).update(is_active=False)
 
         listed = self.failed_list()
-        links = re.findall(r'<a href="([^"]+)"', table_body(listed))
-        # Eve (monitoring page), Moe and Ian (People page). The Admin has neither page, so no link.
+        all_links = re.findall(r'<a href="([^"]+)"', table_body(listed))
+        # Each failed row links to the installer (UX-143). Apart from that, Eve (monitoring page) and Moe and Ian
+        # (People page) are the only links. The Admin has neither page, so no link.
+        installer = reverse("deployment_installer")
+        self.assertEqual(all_links.count(installer), 4)
+        links = [link for link in all_links if link != installer]
         self.assertEqual(len(links), 3)
         for link in links:
             self.assertEqual(self.client.get(link).status_code, 200, link)
@@ -250,7 +254,9 @@ class LinksAndActionsTests(Base):
         listed = self.failed_list()
         self.assertEqual(self.names(listed), ["ROOT-PC"])
         self.assertEqual(self.counted(self.dashboard()), 1)
-        self.assertNotIn("<a href", table_body(self.failed_list()))
+        # The only link a row may have is the installer link (UX-143). Nothing that opens a person's page.
+        links = re.findall(r'<a href="([^"]+)"', table_body(self.failed_list()))
+        self.assertEqual(links, [reverse("deployment_installer")])
 
     def test_no_row_offers_a_setup_link_or_start_button_even_when_the_records_would_invite_one(self):
         waiting = self.person("Will Window")

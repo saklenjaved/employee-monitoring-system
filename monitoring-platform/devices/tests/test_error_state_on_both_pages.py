@@ -55,6 +55,25 @@ class ErrorStateOnBothPagesTests(TestCase):
     def test_the_error_flag_is_false_for_a_healthy_pc(self):
         self.assertFalse(sync_status(self.fine)["error"])
 
+    def test_the_next_step_is_said_once_and_only_in_the_action_cell(self):
+        self.client.force_login(self.admin)
+        page = self.client.get(reverse("deployment"), {"connection": "failed"}).content.decode()
+        self.assertEqual(page.count(NEXT_STEP), 1)
+        self.assertIn('<a href="%s">Reinstall WinAgent</a>' % reverse("deployment_installer"), page)
+        monitoring_cell_start = page.index('<td data-label="Monitoring">')
+        action_start = page.index(NEXT_STEP)
+        self.assertGreater(action_start, monitoring_cell_start)
+        self.assertNotIn("Fix on the PC", page)
+
+    def test_the_action_cell_has_its_column_label_for_the_narrow_stacked_layout(self):
+        # UX-146: on narrow screens each cell prints its column name, so the Action text is not off-screen.
+        self.client.force_login(self.admin)
+        page = self.client.get(reverse("deployment"), {"connection": "failed"}).content.decode()
+        self.assertIn('<td data-label="Action">', page)
+        self.assertIn('<td data-label="Person">', page)
+        self.assertIn("@media (max-width: 640px)", page)
+        self.assertIn(".dep-table { min-width: 0; }", page)
+
     def test_a_healthy_row_does_not_show_the_error_next_step(self):
         self.client.force_login(self.admin)
         page = self.client.get(reverse("deployment"), {"q": "ivan"}).content.decode()

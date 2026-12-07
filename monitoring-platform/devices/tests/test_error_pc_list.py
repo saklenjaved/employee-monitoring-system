@@ -68,8 +68,8 @@ class ErrorPcListTests(TestCase):
 
     def test_a_broken_pc_never_says_no_action_needed_or_calls_its_owner_an_employee(self):
         response = self.deployment(q="mia")
-        self.assertContains(response, "Fix on the PC")
-        self.assertContains(response, "Reinstall WinAgent on this PC")
+        self.assertNotContains(response, "Fix on the PC")
+        self.assertContains(response, "on this PC, or check the PC with IT.")
         self.assertContains(response, '<th scope="col">Person</th>', html=True)
         self.assertNotContains(response, "No action needed")
         self.assertNotContains(response, "Ask the employee to reinstall")
