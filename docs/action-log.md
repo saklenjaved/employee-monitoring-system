@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261207-29 · UX-71 closed as moot: the Employees table is removed
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for UX-71 to be closed. Claude updated the ticket.
+- **Type:** Docs
+- **Ticket:** UX-71
+- **Why:** The scroll box UX-71 fixes belongs to the Employees table, which commit `909ee5c` removes from the Admin dashboard. The fix has nothing to act on.
+- **What:** `docs/todo.md`: UX-71 ticked as done with a note. No code change. The fix patch in scratch was not applied and is not needed.
+- **Decision:** Irfan chose to close UX-71 as moot.
+- **Verification:** `git show 909ee5c -- monitoring-platform/templates/analytics/organization.html` shows the Employees table removed. Tests not run, because no code changed.
+- **Follow-ups:** None. The docs edits are not committed yet.
+
 ### AL-20261207-28 · UX-56: Needs attention badge counts the rows the list shows
 - **Date:** 2026-12-07
 - **Who:** Claude, after the adversarial-tester (agent a5045b4431169e3b2) found the badge said "All clear" beside an open row.
