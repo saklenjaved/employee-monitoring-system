@@ -22,7 +22,7 @@ from audit.models import AuditLog
 from devices.models import Device, MonitoringStart
 from devices.services import sync_state, sync_status
 from devices.start import STATUS_ACTIVE, STATUS_PAUSED, monitoring_statuses
-from monitoring.models import EventType, MonitoringEvent
+from monitoring.models import EventType, MonitoringEvent, MonitoringPolicy
 from monitoring.services import report_zone
 from organizations.models import Organization
 from organizations.services import INVITATION_STALE_DAYS, attention_reasons
@@ -632,6 +632,10 @@ def live_status(viewer):
     }
     # Attention: PCs waiting for approval, devices that stopped reporting, and employees not signed in yet.
     live["attention_count"] = live["pending_approvals"] + live["not_signed_in_count"] + agents["offline"]
+    # With monitoring switched off nothing is collected, so the dashboard must not say "All clear".
+    # Read only: no policy row is created, and an organization without one has monitoring on.
+    live["monitoring_off"] = MonitoringPolicy.objects.filter(organization=organization, enabled=False).exists()
+    live["attention_count"] += live["monitoring_off"]
     live["monitoring_active_count"] = monitoring_overview(viewer)["active_count"]
     live["activity"] = live_activity(viewer)
     return live

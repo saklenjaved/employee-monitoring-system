@@ -33,6 +33,39 @@
 
 ## Log
 
+### AL-20261207-12 · Reviews of UX-53 and UX-104, two test fixes
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for it. Claude did the work.
+- **Type:** Investigation
+- **Ticket:** UX-53, UX-104
+- **Why:** Both changes needed their reviews before being committed.
+- **What:** backend-permission-reviewer: no Blocker or Major finding. ui-ux-auditor: both work in the running app; added UX-131 to UX-134. Fixed two time-of-day dependent assertions in `test_admin_dashboard_settings_line.py` and added tests for the row order and the tile in `test_admin_dashboard_monitoring_off.py`.
+- **Decision:** None.
+- **Verification:** `manage.py test analytics`: 312 tests, OK.
+- **Follow-ups:** Open question for the owner: the server stores events from a PC that still has an old policy after monitoring is turned off (no `enabled` check in `monitoring/ingestion.py`), while the dashboard says nothing is being collected. Not ticketed.
+
+### AL-20261207-11 · UX-104: "Needs attention" says when monitoring is off (replaces the screenshot-setup warning)
+- **Date:** 2026-12-07
+- **Who:** Irfan approved the swap. Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-104
+- **Why:** With monitoring off, the dashboard could say "All clear". The screenshot-setup warning logged earlier today ("warn when screenshots are on but not set up") was a mistake: the settings form and `update_policy` both refuse to save that state, so an Admin cannot reach it.
+- **What:** `analytics/services.py` `live_status`: removed `screenshots_not_configured`; added `monitoring_off` (a saved policy with monitoring disabled; read only), counted in `attention_count`. `organization.html`: the screenshot row is replaced by a monitoring-off row, first in the list, linking to Monitoring settings. `_live.html` subtitle: "Approvals, devices, sign-ins and settings". `test_admin_dashboard_screenshot_setup.py` removed; `test_admin_dashboard_monitoring_off.py` added.
+- **Decision:** Irfan approved swapping the two items.
+- **Verification:** `manage.py test analytics`: 310 tests, OK. Not checked in the browser; no adversarial-tester or reviewer run for this item.
+- **Follow-ups:** UX-106 mentions a "Finish setup" link that no longer exists.
+
+### AL-20261207-10 · Needs attention: warn when screenshots are on but not set up
+- **Date:** 2026-12-07
+- **Who:** Irfan approved it. Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-53 follow-up
+- **Why:** The settings card removed by UX-53 was the only place the dashboard showed "Not configured" for screenshots. With screenshots on but incomplete nothing is captured, and the Admin had no warning.
+- **What:** `analytics/services.py` `live_status`: new `screenshots_not_configured` flag (policy enabled and not configured; read only), counted in `attention_count`. `organization.html`: a "Needs attention" row linking to Screenshot settings. `_live.html`: tile subtitle now "Approvals, devices, sign-ins and setup". Tests in `analytics/tests/test_admin_dashboard_screenshot_setup.py`.
+- **Decision:** Irfan approved adding the item.
+- **Verification:** `manage.py test analytics`: 309 tests, OK. Not checked in the browser; no adversarial-tester or reviewer run for this item.
+- **Follow-ups:** None.
+
 ### AL-20261207-08 · UX-53: replace the settings card on the Admin dashboard with one line
 - **Date:** 2026-12-07
 - **Who:** Irfan asked for UX-53. Claude did the work.

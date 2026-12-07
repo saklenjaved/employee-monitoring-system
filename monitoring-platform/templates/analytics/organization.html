@@ -209,8 +209,11 @@
       <span class="attn-toggle">View details</span>
     </summary>
   {% with pending=live.pending_approvals not_signed=live.not_signed_in_count offline=command.devices.offline %}
-  {% if pending or not_signed or offline or to_connect.count or command.devices.with_errors or report.unclassified_count %}
+  {% if pending or not_signed or offline or to_connect.count or command.devices.with_errors or live.monitoring_off or report.unclassified_count %}
   <ul class="attn-list">
+    {% if live.monitoring_off %}
+      <li class="bad"><span>Monitoring is turned off, so nothing is being collected.</span><a class="go" href="{% url 'policy_settings' %}">Open Monitoring settings</a></li>
+    {% endif %}
     {% if pending %}
       <li><span>{{ pending }} PC{{ pending|pluralize }} waiting for an employee to approve.</span><a class="go" href="{% url 'deployment' %}?connection=pairing_pending#employees">Show PCs</a></li>
     {% endif %}
