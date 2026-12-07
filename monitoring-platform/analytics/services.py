@@ -21,7 +21,7 @@ from accounts.services import platform_admins
 from audit.models import AuditLog
 from devices.models import Device, MonitoringStart
 from devices.services import connected_now_user_ids, devices_with_errors, sync_state, sync_status
-from devices.start import STATUS_ACTIVE, STATUS_PAUSED, monitoring_statuses
+from devices.start import STATUS_ACTIVE, STATUS_PAUSED, latest_pc_statuses, monitoring_statuses
 from monitoring.models import EventType, MonitoringEvent, MonitoringPolicy
 from monitoring.services import report_zone
 from organizations.models import Organization
@@ -689,13 +689,7 @@ def monitoring_overview(viewer, now=None):
     employees = list(visible_employees(viewer).order_by("full_name"))
     ids = {e.pk for e in employees}
 
-    latest = {}
-    devices = Device.objects.filter(organization=organization, user_id__in=ids, is_active=True).order_by(
-        F("last_seen_at").desc(nulls_last=True)
-    )
-    for device in devices:
-        latest.setdefault(device.user_id, device)
-    statuses = monitoring_statuses(latest.values(), now)
+    latest, statuses = latest_pc_statuses(organization, ids, now)
     status_of = {user_id: statuses[device.pk] for user_id, device in latest.items()}
 
     team_names = defaultdict(list)
@@ -730,7 +724,8 @@ def monitoring_overview(viewer, now=None):
             }
         )
     teams.sort(key=lambda row: row["name"].lower())
-    active_count = sum(1 for group in group_of.values() if group == "active")
+    # Shown "of N active employees", and the same people the Deployment page counts.
+    active_count = sum(1 for e in employees if e.is_active and group_of[e.pk] == "active")
     return {"active_count": active_count, "employees": people, "teams": teams}
 
 

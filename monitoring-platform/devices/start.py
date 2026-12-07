@@ -34,6 +34,21 @@ AGENT_PAUSED_STATES = ("paused_hours", "unsupported_session")
 AGENT_ACCEPTING_STATES = (AGENT_COLLECTING, *AGENT_PAUSED_STATES)
 
 
+def latest_pc_statuses(organization, users, now=None):
+    """Each user's most recently seen active PC and every such PC's monitoring status.
+
+    Returns ({user id: device}, {device id: status}). The Admin dashboard and the Deployment page both count
+    "Monitoring active" from this, so the two pages cannot disagree.
+    """
+    latest = {}
+    devices = Device.objects.filter(organization=organization, user__in=users, is_active=True).order_by(
+        F("last_seen_at").desc(nulls_last=True), "-registered_at"
+    )
+    for device in devices:
+        latest.setdefault(device.user_id, device)
+    return latest, monitoring_statuses(latest.values(), now)
+
+
 def _pc_for(user):
     """The employee's most recently seen working device, or None."""
     return (

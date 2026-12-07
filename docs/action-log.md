@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261207-35 · UX-116: one number per label on the Admin dashboard and Deployment
+- **Date:** 2026-12-07
+- **Who:** Irfan asked Claude to work on UX-116. Claude made the change.
+- **Type:** Fix
+- **Ticket:** UX-116
+- **Why:** Both pages showed "Total employees" with different numbers, and each worked out "Monitoring active" in its own way.
+- **What:** The Deployment tile now says "Active employees" (`templates/devices/deployment.html`). New `devices/start.py::latest_pc_statuses`, used by both `analytics/services.py::monitoring_overview` and `devices/views.py::_deployment_rows`. The dashboard's "Monitoring active" count now leaves out deactivated employees, matching its "of N active employees" line. New tests in `devices/tests/test_dashboard_deployment_figures.py`.
+- **Decision:** Claude chose the ticket's relabel option for the total: the dashboard keeps "Total employees" (active and deactivated, with the inactive count under it).
+- **Verification:** `manage.py test` ran 1460 tests, all OK. The adversarial-tester then added 23 tests in `devices/tests/test_dashboard_deployment_figure_attacks.py` and found no bug against the ticket; all 28 UX-116 tests pass. Only the organization and revoked-PC tests were proven able to fail. Its full run (1503 tests) had one failure in another session's untracked `accounts/tests/test_htmx_sign_in_attacks.py`. The acceptance-verifier passed the totals and labels in the running app on `demo.sqlite3`, where "Monitoring active" could only be 0. Claude then checked above 0 on a throwaway copy of that database (pages rendered by Django's test client, not a browser): both pages read 2, and still 2 after adding a deactivated employee with a collecting PC.
+- **Follow-ups:** None ticketed. The backend permission review found no Blocker or Major; its unused import in `devices/views.py` was removed. The UI consistency audit found nothing. Left as they are: `live_employee_rows` picks the latest PC without the tie-break, and the team and CSV figures do not filter out deactivated employees. This entry was first numbered AL-20261207-31, which UX-111 also used.
+
 ### AL-20261207-29 · UX-71 closed as moot: the Employees table is removed
 - **Date:** 2026-12-07
 - **Who:** Irfan asked for UX-71 to be closed. Claude updated the ticket.

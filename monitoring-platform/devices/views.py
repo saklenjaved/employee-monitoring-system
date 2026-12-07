@@ -4,7 +4,6 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib import messages
-from django.db.models import F
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -33,7 +32,7 @@ from .pairing import (
     waiting_pcs_for,
 )
 from .models import Device, SetupWindow
-from .start import give_consent, monitoring_statuses, request_approval
+from .start import give_consent, latest_pc_statuses, monitoring_statuses, request_approval
 from .services import (
     connected_now_user_ids,
     devices_with_errors,
@@ -318,13 +317,7 @@ def _deployment_rows(admin, query="", install="", connection="", now=None):
     """Rows for the table (after search and filters), the summary cards and the four steps."""
     now = now or timezone.now()
     employees = list(visible_employees(admin).filter(is_active=True).order_by("full_name"))
-    latest = {}
-    devices = Device.objects.filter(
-        organization=admin.organization, user__in=employees, is_active=True
-    ).order_by(F("last_seen_at").desc(nulls_last=True), "-registered_at")
-    for device in devices:
-        latest.setdefault(device.user_id, device)
-    statuses = monitoring_statuses(latest.values(), now)
+    latest, statuses = latest_pc_statuses(admin.organization, employees, now)
     link_open = set(
         SetupWindow.objects.filter(
             organization=admin.organization, user__in=employees, closed_at__isnull=True, expires_at__gt=now
