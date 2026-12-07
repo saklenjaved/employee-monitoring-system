@@ -246,7 +246,7 @@
       </div>
     </div>
     <div class="card">
-      <div class="card-head"><div><h2>Device status</h2><p>{{ donut.total }} registered</p></div><a href="{% url 'deployment' %}">Manage devices</a></div>
+      <div class="card-head"><div><h2>Device status</h2><p>{{ donut.total }} registered</p></div></div>
       <div class="card-body">
         <div class="donut-wrap">
           <div class="donut" style="background: conic-gradient(#059669 0 {{ donut.online_end }}%, #94a3b8 {{ donut.online_end }}% {{ donut.offline_end }}%, #e5e7eb {{ donut.offline_end }}% 100%);" role="img" aria-label="{{ donut.online }} online, {{ donut.offline }} offline of {{ donut.total }} devices">
@@ -286,7 +286,6 @@
     <div class="card">
       <div class="card-head">
         <div><h2>Team performance</h2><p>Productive share and monitored employees</p></div>
-        <a href="{% url 'team_list' %}">Manage teams</a>
       </div>
       <div class="card-body scroll-y">
         {% if team_performance %}
@@ -323,8 +322,6 @@
       <div><h2 id="employees-title">Employees</h2><p>Agent state now and usage for the selected range. Click a name for the full view.</p></div>
       <div class="card-actions">
         <a class="primary" href="{% url 'person_create' %}">Add employee</a>
-        <a href="{% url 'deployment' %}">Install WinAgent</a>
-        <a href="{% url 'person_list' %}">Open Employees</a>
         <a href="{% url 'dashboard_employees' %}">View an employee's monitoring</a>
         <a href="{% url 'dashboard_organization_export' %}">Export CSV</a>
       </div>
@@ -407,7 +404,7 @@
   <h2 class="section-title" id="analytics-title">Screenshots</h2>
   <div>
     <div class="card">
-      <div class="card-head"><div><h2>Screenshot activity</h2></div><a href="{% url 'screenshot_list' %}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}">Open Screenshots ({{ command.screenshots.in_range }})</a></div>
+      <div class="card-head"><div><h2>Screenshot activity</h2></div></div>
       <div class="chart-small" data-shot-bars data-labels="{{ command.screenshots.per_day.labels|join:',' }}" data-counts="{{ command.screenshots.per_day.counts|join:',' }}">
         <canvas role="img" aria-label="Screenshots captured per day"></canvas>
       </div>

@@ -135,8 +135,10 @@ class BrevoBackendTests(SimpleTestCase):
 
         error = urllib.error.HTTPError("https://api.brevo.com", 401, "Unauthorized", {}, None)
         with mock.patch("config.brevo_email.urllib.request.urlopen", side_effect=error):
-            with self.assertRaises(urllib.error.HTTPError):
-                self.send()
+            with self.assertLogs("config.brevo_email", level="WARNING") as logs:
+                with self.assertRaises(urllib.error.HTTPError):
+                    self.send()
+        self.assertIn("HTTP 401", logs.output[0])
 
 
 class SendFailureTests(TestCase):

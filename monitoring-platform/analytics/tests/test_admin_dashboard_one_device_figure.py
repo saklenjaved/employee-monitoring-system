@@ -84,7 +84,7 @@ class DeviceFigureTests(DashboardTestCase):
         page = self.page()
         self.assertContains(page, '<h2 class="section-title" id="analytics-title">Screenshots</h2>', html=False)
         self.assertContains(page, "Screenshot activity")
-        self.assertContains(page, reverse("screenshot_list"))
+        self.assertNotContains(page, "Open Screenshots")
         self.assertNotContains(page, "Devices and screenshots")
 
 

@@ -1,4 +1,8 @@
-"""UX-52: the Admin dashboard has no list of recent screenshots. Screenshots has one home, its own page."""
+"""UX-52: the Admin dashboard has no list of recent screenshots. Screenshots has one home, its own page.
+
+UX-55 removed the "Open Screenshots (n)" link from the Screenshot activity card, so the dashboard no longer
+links to the Screenshots page at all. The sidebar is the only way there.
+"""
 from django.urls import reverse
 from analytics.tests.test_employee_detail import at_local
 
@@ -19,14 +23,8 @@ class NoRecentScreenshotsOnDashboardTests(DashboardTestCase):
         self.assertNotContains(page, "Recent screenshots")
         self.assertNotContains(page, reverse("screenshot_detail", args=[self.shot.pk]))
 
-    def test_screenshot_activity_still_links_to_the_list_for_the_selected_range(self):
+    def test_screenshot_activity_card_has_no_link_that_repeats_the_sidebar(self):
         page = self.page(start="2026-11-20", end="2026-11-26")
-        self.assertContains(page, reverse("screenshot_list") + "?start=2026-11-20&amp;end=2026-11-26")
-
-    def test_screenshot_activity_link_shows_the_count_for_the_range(self):
-        page = self.page()
-        self.assertContains(page, "Open Screenshots (1)")
-
-    def test_other_organizations_screenshots_are_not_counted(self):
-        make_shot(self.e_b, make_device(self.e_b, "pc-b"), at_local(DAY, 11, 0))
-        self.assertContains(self.page(), "Open Screenshots (1)")
+        self.assertContains(page, "Screenshot activity")
+        self.assertNotContains(page, "Open Screenshots")
+        self.assertNotContains(page, reverse("screenshot_list") + "?start=2026-11-20&amp;end=2026-11-26")

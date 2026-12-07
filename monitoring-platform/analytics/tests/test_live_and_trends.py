@@ -329,7 +329,7 @@ class CommandCenterTests(TestCase):
         response = self.client.get(reverse("dashboard_organization"), RANGE)
         self.assertContains(response, "Attention required")
         self.assertContains(response, "Screenshot activity")
-        self.assertContains(response, f'href="{reverse("screenshot_list")}"')
+        self.assertNotContains(response, "Open Screenshots")
 
     def test_the_dashboard_shows_one_device_figure_not_two(self):
         # UX-50: "Device status" and "Device connections" showed the same PCs twice.
