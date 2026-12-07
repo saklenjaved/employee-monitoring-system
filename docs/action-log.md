@@ -33,6 +33,215 @@
 
 ## Log
 
+### AL-20261207-28 · UX-56: Needs attention badge counts the rows the list shows
+- **Date:** 2026-12-07
+- **Who:** Claude, after the adversarial-tester (agent a5045b4431169e3b2) found the badge said "All clear" beside an open row.
+- **Type:** Fix
+- **Ticket:** UX-56
+- **Why:** The badge counted pending PCs, not-signed-in people, offline PCs, PC errors and monitoring off. It did not count the "no connected PC" row or the "need a category" row, so the badge could read "All clear" while the list was open.
+- **What:** `monitoring-platform/analytics/services.py` `live_status`: the badge now also adds `to_connect_count` (from `employees_to_connect`) and `unclassified_count`. Tests updated where they encoded the old count: `analytics/tests/test_dashboards.py`, `analytics/tests/test_admin_dashboard_status_bar_attacks.py` (now "2 open"), `analytics/tests/test_admin_dashboard_ux56_attacks.py` (busy organization now "51 open").
+- **Decision:** The badge counts rows, as the list does. One person with an offline PC and no connected PC is counted twice (two rows). Whether the badge should count people instead is an owner decision, not made here.
+- **Verification:** Full backend `manage.py test`: 1437 tests, OK.
+
+### AL-20261207-27 · UX-56: Admin dashboard restructured to six widgets
+- **Date:** 2026-12-07
+- **Who:** Irfan confirmed the Admin role question and chose option 1. Claude built the change.
+- **Type:** Feature
+- **Ticket:** UX-56 (not committed)
+- **Why:** The Admin landing page had 14 sections and showed "Needs attention" collapsed below four counts. The Admin could not see what needed them first.
+- **What:** `monitoring-platform/templates/analytics/organization.html`: "Needs attention" is open by default under the key numbers, and its Investigate link opens the Employees table on the same page. Monitoring overview and Team performance share a row. Top applications has its own row. The Employees table stays. Device status, Screenshot activity and Departments are removed from the dashboard; their home pages are already in the sidebar (Devices, Screenshots, Departments), so no on-page links were added. Top websites is removed as well, because it has no home page yet. Dead donut CSS removed. New tests: `analytics/tests/test_admin_dashboard_ux56.py`. Existing tests that asserted the removed widgets were updated to assert their absence, with a UX-56 comment on each.
+- **Decision:** Option 1 (Irfan): keep the Employees table on the dashboard and drop Top websites so the page has six widgets. The ticket's move of Employees and Top websites was not followed; Top websites needs a home ticket.
+- **Verification:** `manage.py test` full suite: 1407 tests, OK.
+- **Follow-ups:** (1) Top websites has no home page; open a ticket. (2) UX-71 was closed in AL-20261207-26 because the Employees table was said to be removed. That is no longer true, so UX-71 needs reopening or re-checking. (3) The `report.departments`, `report.websites` and `donut` context values are still computed by the view but unused in the template; remove them in a cleanup. (4) Not committed.
+
+### AL-20261207-28 · UX-71: branch and worktree removed; fix not applied on feature/admin
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for no new branches or worktrees. Claude did the cleanup.
+- **Type:** Cleanup
+- **Ticket:** UX-71
+- **Why:** AL-20261207-27 used branch `ux-71-scroll-box` and a worktree. Irfan asked that all work stay on the existing branch.
+- **What:** Saved the fix as a patch at `C:\Users\saklen\AppData\Local\Temp\claude\s\124364216697\scratchpad\ux71.patch`, plus the new test file beside it. Removed the worktree `D:\ux71-worktree` and deleted branch `ux-71-scroll-box`. The working copy stays on `feature/admin`.
+- **Decision:** Irfan chose no new branches. The fix is not applied: `git apply --check` fails on the working copy, because the Employees table it changes is removed there (uncommitted).
+- **Verification:** `git worktree list` shows only the main checkout. `git branch --show-current` prints `feature/admin`.
+- **Follow-ups:** Choose one: (a) restore the Employees table in the working copy and apply the patch; (b) commit the pending removal first, then rebuild the fix on `feature/admin`; (c) drop UX-71 as moot. The patch is a scratch file and may be cleared on reboot.
+
+### AL-20261207-27 · UX-71 reopened: scroll-box fix built on its own branch
+- **Date:** 2026-12-07
+- **Who:** Irfan asked to work on UX-71 again. Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-71
+- **Why:** AL-20261207-26 closed UX-71 because the uncommitted working copy removes the table. The committed table still has the defect, and the removal is not yet committed, so Irfan asked for the fix.
+- **What:** Worktree `D:\ux71-worktree` on new branch `ux-71-scroll-box` from HEAD (2538ea5). `monitoring-platform/templates/analytics/organization.html`: the scroll box gets `tabindex="0"`, `role="region"` and an `aria-label`; `.emp-scroll` drops the 340 px cap (`max-height: none`); the Employee column is sticky while scrolling. New test `analytics/tests/test_admin_dashboard_ux71_scroll_box.py` (3 tests). Not done: cutting columns so the table fits at 1440 px (the ticket's last step). Which columns to drop is a product choice.
+- **Decision:** None. The fix is not committed. The working copy in `D:\employee-monitoring-system` was not changed by this work.
+- **Verification:** `manage.py test analytics`: 348 tests, OK, run in the worktree. Browser check not done.
+- **Follow-ups:** Merge conflict risk with the pending dashboard removal in the main working copy: once that removal is committed, the fix is moot and the branch can be dropped. Decide which order.
+
+### AL-20261207-26 · UX-71 closed: the Employees table it describes is removed
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for UX-71 to be closed. Claude checked the code.
+- **Type:** Docs
+- **Ticket:** UX-71
+- **Why:** UX-71 fixes the 340 px scroll box around the Admin dashboard Employees table. The table is no longer on the dashboard, so the fix has nothing to act on.
+- **What:** `docs/todo.md`: UX-71 ticked as done with a note. No code change. `git grep` shows `.emp-scroll` in the committed `analytics/organization.html` (HEAD), but the uncommitted working copy removes the Employees table and card; only the unused CSS rule at line 139 remains. That removal is part of the pending UX-49/UX-56 change and is not committed here.
+- **Decision:** Irfan chose to close UX-71 rather than fix the table on HEAD.
+- **Verification:** Read of `analytics/organization.html` in the working copy: no `<table>` with `emp-scroll` remains. Tests not run, because no code changed.
+- **Follow-ups:** Commit the pending dashboard change so HEAD matches. UX-77 says it closes with UX-56 if the sections are removed.
+
+### AL-20261207-25 · UX-102, UX-103, UX-143, UX-144: split into four commits; acceptance check
+- **Date:** 2026-12-07
+- **Who:** Claude (asked by the owner to commit the four tickets separately and to run the acceptance check)
+- **Type:** Docs | Verification
+- **Ticket:** UX-102, UX-103, UX-143, UX-144
+- **Why:** The four tickets shared files, so one commit would have mixed them. The owner asked for one commit per ticket.
+- **What:** Commits, in dependency order (UX-103 first, because the UX-102 tests import a helper from the UX-103 tests): `5a1c474` UX-103; `538e06d` UX-102; `6f01124` UX-144; `2538ea5` UX-143 (it also carries the UX-146 narrow-screen layout, which shares the template). Each commit was tested on its exact contents, and the commit gate passed for each (1338, 1371, 1376 and 1400 tests). An earlier combined commit was undone before anything was pushed. Nothing is pushed.
+- **Decision:** The owner chose separate commits. The order and the UX-146 placement are this session's choice, because of shared files.
+- **Verification:** Acceptance check on the demo database as the Contoso and Northwind Admins, and a Northwind Manager. UX-103: passed (6 and 10 people, each organization sees its own). UX-144: passed (same PC reads "PC reported an error" and "Connection failed"). UX-102: passed for the one-PC case; second-PC and Manager-PC cases not seen live (no such data). UX-143: passed at 1024 px, light theme; 375 px, 768 px and dark theme not checked. The demo error on ZARA-LAPTOP was set for the check and cleared afterwards; no reseed.
+- **Follow-ups:** UX-147 (the monitoring state on Deployment and the Person page disagree). UX-102 UI review of the populated list. UX-103 UI check. UX-143 layout checks at 375 px and 768 px and dark theme. Second-PC demo data for UX-102, if a live check is wanted. `docs/todo.md`, `docs/action-log.md` and `docs/architecture-and-features.md` still have uncommitted changes, and `organizations/tests/test_admin_never_deleted.py` is untracked.
+
+---
+
+### AL-20261207-24 · UX-146: live check at 375 px, 768 px and 1440 px
+- **Date:** 2026-12-07
+- **Who:** Claude (asked by the owner to check UX-146 live)
+- **Type:** Verification
+- **Ticket:** UX-146
+- **Why:** The fix in AL-20261207-23 was only tested in code, so the live layout needed a check.
+- **What:** Read-only check of the demo app as the Contoso Admin, on the failed-PC filter with ZARA-LAPTOP in error. The demo error was set for the check and cleared afterwards. The installer link was not clicked.
+- **Verification:** At 375 px: no page scroll; each row stacked with its six column labels; the Action text, "Reinstall WinAgent on this PC, or check the PC with IT.", fully inside the screen; the header row hidden; the link reached by Tab with a visible focus ring. At 768 px and 1440 px: the six-column table unchanged, no page scroll. Not checked: dark theme (the browser would not switch theme for the check).
+- **Decision:** None.
+- **Follow-ups:** None for UX-146. The focus ring's weak contrast is already UX-131.
+
+---
+
+### AL-20261207-23 · UX-146: Deployment rows stack on narrow screens
+- **Date:** 2026-12-07
+- **Who:** Claude (asked by the owner to fix UX-146)
+- **Type:** Fix
+- **Ticket:** UX-146
+- **Why:** At 375 px the Action cell, with the reinstall link for a failed PC, sat off-screen inside the table's scroll box.
+- **What:** `templates/devices/deployment.html`: a narrow-screen rule (max 640 px) stacks each Deployment row, hides the header row and prints each cell's column name (`data-label`), in the same pattern as the shared data tables. The table no longer forces an 860 px minimum width there. Tests: one new test in `devices/tests/test_error_state_on_both_pages.py` checks the labels and the rule; one existing test updated for the new Monitoring cell markup.
+- **Decision:** None. The ticket's fix was used.
+- **Verification:** Full backend suite: 1378 tests, OK. Not verified: the live check at 375 px in the browser. Dark theme and 768 px not checked.
+- **Follow-ups:** UX-146 live check at 375 px.
+
+---
+
+### AL-20261207-22 · UX-143: "Reinstall WinAgent" on a failed row links to the installer
+- **Date:** 2026-12-07
+- **Who:** Claude (asked by the owner to add the install link for UX-143)
+- **Type:** Fix
+- **Ticket:** UX-143
+- **Why:** The failed-row action said "Reinstall WinAgent" with no way to act on it.
+- **What:** `templates/devices/deployment.html`: "Reinstall WinAgent" links to `deployment_installer`, the Admin-only installer download that IT pushes. It holds no secret. The Admin cannot install on an employee's PC from this page; IT does. Tests updated for the new link: `devices/tests/test_error_pc_list.py`, `devices/tests/test_error_pc_list_attacks.py` (two tests), `devices/tests/test_error_state_on_both_pages.py`.
+- **Decision:** The Admin installer download is the target, not the employee's own install page, because the Admin row is about another person's PC. The owner said "yes, add it" without naming a target; this is the choice made here.
+- **Verification:** Full backend suite: 1377 tests, OK. Not verified: the live check of the link in the browser.
+- **Follow-ups:** UX-143 live check. Whether the installer download should be audited is not decided and is not covered by the ticket.
+
+---
+
+### AL-20261207-21 · UX-143, UX-144: error PC row and Person page agree; UX-102 and UX-103 tests rerun
+- **Date:** 2026-12-07
+- **Who:** Claude (asked by the owner to work on UX-102, UX-103, UX-143 and UX-144)
+- **Type:** Fix
+- **Ticket:** UX-143, UX-144 (fixed in code), UX-102 and UX-103 (tests pass; not committed)
+- **Why:** A PC that reported an error showed "PC online" on the Person page but "Connection failed" on Deployment (UX-144). The failed row said "Fix on the PC" with no error text, under the Monitoring column (UX-143).
+- **What:** `devices/services.py` `sync_status` adds `error`, true when the PC has an error code. `templates/analytics/_employee_admin.html` and `_employee_live.html` show "PC reported an error" instead of "PC online" when it is set. `templates/devices/deployment.html`: the Monitoring cell no longer shows the next step for failed rows, and the Action cell shows it. Tests: new `devices/tests/test_error_state_on_both_pages.py` (6 tests). Updated `devices/tests/test_error_pc_list.py`: it asserted the old "Fix on the PC" wording, now it asserts it is gone.
+- **Decision:** None. The Person page's "Monitoring on" pill still comes from the policy window, not the PC's monitoring state. That is a separate question and is not changed here.
+- **Verification:** devices and analytics tests: 696, OK. Full backend suite: 1377 tests, OK. Not verified: the live browser check of the Person and Deployment pages after the change; the UI review of UX-102 and UX-103. The install link the UX-143 Fix asks for is not added yet.
+- **Follow-ups:** UX-143: install link and live check. UX-144: live check. UX-102: the second-PC and Manager-PC cases are covered by `test_error_pc_list.py`, so the test gap the review named is closed. UX-103: UI check. Nothing committed.
+
+---
+
+### AL-20261207-20 · UX-102: error PC count and its list show the same PCs (tests rerun)
+- **Date:** 2026-12-07
+- **Who:** Claude (asked by the owner to work on UX-102)
+- **Type:** Fix
+- **Ticket:** UX-102
+- **Why:** The Admin dashboard counted every active PC with an error, but the "Show PCs" list showed only each Employee's latest PC, so the Admin could not find a broken PC.
+- **What:** Already in the working tree, not changed in this step: `devices/services.py` `devices_with_errors` is used by `analytics/services.py` (`live_status`, `command_center`) and by `devices/views.py` `_error_rows` for `connection=failed`. `deployment.html` shows a "Person" header and "Fix on the PC" for these rows. Tests: `devices/tests/test_error_pc_list.py` and `test_error_pc_list_attacks.py`.
+- **Decision:** None. The ticket's first option was used: Deployment shows every PC in error.
+- **Verification:** UX-102 test modules: 33 tests, OK. Full backend suite: 1371 tests, OK. Not verified: UI review of `deployment.html` (required by the UI rules), not run. Not committed.
+- **Follow-ups:** UI review of the error list. The full-suite run also includes the untracked UX-103 tests, which are not committed yet.
+
+---
+
+### AL-20261207-19 · UX-55: Admin dashboard repeated buttons removed
+- **Date:** 2026-12-07
+- **Who:** Claude (asked by the owner to work on UX-55 and run the review steps)
+- **Type:** Fix
+- **Ticket:** UX-55 (done); UX-94 (follow-up, wording now out of date); UX-139, UX-140 (new from the UI review)
+- **Why:** The Admin dashboard repeated sidebar items as buttons, so the page offered the same doors twice.
+- **What:** `monitoring-platform/templates/analytics/organization.html`: removed "Install WinAgent", "Open Employees" (Employees card header), "Manage devices", "Manage teams" and "Open Screenshots (n)". Kept "Add employee" (primary), "Export CSV", "View an employee's monitoring" and the Needs attention "Open Employees" link. Tests: updated `analytics/tests/test_admin_dashboard_no_screenshot_list.py`, `test_admin_dashboard_screenshot_link_attacks.py`, `test_live_and_trends.py`, `test_admin_dashboard_one_device_figure.py`; new `test_admin_dashboard_no_repeat_links.py` and `test_admin_dashboard_ux55_attacks.py`. Also `accounts/tests/test_email_settings.py`: the refused-send test now captures its log, so the test run no longer prints a Brevo warning.
+- **Decision:** Owner kept the Needs attention "Open Employees" link (outside the Employees card the ticket names).
+- **Verification:** Full backend suite: 1371 tests, OK (`manage.py test`). Adversarial tester: 23 attack tests pass, three deliberate breaks caught and reverted. Acceptance check on the demo database (Admin role): pass, with the browser session already signed in (identity matched by name, not a fresh login). Backend permission review: no blocker; a test gap that my rewrite had dropped was restored (`test_other_organization_screenshots_never_reach_the_figures`). Coverage gate: passed, but measured no lines (template and test changes only). UI/UX review: UX-55 passes; new tickets UX-139 (P2) and UX-140 (P1, not caused by this change). Not verified: the change is not committed yet.
+- **Follow-ups:** UX-94 must add links from the Device status card, since "Manage devices" is gone. UX-139, UX-140 (new). The working tree also holds unrelated backend changes (devices/, analytics/services.py, deployment.html) that need their own ticket and commit.
+
+---
+
+### AL-20261207-18 · UX-103 follow-up review: collapsed bar CSS, permission review, UI/UX review
+- **Date:** 2026-12-07
+- **Who:** Claude (asked by the owner to run the reviews and report UX-55)
+- **Type:** Fix | Docs
+- **Ticket:** UX-103, UX-55 (status only), UX-136 to UX-138 (new)
+- **Why:** The closed "Needs attention" list was drawn below its bar and covered the "Show employees" link (UX-103 follow-up, found by the acceptance check).
+- **What:** Added `.attn-details:not([open]) > :not(summary) { display: none; }` in `templates/analytics/organization.html`. Added `analytics/tests/test_attention_list_collapsed.py` (3 regression tests). Added the UX-103 adversarial tests (`devices/tests/test_ux103_link_counts_tenant.py`, `devices/tests/test_not_connected_attacks.py`, `analytics/tests/test_employees_to_connect_attacks.py`). Reviews: backend-permission-reviewer found no Blocker or Major issues; two Minor findings (connection=failed list scope and per-row person lookups in `devices/views.py`, not fixed). UI/UX review added UX-136 to UX-138 (sticky-bar jump and focus, Needs attention heading, toggle label).
+- **Decision:** None. The owner decides whether the connection=failed list should match the other lists (see Minor finding 1).
+- **Verification:** Full backend suite: 1345 tests OK (before the later adversarial tests were added; the later run reported 1369 OK). Acceptance re-check on the demo database: all three checks passed (closed bar does not overlap; link clickable when open; count matches list for Northwind and Contoso). UI/UX review checked widths 375, 768 and 1440 in both themes where noted in its report.
+- **UX-55 status:** not done. The working tree removes the header links it lists ("Install WinAgent", "Open Employees", "Manage devices", "Manage teams", "Open Screenshots") and keeps "Add employee" and "View an employee's monitoring". Not committed. The running demo server on 8765 still serves the old render, so the change is not yet seen live. No test covers the removals; the ticket stays open until the change is committed and checked.
+- **Follow-ups:** UX-136, UX-137, UX-138 (new). Owner decision needed on connection=failed scope.
+
+### AL-20261207-19 · Review follow-up: one lookup for the Connection failed list
+- **Date:** 2026-12-07
+- **Who:** Claude (asked by the owner to fix both Minor review findings)
+- **Type:** Fix
+- **Ticket:** none (follows the backend-permission-reviewer findings on the UX-103 work)
+- **Why:** `_error_rows` in `devices/views.py` ran one `get_person` lookup per non-Employee or inactive row.
+- **What:** Loads the set of people the Admin may open once (`people_for`) and checks membership, so the query count stays flat. Added `test_more_broken_manager_pcs_do_not_add_queries` in `devices/tests/test_error_pc_list_attacks.py`; it failed before the change (26 queries against 12) and passes after.
+- **Decision:** The scope finding is not changed. The "Connection failed" list shows PCs of every owner, not only active Employees. Existing tests and the dashboard count (`devices_with_errors`) both count all owners on purpose, so narrowing the list alone would make the count and the list disagree. Narrowing both is a product decision for the owner.
+- **Verification:** Full backend suite: 1371 tests OK.
+- **Follow-ups:** Owner decision on whether the error count and the failed list should include only active Employees.
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for UX-102. Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-102
+- **Why:** The dashboard counted every active PC with an error, but the Deployment "Connection failed" list showed only each active Employee's latest PC, so a broken PC could be counted and never shown.
+- **What:** One definition, `devices.services.devices_with_errors`, used by both dashboard counts and the Deployment list. With "Connection failed" selected, Deployment shows one row per PC in error, whoever owns it. A name links to the monitoring page for an active Employee, to the People page for others, and is plain text when there is none; those rows offer no "Start monitoring". Other filters are unchanged. Tests: `devices/tests/test_error_pc_list.py`.
+- **Decision:** Followed the ticket's preferred option (show every broken PC).
+- **Wording fixes after testing:** a PC in error now says "Fix on the PC" instead of "No action needed"; the text no longer calls its owner an employee; the error list's column is "Person" and its empty state talks about PCs. Removed a line that had no effect. Attack tests: `devices/tests/test_error_pc_list_attacks.py`.
+- **Verification:** Full backend suite: 1319 tests, OK, before the wording fixes. **Not yet run after them** (the shell was unavailable). Not checked in the browser.
+- **Follow-ups:** The summary cards still count each active Employee's latest PC only.
+
+### AL-20261207-16 · UX-103: "Show employees" opens the same people as the count
+- **Date:** 2026-12-07
+- **Who:** Claude (asked by the owner to work on UX-103)
+- **Type:** Fix
+- **Ticket:** UX-103
+- **Why:** The Admin dashboard counted active employees with no PC seen recently, but its link opened Deployment with `install=waiting`, which lists only people with no PC registered at all. Offline PCs were counted and not shown.
+- **What:** Added one definition, `devices.services.connected_now_user_ids` (active PC seen within `DEVICE_ONLINE_SECONDS`), used by both the dashboard count (`analytics.services.employees_to_connect`) and the Deployment list. Added the Deployment connection filter "Not connected now" (`connection=not_connected`) in `devices/views.py`, and pointed the dashboard link at it (`templates/analytics/organization.html`). Other stage filters are unchanged. New tests: `devices/tests/test_not_connected_filter.py` (link target, list equals count, other orgs/inactive/recent PCs excluded, old-plus-new PC counts as connected, search and stage filters still work, manager denied).
+- **Decision:** None. The fix follows the ticket's first option (the link opens a filter that means the same as the count).
+- **Verification:** Full backend suite: 1250 tests OK (`manage.py test`). Not checked in the browser against the demo database; the acceptance run for UX-54 should be repeated.
+- **Follow-ups:** none new.
+
+---
+
+### AL-20261207-15 · UX-106 closed as not applicable
+- **Date:** 2026-12-07
+- **Who:** Owner decided; Claude updated the backlog.
+- **Type:** Decision
+- **Ticket:** UX-106.
+- **Why:** The ticket describes a state the product does not let anyone save.
+- **What:** Ticked UX-106 in `docs/todo.md` with a note. No code changed.
+- **Decision:** Owner: close UX-106 as not applicable.
+
+### AL-20261207-14 · UX ticket statuses checked against the code
+- **Date:** 2026-12-07
+- **Who:** User asked to verify which UX tickets are done; Claude checked.
+- **Type:** Docs
+- **Ticket:** UX-8, UX-29, UX-30, UX-69.
+- **Why:** Ticks in `docs/todo.md` did not all match the code.
+- **What:** Ticked UX-69 and UX-29. Reopened UX-8 (exclusions page not fixed). Added a status note to UX-30. Checked by reading templates, URLs and scripts; no screens were opened for this check and no tests were run.
+- **Decision:** None. UX-9, UX-46 and UX-47 stay ticked because their leftovers are tracked by UX-98, UX-97 and UX-124.
+
 ### AL-20261207-13 · UX-95: ask before removing a screenshot exclusion
 - **Date:** 2026-12-07
 - **Who:** Irfan asked for UX-95. Claude did the work.
@@ -133,6 +342,17 @@
 - **Decision:** I chose which figure to keep (the top one, which has the pending count and the Deployment link). Say if you prefer the other.
 - **Verification:** `manage.py test analytics accounts organizations`: 520 tests, OK. Not checked in the browser.
 - **Follow-ups:** None.
+
+### AL-20261207-04 · UX-61: no delete of screenshots from the web (decision B)
+- **Date:** 2026-12-07
+- **Who:** Irfan decided and asked for it. Claude did the work.
+- **Type:** Feature
+- **Ticket:** UX-61 (UX-81 merged into it)
+- **Why:** A screenshot is the most sensitive record and had a Delete button behind the browser `confirm()` box, with no written lifecycle class. The owner chose option B.
+- **What:** Removed the `screenshot_delete` view, its URL, the `delete_screenshot` and `can_delete` service functions, and the Delete form on `templates/screenshots/detail.html`. The retention command (`cleanup_screenshots`, `delete_expired`) is unchanged and still removes expired screenshots and writes `screenshot.retention_deleted`. Old `screenshot.deleted` audit entries stay readable. Tests: `DeleteScreenshotTests` in `screenshots/tests/test_pages.py` replaced by `NoDeleteScreenshotTests` (no route, no role can delete by any method, no delete text on the detail page).
+- **Decision:** Irfan: option B, 2026-12-07.
+- **Verification:** `manage.py test screenshots` 96 tests OK. Not yet run: adversarial-tester, acceptance-verifier, browser check.
+- **Follow-ups:** UX-82 (inline styles on the same pages).
 
 ### AL-20261207-03 · UX-41: CSV export for the audit log, Status column and filter removed
 - **Date:** 2026-12-07

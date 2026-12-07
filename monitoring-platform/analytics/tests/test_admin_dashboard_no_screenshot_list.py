@@ -25,6 +25,7 @@ class NoRecentScreenshotsOnDashboardTests(DashboardTestCase):
 
     def test_screenshot_activity_card_has_no_link_that_repeats_the_sidebar(self):
         page = self.page(start="2026-11-20", end="2026-11-26")
-        self.assertContains(page, "Screenshot activity")
+        # UX-56: the Screenshot activity card moved to the Screenshots home page, so it is not on the dashboard.
+        self.assertNotContains(page, "Screenshot activity")
         self.assertNotContains(page, "Open Screenshots")
         self.assertNotContains(page, reverse("screenshot_list") + "?start=2026-11-20&amp;end=2026-11-26")

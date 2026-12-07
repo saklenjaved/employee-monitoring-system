@@ -21,12 +21,11 @@ class DeviceFigureTests(DashboardTestCase):
         return self.get(user or self.admin_a, "dashboard_organization")
 
     def test_renders_with_zero_devices(self):
+        # UX-56: the Device status figure moved off the dashboard (Devices page), so no donut is drawn here.
         page = self.page()
         self.assertEqual(page.status_code, 200)
-        self.assertContains(page, "Device status")
-        self.assertContains(page, "0 registered")
-        self.assertEqual((donut_of(page)["online_end"], donut_of(page)["offline_end"]), (0, 0))
-        self.assertContains(page, "Screenshot activity")
+        self.assertNotContains(page, "Device status")
+        self.assertNotContains(page, "conic-gradient")
 
     def test_renders_with_only_pending_devices(self):
         PairingRequest.objects.create(
@@ -35,11 +34,9 @@ class DeviceFigureTests(DashboardTestCase):
         )
         page = self.page()
         self.assertEqual(page.status_code, 200)
-        self.assertEqual(donut_of(page)["total"], 0)
-        self.assertEqual(donut_of(page)["pending"], 1)
-        self.assertContains(page, "0 registered")
+        self.assertNotContains(page, "Device status")
 
-    def test_figure_matches_registered_online_offline_counts_and_excludes_revoked(self):
+    def test_device_counts_still_feed_the_attention_list_and_the_devices_figure_is_gone(self):
         online = make_device(self.e1, "on")
         online.last_seen_at = dj_timezone.now() - timedelta(minutes=1)
         online.save()
@@ -51,11 +48,7 @@ class DeviceFigureTests(DashboardTestCase):
         revoked.save()
         make_device(self.e_b, "other-org").save()
         page = self.page()
-        donut = donut_of(page)
-        self.assertEqual((donut["total"], donut["online"], donut["offline"]), (2, 1, 1))
-        self.assertEqual((donut["online_end"], donut["offline_end"]), (50, 100))
-        self.assertContains(page, "2 registered")
-        self.assertContains(page, "1 online, 1 offline of 2 devices")
+        self.assertNotContains(page, "Device status")
         self.assertEqual(page.context["command"]["devices"]["offline"], 1)
 
     def test_attention_list_still_reports_offline_and_error_devices(self):
@@ -73,17 +66,17 @@ class DeviceFigureTests(DashboardTestCase):
         page = self.page()
         self.assertNotContains(page, "secret-pc")
         self.assertNotContains(page, "Bea Secret")
-        self.assertEqual(donut_of(page)["total"], 0)
 
     def test_manager_and_employee_cannot_open_the_admin_dashboard(self):
         for user in (self.manager1, self.e1):
             self.assertIn(self.page(user).status_code, (302, 403, 404))
             self.assertNotContains(self.page(user), "Device status", status_code=self.page(user).status_code)
 
-    def test_screenshots_section_and_link_render(self):
+    def test_screenshots_section_is_not_on_the_dashboard(self):
+        # UX-56: the Screenshots section moved to its home page.
         page = self.page()
-        self.assertContains(page, '<h2 class="section-title" id="analytics-title">Screenshots</h2>', html=False)
-        self.assertContains(page, "Screenshot activity")
+        self.assertNotContains(page, 'id="analytics-title"')
+        self.assertNotContains(page, "Screenshot activity")
         self.assertNotContains(page, "Open Screenshots")
         self.assertNotContains(page, "Devices and screenshots")
 

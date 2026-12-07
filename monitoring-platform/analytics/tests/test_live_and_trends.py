@@ -328,14 +328,16 @@ class CommandCenterTests(TestCase):
         self.client.force_login(self.admin_a)
         response = self.client.get(reverse("dashboard_organization"), RANGE)
         self.assertContains(response, "Attention required")
-        self.assertContains(response, "Screenshot activity")
+        # UX-56: Screenshot activity moved to the Screenshots page.
+        self.assertNotContains(response, "Screenshot activity")
         self.assertNotContains(response, "Open Screenshots")
 
     def test_the_dashboard_shows_one_device_figure_not_two(self):
         # UX-50: "Device status" and "Device connections" showed the same PCs twice.
         self.client.force_login(self.admin_a)
         response = self.client.get(reverse("dashboard_organization"), RANGE)
-        self.assertContains(response, "Device status")
+        # UX-56: the Device status figure moved to the Devices page, so the dashboard shows no device figure.
+        self.assertNotContains(response, "Device status")
         self.assertNotContains(response, "Device connections")
         self.assertNotContains(response, "data-donut")
 

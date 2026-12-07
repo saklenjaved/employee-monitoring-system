@@ -70,7 +70,8 @@ class AttentionAfterTheBarTests(DashboardTestCase):
         self.go_offline(self.e1)
         page = self.page()
         self.assert_no_bar(page)
-        self.assertIn("1 open", summary_line(page))
+        # Erin also has no connected PC, so the "no connected PC" row is open too: the badge counts both rows.
+        self.assertIn("2 open", summary_line(page))
         self.assertIn("1 device disconnected.", attention(page))
         self.assertNotIn("reported an error", attention(page))
         self.assertNotIn("Nothing needs your attention", attention(page))

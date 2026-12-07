@@ -635,6 +635,11 @@ def live_status(viewer):
     # Read only: no policy row is created, and an organization without one has monitoring on.
     live["monitoring_off"] = MonitoringPolicy.objects.filter(organization=organization, enabled=False).exists()
     live["attention_count"] += live["monitoring_off"]
+    # The same rows the Needs attention list shows, so the badge never says "All clear" beside an open row.
+    to_connect = employees_to_connect(viewer)
+    live["to_connect_count"] = to_connect["count"] if to_connect else 0
+    live["unclassified_count"] = len(unclassified_items(organization, limit=UNCLASSIFIED_COUNT_LIMIT))
+    live["attention_count"] += live["to_connect_count"] + live["unclassified_count"]
     live["monitoring_active_count"] = monitoring_overview(viewer)["active_count"]
     live["activity"] = live_activity(viewer)
     return live

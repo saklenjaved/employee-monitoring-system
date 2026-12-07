@@ -210,7 +210,7 @@ class Ux103DashboardLinkTests(Ux103FixtureMixin, TestCase):
     def test_the_count_sentence_and_the_link_are_inside_the_needs_attention_box(self):
         _, response = self.dashboard_count(self.nw_admin)
         page = response.content.decode()
-        box_open = page.index('<details class="attn-details">')
+        box_open = page.index('<details class="attn-details" open>')
         box_close = page.index("</details>", box_open)
         sentence = page.index("5 active employees with no connected PC.")
         link = page.index("Show employees", box_open)

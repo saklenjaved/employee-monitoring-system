@@ -366,7 +366,7 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Team dashboards (Manager) | Built | `/dashboard/teams/`, `/dashboard/teams/<pk>/` | No live roster. | M3, M4, M5 |
 | Employee monitoring page | Partial | `/dashboard/employees/<pk>/` | Not in the nav. The "Monitoring on" pill shows the org policy. The Manager's Profile button gives a 403. | A22, A24, M1 |
 | Employee self-view | Built | `/dashboard/me/`, Attendance, Audits | The Audits page text promises more than it shows. | E9 🔒 |
-| Screenshot gallery, view, download, delete | Partial | `/screenshots/` | Each thumbnail writes a view audit row. Managers see an empty page instead of "no permission". | A25 🔒, M2 |
+| Screenshot gallery, view, download (no delete in the UI: screenshots are Immutable from the UI, removal only by the retention command, UX-61) | Partial | `/screenshots/` | Each thumbnail writes a view audit row. Managers see an empty page instead of "no permission". | A25 🔒, M2 |
 | CSV export | Partial | Organization dashboard employees table | Audited. No reports module. | ROAD-2 |
 | Live activity | Built | HTMX panels | Shows window titles to Admins and Managers. | M7 🔒 |
 

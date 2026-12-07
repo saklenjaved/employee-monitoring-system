@@ -47,18 +47,19 @@ class NoEventFeedTests(DashboardTestCase):
 
     def test_other_sections_still_render(self):
         page = self.page()
-        for kept in ("Top applications", "Team performance", "Employees", "Device status", "Screenshot activity"):
+        for kept in ("Top applications", "Team performance", "Employees"):
             self.assertContains(page, kept)
         self.assertContains(page, "Erin One")
         self.assertContains(page, "chrome.exe")  # Top applications, from the daily usage rollup
 
-    def test_top_applications_and_team_performance_share_a_two_column_row(self):
+    def test_monitoring_overview_and_team_performance_share_a_two_column_row(self):
+        # UX-56: Team performance moved up beside Monitoring overview, and Top applications has its own row.
         html = self.page().content.decode()
         self.assertIn("row row-two", html)
-        start = html.index('aria-label="Applications and teams"')
+        start = html.index('aria-label="Monitoring overview and team performance"')
         section = html[start:html.index("</section>", start)]
         self.assertEqual(section.count('class="card"'), 2)
-        self.assertIn("Top applications", section)
+        self.assertIn("Monitoring overview", section)
         self.assertIn("Team performance", section)
 
     def test_other_organizations_data_never_shows(self):

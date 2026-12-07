@@ -119,18 +119,6 @@
   .mon-dot.some { color: var(--c-warn); }
   .mon-dot.none { color: var(--c-danger); }
 
-  /* Device status */
-  .donut-wrap { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
-  .donut { position: relative; width: 150px; height: 150px; border-radius: 50%; flex: none; display: grid; place-items: center; margin: 0 auto; }
-  .donut::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; background: var(--c-surface); }
-  .donut span { position: relative; z-index: 1; display: grid; text-align: center; line-height: 1.1; }
-  .donut strong { font-size: 1.5em; }
-  .donut small { color: var(--c-muted); }
-  .donut-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 150px; flex: 1 1 160px; }
-  .donut-legend li { display: flex; align-items: center; gap: 8px; font-size: .92em; }
-  .donut-legend strong { margin-left: auto; }
-  .swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
-
   /* Charts */
   .chart-small { position: relative; height: 240px; }
   .chart-empty { margin: 8px 0 0; }
@@ -198,11 +186,11 @@
 </section>
 
 <section class="section attn" aria-label="Needs attention">
-  <details class="attn-details">
+  <details class="attn-details" open>
     <summary class="attn-summary">
       <span class="attn-title" id="attention-title">Needs attention</span>
       <span class="attn-count{% if live.attention_count %} has{% endif %}">{% if live.attention_count %}{{ live.attention_count }} open{% else %}All clear{% endif %}</span>
-      <span class="attn-toggle">View details</span>
+      <span class="attn-toggle">Details</span>
     </summary>
   {% with pending=live.pending_approvals not_signed=live.not_signed_in_count offline=command.devices.offline %}
   {% if pending or not_signed or offline or to_connect.count or command.devices.with_errors or live.monitoring_off or report.unclassified_count %}
@@ -236,8 +224,8 @@
   </details>
 </section>
 
-<section class="section" aria-label="Monitoring overview and device status">
-  <div class="row row-chart">
+<section class="section" aria-label="Monitoring overview and team performance">
+  <div class="row row-two">
     <div class="card">
       <div class="card-head">
         <div><h2>Monitoring overview</h2><p>Productive, non-productive and idle time per day</p></div>
@@ -245,44 +233,6 @@
       <div class="card-body">
         {% url 'trend_organization' as trend_url %}
         {% include "analytics/_trend.html" with url=trend_url|add:"?"|add:request.GET.urlencode %}
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-head"><div><h2>Device status</h2><p>{{ donut.total }} registered</p></div></div>
-      <div class="card-body">
-        <div class="donut-wrap">
-          <div class="donut" style="background: conic-gradient(#059669 0 {{ donut.online_end }}%, #94a3b8 {{ donut.online_end }}% {{ donut.offline_end }}%, #e5e7eb {{ donut.offline_end }}% 100%);" role="img" aria-label="{{ donut.online }} online, {{ donut.offline }} offline of {{ donut.total }} devices">
-            <span><strong>{{ donut.total }}</strong><small>devices</small></span>
-          </div>
-          <ul class="donut-legend">
-            <li><span class="swatch" style="background:#059669"></span>Online <strong>{{ donut.online }}</strong></li>
-            <li><span class="swatch" style="background:#94a3b8"></span>Offline <strong>{{ donut.offline }}</strong></li>
-            <li><span class="swatch" style="background:#2563eb"></span>Pending approval <strong>{{ donut.pending }}</strong></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" aria-label="Applications and teams">
-  <div class="row row-two">
-    <div class="card">
-      <div class="card-head"><div><h2>Top applications</h2><p>Ranked by time in the range</p></div></div>
-      <div class="card-body scroll-y">
-        {% for item in report.apps %}
-          {% if forloop.first %}<ol class="rank-list">{% endif %}
-            <li class="rank-row">
-              <span class="rank-num">{{ forloop.counter }}</span>
-              <span class="rank-icon" aria-hidden="true">{{ item.name|slice:":1" }}</span>
-              <span class="rank-name">{{ item.name }}<span class="rank-meta">{{ item.employees }} employee{{ item.employees|pluralize }}</span></span>
-              <span class="rank-value">{{ item.seconds|duration }}</span>
-              <div class="rank-bar" aria-hidden="true"><span style="width: {{ item.seconds|share:report.apps.0.seconds }}%"></span></div>
-            </li>
-          {% if forloop.last %}</ol>{% endif %}
-        {% empty %}
-          <p class="muted">No applications recorded for this range.</p>
-        {% endfor %}
       </div>
     </div>
     <div class="card">
@@ -314,6 +264,27 @@
           <p class="muted">No teams yet. <a href="{% url 'team_create' %}">Create a team</a> to group employees.</p>
         {% endif %}
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-label="Applications">
+  <div class="card">
+    <div class="card-head"><div><h2>Top applications</h2><p>Ranked by time in the range</p></div></div>
+    <div class="card-body scroll-y">
+      {% for item in report.apps %}
+        {% if forloop.first %}<ol class="rank-list">{% endif %}
+          <li class="rank-row">
+            <span class="rank-num">{{ forloop.counter }}</span>
+            <span class="rank-icon" aria-hidden="true">{{ item.name|slice:":1" }}</span>
+            <span class="rank-name">{{ item.name }}<span class="rank-meta">{{ item.employees }} employee{{ item.employees|pluralize }}</span></span>
+            <span class="rank-value">{{ item.seconds|duration }}</span>
+            <div class="rank-bar" aria-hidden="true"><span style="width: {{ item.seconds|share:report.apps.0.seconds }}%"></span></div>
+          </li>
+        {% if forloop.last %}</ol>{% endif %}
+      {% empty %}
+        <p class="muted">No applications recorded for this range.</p>
+      {% endfor %}
     </div>
   </div>
 </section>
@@ -361,56 +332,6 @@
         {% endfor %}
         </tbody>
       </table>
-    </div>
-  </div>
-</section>
-
-<section class="section" aria-labelledby="usage-title">
-  <h2 class="section-title" id="usage-title">Departments and websites</h2>
-  <div class="grid-2">
-    <div class="card">
-      <div class="card-head"><div><h2>Departments</h2></div></div>
-      <table class="plain-table">
-        <thead><tr><th scope="col">Department</th><th scope="col" class="num">Employees</th><th scope="col" class="num">Application time</th><th scope="col" class="num">Productive</th></tr></thead>
-        <tbody>
-          {% for row in report.departments %}
-            <tr><td>{{ row.name }}</td><td class="num">{{ row.employee_count }}</td><td class="num">{{ row.app_seconds|duration }}</td><td class="num">{{ row.productive_percent|percent }}</td></tr>
-          {% empty %}
-            <tr><td colspan="4" class="muted">No employees yet.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    <div class="card">
-      <div class="card-head"><div><h2>Top websites</h2><p>Ranked by time in the range</p></div></div>
-      <div class="scroll-y">
-      {% for item in report.websites %}
-        {% if forloop.first %}<ol class="rank-list">{% endif %}
-          <li class="rank-row">
-            <span class="rank-num">{{ forloop.counter }}</span>
-            <span class="rank-icon" aria-hidden="true">{{ item.name|slice:":1" }}</span>
-            <span class="rank-name">{{ item.name }}<span class="rank-meta">{{ item.employees }} employee{{ item.employees|pluralize }}</span></span>
-            <span class="rank-value">{{ item.seconds|duration }}</span>
-            <div class="rank-bar" aria-hidden="true"><span style="width: {{ item.seconds|share:report.websites.0.seconds }}%"></span></div>
-          </li>
-        {% if forloop.last %}</ol>{% endif %}
-      {% empty %}
-        <p class="muted">No websites recorded for this range.</p>
-      {% endfor %}
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" aria-labelledby="analytics-title">
-  <h2 class="section-title" id="analytics-title">Screenshots</h2>
-  <div>
-    <div class="card">
-      <div class="card-head"><div><h2>Screenshot activity</h2></div></div>
-      <div class="chart-small" data-shot-bars data-labels="{{ command.screenshots.per_day.labels|join:',' }}" data-counts="{{ command.screenshots.per_day.counts|join:',' }}">
-        <canvas role="img" aria-label="Screenshots captured per day"></canvas>
-      </div>
-      <p class="muted chart-empty" hidden>No screenshots were captured in this range.</p>
     </div>
   </div>
 </section>

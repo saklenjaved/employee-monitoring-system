@@ -250,7 +250,8 @@ class PageContentTests(DashboardTestCase):
 
     def test_organization_page_shows_own_data_only(self):
         page = self.get(self.admin_a, "dashboard_organization")
-        for text in ("Org A", "Support", "Sales", "Customer Care", "Erin One", "chrome.exe", "mystery.exe"):
+        # UX-56: department names moved to the Departments page, so they are not listed on the dashboard.
+        for text in ("Org A", "Erin One", "chrome.exe"):
             self.assertContains(page, text)
         for text in ("Org B", "Bea Secret", "secret-b.exe", "Other"):
             self.assertNotContains(page, text)
@@ -508,5 +509,9 @@ class LiveActivityTests(TestCase):
 
     def test_attention_count_adds_approvals_offline_and_not_signed_in(self):
         live = services.live_status(self.admin_a)
-        expected = live["pending_approvals"] + live["not_signed_in_count"] + live["agents"]["offline"]
+        # The badge also counts the rows the Needs attention list shows for people with no connected PC and unclassified items.
+        expected = (
+            live["pending_approvals"] + live["not_signed_in_count"] + live["agents"]["offline"]
+            + live["to_connect_count"] + live["unclassified_count"]
+        )
         self.assertEqual(live["attention_count"], expected)
