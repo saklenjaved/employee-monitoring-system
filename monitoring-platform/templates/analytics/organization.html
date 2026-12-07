@@ -157,10 +157,6 @@
   .plain-table tr:last-child td { border-bottom: 0; }
   .plain-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-  /* Monitoring settings tiles */
-  .settings-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-  .settings-tiles .tile-sub { display: block; color: var(--c-muted); font-size: .8em; margin-top: 4px; }
-
   @media (max-width: 600px) {
     .range-bar { width: 100%; justify-content: stretch; }
     .range-bar select { flex: 1 1 140px; }
@@ -423,27 +419,9 @@
   </div>
 </section>
 
-<section class="section" id="monitoring-settings" aria-labelledby="settings-title">
-  <div class="card">
-    <div class="card-head">
-      <div><h2 id="settings-title">Monitoring settings in effect</h2><p>Times are in {{ zone_label }}</p></div>
-      <div class="card-actions">
-        <a href="{% url 'policy_settings' %}">Change monitoring</a>
-        <a href="{% url 'screenshot_settings' %}">Change screenshots</a>
-      </div>
-    </div>
-    <div class="tiles settings-tiles">
-      <div class="tile"><span class="tile-value">{% if policy.enabled %}On{% else %}Off{% endif %}</span><span class="tile-label">Monitoring</span><span class="tile-sub">{{ policy_days }} · {{ policy.start_time|time:"H:i" }} to {{ policy.end_time|time:"H:i" }}</span></div>
-      <div class="tile"><span class="tile-value">{{ policy.sample_interval_seconds }} s</span><span class="tile-label">Sample interval</span></div>
-      <div class="tile"><span class="tile-value">{{ policy.idle_threshold_seconds }} s</span><span class="tile-label">Idle threshold</span></div>
-      <div class="tile"><span class="tile-value">{{ policy.sync_interval_seconds }} s</span><span class="tile-label">Upload interval</span></div>
-      <div class="tile"><span class="tile-value">{% if shot_policy.is_active %}On{% elif shot_policy and shot_policy.enabled %}Not configured{% else %}Off{% endif %}</span><span class="tile-label">Screenshots</span></div>
-      <div class="tile"><span class="tile-value">{% if shot_policy.interval_seconds %}{{ shot_policy.interval_seconds }} s{% else %}Not set{% endif %}</span><span class="tile-label">Screenshot interval</span></div>
-      <div class="tile"><span class="tile-value">{% if shot_policy.retention_days %}{{ shot_policy.retention_days }} days{% else %}Not set{% endif %}</span><span class="tile-label">Screenshot retention</span></div>
-      <div class="tile"><span class="tile-value">{% if shot_policy.blur_level %}{{ shot_policy.get_blur_level_display }}{% else %}Not set{% endif %}</span><span class="tile-label">Blur</span></div>
-    </div>
-  </div>
-</section>
+<p class="section" id="monitoring-settings">
+  <a href="{% url 'policy_settings' %}">Monitoring: {% if policy.enabled %}On, {{ policy_days }} {{ policy.start_time|time:"H:i" }}–{{ policy.end_time|time:"H:i" }} ({{ policy.timezone }}){% else %}Off{% endif %}</a>
+</p>
 
 <section class="section" aria-label="System status">
   {% if command.devices.offline or command.devices.with_errors %}

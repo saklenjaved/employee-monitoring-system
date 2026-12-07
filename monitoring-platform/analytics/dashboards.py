@@ -17,7 +17,6 @@ from accounts.permissions import role_required
 from audit.services import entries_about, record_event
 from accounts.models import Role
 from monitoring.models import MonitoringPolicy
-from screenshots.models import ScreenshotPolicy
 from monitoring.services import get_policy, report_zone, zone_context
 from accounts.pin import has_pin
 from devices.pairing import awaiting_first_contact, open_window_for, waiting_pcs_for
@@ -291,8 +290,6 @@ def organization_dashboard(request):
             "donut": _device_donut(live["agents"], live["pending_approvals"]),
             "policy": policy,
             "policy_days": ", ".join(calendar.day_abbr[day] for day in sorted(policy.days)),
-            # Read only, like the monitoring policy above: no row is created by a page view.
-            "shot_policy": ScreenshotPolicy.objects.filter(organization=organization).first(),
             **zone_context(organization),
         }
 

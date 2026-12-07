@@ -221,17 +221,19 @@ class Monitoring360Tests(TestCase):
         self.assertContains(response, "Bob Nothing")
         self.assertNotContains(response, "Stranger Person")
 
-    def test_the_admin_dashboard_shows_the_monitoring_intervals(self):
+    def test_the_monitoring_intervals_live_on_the_settings_page_not_the_dashboard(self):
+        # UX-53: the dashboard keeps one line about monitoring; the settings page is the home of the values.
         from monitoring.models import MonitoringPolicy
 
         MonitoringPolicy.objects.create(
             organization=self.org_a, sample_interval_seconds=45, idle_threshold_seconds=600, sync_interval_seconds=120
         )
         self.client.force_login(self.admin_a)
-        response = self.client.get(reverse("dashboard_organization"))
-        self.assertContains(response, "45 s")
-        self.assertContains(response, "600 s")
-        self.assertContains(response, "120 s")
+        dashboard = self.client.get(reverse("dashboard_organization"))
+        settings_page = self.client.get(reverse("policy_settings"))
+        for value in (45, 600, 120):
+            self.assertNotContains(dashboard, f"{value} s<")
+            self.assertContains(settings_page, f'value="{value}"')
 
     def test_the_helper_matches_rows_by_employee_id(self):
         usage_row = {"user": self.e2, "app_seconds": 0}

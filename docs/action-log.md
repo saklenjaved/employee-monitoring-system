@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261207-08 · UX-53: replace the settings card on the Admin dashboard with one line
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for UX-53. Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-53
+- **Why:** Eight read-only tiles and two buttons repeated the Monitoring settings and Screenshot settings pages, which are already in the sidebar, and supported no decision.
+- **What:** `templates/analytics/organization.html`: the "Monitoring settings in effect" card and its CSS are replaced by one link to Monitoring settings, "Monitoring: On, <days> <start>–<end> (<policy time zone>)" or "Monitoring: Off". The zone shown is the policy's own zone, which is what the hours are in (the old card labelled them with the display zone). Removed the unused `shot_policy` query from `analytics/dashboards.py`. New tests in `analytics/tests/test_admin_dashboard_settings_line.py`; the old intervals test in `test_live_and_trends.py` now checks the values are on the settings page, not the dashboard.
+- **Decision:** None.
+- **Verification:** `manage.py test analytics`: 273 tests; 272 passed. The one error is in `test_admin_dashboard_no_status_bar.py`, an unfinished UX-54 test from another session. Not checked in the browser; reviewers not run.
+- **Follow-ups:** The dashboard no longer shows whether screenshots are on (it is on Screenshot settings).
+
 ### AL-20261207-07 · UX-51: remove the "Live activity" and "Recent events" cards from the Admin dashboard
 - **Date:** 2026-12-07
 - **Who:** Irfan asked for UX-51. Claude did the work.
