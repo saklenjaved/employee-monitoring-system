@@ -16,6 +16,7 @@ from django.urls import reverse
 from django.db.models import F
 from django.utils import timezone
 
+from accounts.models import Role
 from accounts.services import active_membership
 from audit.services import record_event
 from common.site_url import public_url
@@ -23,7 +24,7 @@ from monitoring.services import policy_for_agent
 from screenshots.services import agent_screenshot_policy, version_offset
 
 from .models import Device, MonitoringStart, PairingRequest, RegistrationCode, SetupWindow
-from .start import AGENT_ACCEPTING_STATES, confirm_start
+from .start import AGENT_ACCEPTING_STATES, confirm_start, latest_pc_statuses
 
 logger = logging.getLogger(__name__)
 
@@ -210,11 +211,11 @@ def mark_policy_served(device, policy_version):
 def setup_steps(person, now=None):
     """How far one employee's monitoring setup has got, as (label, done) pairs, in the order of the work."""
     now = now or timezone.now()
-    devices = Device.objects.filter(user=person, is_active=True)
+    devices = Device.objects.filter(organization=person.organization, user=person, is_active=True)
     cutoff = now - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)
     minutes = settings.DEVICE_ONLINE_SECONDS // 60
     return [
-        ("Sign-in link emailed and the approval window opened", SetupWindow.objects.filter(user=person).exists()),
+        ("Sign-in link emailed and the approval window opened", SetupWindow.objects.filter(organization=person.organization, user=person).exists()),
         ("The employee approved the PC on their dashboard", devices.exists()),
         ("The agent received the monitoring rules", devices.exclude(policy_version_served="").exists()),
         (f"The agent is connected (seen in the last {minutes} minutes)", devices.filter(last_seen_at__gte=cutoff).exists()),
@@ -228,7 +229,7 @@ def next_setup_step(steps):
 
 def connected_now_user_ids(organization, now=None):
     """User ids in `organization` with an active PC seen within DEVICE_ONLINE_SECONDS. One definition for the
-    Admin dashboard count and the Deployment filter, so the two always agree."""
+    Admin dashboard count and the People list filter, so the two always agree."""
     now = now or timezone.now()
     cutoff = now - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)
     return Device.objects.filter(organization=organization, is_active=True, last_seen_at__gte=cutoff).values("user_id")
@@ -238,6 +239,41 @@ def devices_with_errors(organization):
     """Active PCs in `organization` whose agent reported an error, whoever they belong to. One definition for
     the Admin dashboard counts and the Deployment "Connection failed" list, so a broken PC is never hidden."""
     return Device.objects.filter(organization=organization, is_active=True).exclude(last_error_code="")
+
+
+def people_setup_states(organization, people, now=None):
+    """Setup state for each active Employee in `people`, as {user id: label}. Shown on the People list.
+
+    Labels: "Not set up" (no PC and no open setup link), "Setup link sent" (no PC yet, link open),
+    "Error" (the newest PC reported an error), "Connected" (seen lately), "Offline" (not seen lately).
+    Others get no label: Managers have no PC, and setup cannot start for an inactive person.
+    """
+    now = now or timezone.now()
+    employee_ids = [person.pk for person in people if person.role == Role.EMPLOYEE and person.is_active]
+    cutoff = now - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)
+    latest = {}
+    devices = Device.objects.filter(organization=organization, user_id__in=employee_ids, is_active=True).order_by(
+        F("last_seen_at").desc(nulls_last=True), "-registered_at"
+    )
+    for device in devices:
+        latest.setdefault(device.user_id, device)
+    link_open = set(
+        SetupWindow.objects.filter(
+            organization=organization, user_id__in=employee_ids, closed_at__isnull=True, expires_at__gt=now
+        ).values_list("user_id", flat=True)
+    )
+    states = {}
+    for user_id in employee_ids:
+        device = latest.get(user_id)
+        if device is None:
+            states[user_id] = "Setup link sent" if user_id in link_open else "Not set up"
+        elif device.last_error_code:
+            states[user_id] = "Error"
+        elif device.last_seen_at is not None and device.last_seen_at >= cutoff:
+            states[user_id] = "Connected"
+        else:
+            states[user_id] = "Offline"
+    return states
 
 
 def connection_state(user, now=None):
@@ -268,12 +304,8 @@ def sync_status(user, now=None):
 
     States: "not_connected", "offline", "uploading", "up_to_date" (see sync_state).
     """
-    # The same PC the People list reads: this organization's, seen most recently, never-seen ones last.
-    device = (
-        Device.objects.filter(organization=user.organization, user=user, is_active=True)
-        .order_by(F("last_seen_at").desc(nulls_last=True), "-registered_at")
-        .first()
-    )
+    # The same PC the People list reads: a monitored one first, else the one seen most recently.
+    device = latest_pc_statuses(user.organization, [user], now)[0].get(user.pk)
     if device is None:
         return {"state": "not_connected"}
     state = sync_state(device, now)

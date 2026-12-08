@@ -303,16 +303,13 @@ class FiltersCardsAndEmptyStateTests(Base):
         self.assertEqual(filtered.context["summary"]["employees"], 2)
         self.assertEqual(filtered.context["summary"]["installed"], 1)
 
-    def test_install_filter_combines_with_the_error_filter(self):
-        self.assertEqual(self.names(self.failed_list(install="completed")), ["MGR-BROKEN", "OLD-BROKEN"])
-        empty = self.failed_list(install="waiting")
-        self.assertEqual(self.names(empty), [])
-        self.assertNotContains(empty, "Nan Nopc")
-        self.assertContains(empty, "Clear search and filters")
+    def test_the_removed_install_filter_never_hides_a_broken_pc(self):
+        # UX-60 removed the Installation filter. An old bookmark with it must still list every broken PC.
+        self.assertEqual(self.names(self.failed_list(install="waiting")), ["MGR-BROKEN", "OLD-BROKEN"])
 
     def test_search_matches_email_and_trims_spaces_and_case(self):
         self.assertEqual(self.names(self.failed_list(q="  KIM.KEEPER@  ")), ["OLD-BROKEN"])
-        self.assertEqual(self.names(self.failed_list(q="mia", install="completed")), ["MGR-BROKEN"])
+        self.assertEqual(self.names(self.failed_list(q="mia")), ["MGR-BROKEN"])
 
     def test_no_errors_gives_an_empty_state_with_a_way_back_and_no_dashboard_row(self):
         Device.objects.update(last_error_code="")

@@ -31,10 +31,9 @@ from .pairing import (
     open_window_for,
     waiting_pcs_for,
 )
-from .models import Device, SetupWindow
+from .models import Device, PairingRequest, SetupWindow
 from .start import give_consent, latest_pc_statuses, monitoring_statuses, request_approval
 from .services import (
-    connected_now_user_ids,
     devices_with_errors,
     issue_registration_code,
     revoke_device,
@@ -75,12 +74,12 @@ def monitoring_setup_start(request, user_id):
         raise Http404
     if person.role != Role.EMPLOYEE or not person.is_active:
         messages.error(request, "Monitoring setup can only be started for active Employees.")
-        return _back(request, person)
+        return redirect("person_detail", pk=person.pk)
     # The window lets this employee approve a waiting PC on their dashboard. Only one may be open per organization.
     _, error = open_setup_window(request.user, person)
     if error == "another_open":
         messages.error(request, "Another setup is still open in your organization. It closes after its time or when that employee approves a PC.")
-        return _back(request, person)
+        return redirect("person_detail", pk=person.pk)
     sent = send_setup_invitation(request, person)
     record_event(
         request.user,
@@ -92,8 +91,8 @@ def monitoring_setup_start(request, user_id):
     if sent:
         messages.success(request, f"{person.full_name} was emailed a sign-in link to set up monitoring.")
     else:
-        messages.error(request, "The email could not be sent. The server terminal shows the reason.")
-    return _back(request, person)
+        messages.error(request, "The email could not be sent. Check the email settings with whoever runs the server.")
+    return redirect("person_detail", pk=person.pk)
 
 
 @role_required(Role.ADMIN)
@@ -171,11 +170,6 @@ def _agent_api_url(request):
     return request.build_absolute_uri("/api/agent/v1") if request.is_secure() else None
 
 
-INSTALL_FILTERS = (
-    ("", "All installs"),
-    ("waiting", "Waiting for installation"),
-    ("completed", "Installation completed"),
-)
 CONNECTION_FILTERS = (
     ("", "All connection states"),
     ("pairing_pending", "Waiting for employee approval"),
@@ -183,7 +177,6 @@ CONNECTION_FILTERS = (
     ("connected", "Device connected"),
     ("offline", "Device offline"),
     ("failed", "Connection failed"),
-    ("not_connected", "Not connected now"),  # same people the Admin dashboard counts as "no connected PC"
 )
 # Connection stages a PC goes through, as (label, what the Admin should know).
 STAGE_LABELS = {
@@ -197,7 +190,7 @@ STAGE_LABELS = {
 # Monitoring states from devices.start, as (label, next step for the Admin).
 MONITORING_LABELS = {
     "not_connected": ("Not started", ""),
-    "ready_to_start": ("Not started", "Click Start monitoring. The employee then approves it on their dashboard."),
+    "ready_to_start": ("Not started", "Open the person's page and click Start monitoring. The employee then approves it on their dashboard."),
     "awaiting_consent": ("Waiting for employee approval", "Waiting for the employee to approve monitoring on their dashboard."),
     "start_requested": ("Start sent, PC offline", "The start is delivered when the PC is back online."),
     "starting": ("Start sent", "The agent picks it up at its next check-in, about a minute."),
@@ -230,13 +223,6 @@ MONITORING_TONE = {
 }
 
 
-def _back(request, person):
-    """Return to the deployment page when the action was started there, otherwise to the employee's page."""
-    if request.POST.get("next") == "deployment":
-        return redirect("deployment")
-    return redirect("person_detail", pk=person.pk)
-
-
 def _deployment_row(person, device, statuses, link_open, teams, now):
     """One employee's deployment state, from the real device, pairing, setup window and monitoring records."""
     row = {
@@ -247,6 +233,7 @@ def _deployment_row(person, device, statuses, link_open, teams, now):
         "device_name": "",
         "last_seen": None,
         "url": reverse("dashboard_employee", args=[person.pk]),
+        "person_url": reverse("person_detail", args=[person.pk]),
     }
     if device is None:
         waiting_approval = person.pk in link_open and waiting_pcs_for(person, now).exists()
@@ -260,7 +247,7 @@ def _deployment_row(person, device, statuses, link_open, teams, now):
             stage = "failed"
         elif device.is_online:
             stage = "connected"
-        elif awaiting_first_contact(person, now) is not None:
+        elif getattr(awaiting_first_contact(person, now), "device_id", None) == device.pk:
             stage = "connecting"
         else:
             stage = "offline"
@@ -287,7 +274,6 @@ def _deployment_row(person, device, statuses, link_open, teams, now):
     else:
         row["next_text"] = "Reinstall WinAgent on this PC, or check the PC with IT."
     row["send_link"] = device is None and person.pk not in link_open
-    row["resend_link"] = device is None and person.pk in link_open
     row["can_start"] = stage == "connected" and monitor_key == "ready_to_start"
     row["monitoring_active"] = monitor_key == "monitoring_active"
     row["stage_tone"] = STAGE_TONE[stage]
@@ -313,7 +299,7 @@ def _deployment_summary(rows):
     }
 
 
-def _deployment_rows(admin, query="", install="", connection="", now=None):
+def _deployment_rows(admin, query="", connection="", now=None):
     """Rows for the table (after search and filters), the summary cards and the four steps."""
     now = now or timezone.now()
     employees = list(visible_employees(admin).filter(is_active=True).order_by("full_name"))
@@ -328,25 +314,76 @@ def _deployment_rows(admin, query="", install="", connection="", now=None):
         "user_id", "team__name"
     ):
         team_names[user_id].append(team_name)
-    connected_now = set()
-    if connection == "not_connected":
-        connected_now = set(connected_now_user_ids(admin.organization, now).values_list("user_id", flat=True))
-
-    rows = [
+    person_rows = [
         _deployment_row(person, latest.get(person.pk), statuses, link_open, sorted(team_names[person.pk]), now)
         for person in employees
     ]
-    summary = _deployment_summary(rows)
+    summary = _deployment_summary(person_rows)
+    # The table lists PCs. A person with no PC yet is on the People list, with their setup state.
     if connection == "failed":
         rows = _error_rows(admin, now)
+    else:
+        rows = _pc_rows(admin, employees, now) + _waiting_pc_rows(admin, now)
     needle = query.strip().lower()
     shown = [
         r for r in rows
         if (not needle or needle in r["name"].lower() or needle in r["email"].lower())
-        and (not install or r["install"] == install)
-        and _matches_connection(r, connection, connected_now)
+        and _matches_connection(r, connection)
     ]
     return shown, summary
+
+
+def _waiting_pc_rows(admin, now):
+    """PCs that asked to connect and wait for an employee to approve them. Same count as the dashboard."""
+    requests = PairingRequest.objects.filter(
+        organization=admin.organization, status=PairingRequest.Status.PENDING, expires_at__gt=now
+    ).order_by("requested_at", "pk")
+    rows = []
+    for request in requests:
+        rows.append({
+            "pk": None,
+            "name": "Not approved yet",
+            "email": "",
+            "device_name": request.device_name or "PC without a name",
+            "last_seen": None,
+            "url": "",
+            "person_url": "",
+            "install": "completed",
+            "install_label": "Installed",
+            "stage": "pairing_pending",
+            "stage_label": STAGE_LABELS["pairing_pending"][0],
+            "stage_help": STAGE_LABELS["pairing_pending"][1],
+            "stage_tone": STAGE_TONE["pairing_pending"],
+            "monitor_label": MONITORING_LABELS["not_connected"][0],
+            "monitor_tone": "",
+            "next_text": "Waiting for an employee to approve this PC.",
+        })
+    return rows
+
+
+def _pc_rows(admin, employees, now):
+    """One row per active PC of the given Employees, so a person with two PCs has two rows."""
+    devices = list(
+        Device.objects.filter(organization=admin.organization, user__in=employees, is_active=True)
+        .select_related("user")
+        .order_by("user__full_name", "name", "pk")
+    )
+    statuses = monitoring_statuses(devices, now)
+    team_names = defaultdict(list)
+    for user_id, team_name in UserTeam.objects.filter(
+        organization=admin.organization, user__in=employees
+    ).values_list("user_id", "team__name"):
+        team_names[user_id].append(team_name)
+    busy = {d.user_id for d in devices if statuses[d.pk] in ("monitoring_active", "monitoring_paused", "starting")}
+    rows = []
+    for device in devices:
+        row = _deployment_row(device.user, device, statuses, set(), sorted(team_names[device.user_id]), now)
+        # The person page starts monitoring for the person, not for one PC. While it is on or starting, there is no button.
+        if statuses[device.pk] == "ready_to_start" and device.user_id in busy:
+            row["can_start"] = False
+            row["next_text"] = "Monitoring is on or starting on this person's other PC."
+        rows.append(row)
+    return rows
 
 
 def _error_rows(admin, now):
@@ -369,17 +406,17 @@ def _error_rows(admin, now):
         row = _deployment_row(person, device, statuses, set(), sorted(team_names[person.pk]), now)
         if person.role != Role.EMPLOYEE or not person.is_active:
             # Only an Employee has a monitoring page. Other people open on their People page, if they have one.
-            row["url"] = reverse("person_detail", args=[person.pk]) if person.pk in openable else ""
+            row["url"] = row["person_url"] if person.pk in openable else ""
+        if person.pk not in openable:
+            row["person_url"] = ""
         rows.append(row)
     return rows
 
 
-def _matches_connection(row, connection, connected_now):
-    """"not_connected" means no active PC seen recently, the same test as the dashboard count. Other values are stages."""
+def _matches_connection(row, connection):
+    """The connection filter matches a PC's stage. "Not connected now" is on the People list."""
     if not connection:
         return True
-    if connection == "not_connected":
-        return row["pk"] not in connected_now
     return row["stage"] == connection
 
 
@@ -402,9 +439,8 @@ def _setup_steps(summary):
 def _deployment_context(request, token=None):
     installer = Path(settings.AGENT_INSTALLER_PATH)
     query = request.GET.get("q", "")
-    install = request.GET.get("install", "")
     connection = request.GET.get("connection", "")
-    rows, summary = _deployment_rows(request.user, query, install, connection)
+    rows, summary = _deployment_rows(request.user, query, connection)
     return {
         "api_url": _agent_api_url(request) or request.build_absolute_uri("/api/agent/v1"),
         "installer_name": installer.name,
@@ -415,11 +451,9 @@ def _deployment_context(request, token=None):
         "summary": summary,
         "setup_steps": _setup_steps(summary),
         "query": query,
-        "install": install,
         "connection": connection,
-        "install_filters": INSTALL_FILTERS,
         "connection_filters": CONNECTION_FILTERS,
-        "filtered": bool(query or install or connection),
+        "filtered": bool(query or connection),
     }
 
 
@@ -506,13 +540,13 @@ def admin_monitoring_start(request, user_id):
         raise Http404
     if person.role != Role.EMPLOYEE or not person.is_active:
         messages.error(request, "Monitoring can only be started for active Employees.")
-        return _back(request, person)
+        return redirect("person_detail", pk=person.pk)
     _, reason = request_approval(person, actor=request.user)
     if reason == "no_pc":
         messages.error(request, f"{person.full_name} has no connected PC yet. Start monitoring setup first.")
     else:
         messages.success(request, f"Approval sent to {person.full_name}. Monitoring starts after they confirm on their dashboard.")
-    return _back(request, person)
+    return redirect("person_detail", pk=person.pk)
 
 
 @role_required(Role.EMPLOYEE)

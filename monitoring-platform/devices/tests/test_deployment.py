@@ -141,20 +141,18 @@ class DeploymentStagesTests(TestCase):
         response = self.client.get(reverse("deployment"), secure=True)
         return next(r for r in response.context["rows"] if r["pk"] == person.pk)
 
-    def test_an_employee_with_no_setup_link_is_waiting_for_installation(self):
-        row = self.row_for(self.emp)
-        self.assertEqual(row["stage"], "waiting_install")
-        self.assertTrue(row["send_link"])
-        self.assertFalse(row["resend_link"])
+    def person_state(self, person):
+        response = self.client.get(reverse("person_list"), secure=True)
+        return next(p.setup_state for p in response.context["listing"]["page"] if p.pk == person.pk)
 
-    def test_after_a_setup_link_is_sent_the_row_offers_to_resend_it(self):
+    def test_an_employee_with_no_pc_and_no_link_is_not_set_up_on_the_people_list(self):
+        self.assertEqual(self.person_state(self.emp), "Not set up")
+
+    def test_after_a_setup_link_is_sent_the_people_list_says_so(self):
         open_setup_window(self.admin, self.emp)
-        row = self.row_for(self.emp)
-        self.assertEqual(row["stage"], "waiting_install")
-        self.assertFalse(row["send_link"])
-        self.assertTrue(row["resend_link"])
+        self.assertEqual(self.person_state(self.emp), "Setup link sent")
 
-    def test_a_pc_asking_to_connect_waits_for_the_employee_approval(self):
+    def test_a_pc_asking_to_connect_is_a_waiting_row_on_the_deployment_table(self):
         from devices.models import PairingRequest
 
         open_setup_window(self.admin, self.emp)
@@ -166,10 +164,11 @@ class DeploymentStagesTests(TestCase):
             organization=self.org,
             expires_at=timezone.now() + timedelta(minutes=10),
         )
-        row = self.row_for(self.emp)
-        self.assertEqual(row["stage"], "pairing_pending")
-        self.assertEqual(row["install_label"], "Installed")
-        self.assertFalse(row["send_link"])
+        response = self.client.get(reverse("deployment"), {"connection": "pairing_pending"}, secure=True)
+        self.assertEqual(
+            [(r["name"], r["device_name"]) for r in response.context["rows"]], [("Not approved yet", "Waiting PC")]
+        )
+        self.assertEqual(response.context["rows"][0]["stage"], "pairing_pending")
 
     def test_a_recently_seen_device_is_connected_and_can_be_started(self):
         make_device(self.emp, last_seen=timezone.now())
@@ -204,22 +203,26 @@ class DeploymentStagesTests(TestCase):
     def test_the_needs_action_counts_come_from_the_real_rows(self):
         response = self.client.get(reverse("deployment"), secure=True)
         self.assertEqual(response.context["summary"]["needs_link"], 1)
-        self.assertContains(response, "Send setup link")
         make_device(self.emp, last_seen=timezone.now())
         response = self.client.get(reverse("deployment"), secure=True)
         self.assertEqual(response.context["summary"]["needs_link"], 0)
         self.assertEqual(response.context["summary"]["ready"], 1)
-        self.assertContains(response, "Start monitoring")
+        # The PC row links to the person's page, where Start monitoring is.
+        self.assertContains(response, reverse("person_detail", args=[self.emp.pk]))
 
-    def test_starting_monitoring_from_the_deployment_page_returns_there(self):
+    def test_the_deployment_page_has_no_per_person_setup_buttons(self):
+        make_device(self.emp, last_seen=timezone.now())
+        response = self.client.get(reverse("deployment"), secure=True)
+        self.assertNotContains(response, "Send setup link")
+        self.assertNotContains(response, "Start monitoring</button>")
+
+    def test_starting_monitoring_returns_to_the_person_page_whatever_next_says(self):
         make_device(self.emp, last_seen=timezone.now())
         response = self.client.post(
-            reverse("admin_monitoring_start", args=[self.emp.pk]), {"next": "deployment"}, secure=True
+            reverse("admin_monitoring_start", args=[self.emp.pk]), {"next": "https://evil.example"}, secure=True
         )
-        self.assertRedirects(response, reverse("deployment"), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse("person_detail", args=[self.emp.pk]), fetch_redirect_response=False)
 
-    def test_sending_a_setup_link_from_the_deployment_page_returns_there(self):
-        response = self.client.post(
-            reverse("monitoring_setup_start", args=[self.emp.pk]), {"next": "deployment"}, secure=True
-        )
-        self.assertRedirects(response, reverse("deployment"), fetch_redirect_response=False)
+    def test_sending_a_setup_link_returns_to_the_person_page(self):
+        response = self.client.post(reverse("monitoring_setup_start", args=[self.emp.pk]), secure=True)
+        self.assertRedirects(response, reverse("person_detail", args=[self.emp.pk]), fetch_redirect_response=False)

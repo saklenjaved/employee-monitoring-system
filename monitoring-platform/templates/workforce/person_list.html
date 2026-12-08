@@ -19,6 +19,7 @@
         <td data-label="Role">{{ person.get_role_display }}</td>
         <td data-label="Department">{{ person.department_name|default:"-" }}</td>
         <td data-label="Status">{% if person.has_pending_invite %}Pending activation{% elif person.is_active %}Active{% else %}Deactivated{% endif %}</td>
+        <td data-label="Setup" class="nowrap">{% if person.setup_state %}{{ person.setup_state }}{% if person.setup_state == "Not set up" or person.setup_state == "Setup link sent" %} <a href="{% url 'person_detail' person.pk %}" aria-label="Set up {{ person.full_name }}">Set up</a>{% endif %}{% else %}<span class="muted">-</span>{% endif %}</td>
         {% with figures=person.monitoring %}
           <td data-label="Monitoring">{% if figures %}{% include "devices/_monitoring_badge.html" with status=figures.monitoring %}<a class="monitoring-link" aria-label="View monitoring for {{ person.full_name }}" href="{% url 'dashboard_employee' person.pk %}">View monitoring</a>{% else %}<span class="muted">-</span>{% endif %}</td>
           <td data-label="Last seen" class="nowrap">{% if figures %}{{ figures.last_seen|date:"j M, H:i"|default:"never" }}{% else %}<span class="muted">-</span>{% endif %}</td>
@@ -26,7 +27,7 @@
         {% endwith %}
       </tr>
     {% empty %}
-      <tr><td colspan="8" class="muted">{% if listing.filtered %}No people match your search or filters. <a href="{{ request.path }}">Clear search and filters</a>.{% else %}No people yet.{% endif %}</td></tr>
+      <tr><td colspan="9" class="muted">{% if listing.filtered %}No people match your search or filters. <a href="{{ request.path }}">Clear search and filters</a>.{% else %}No people yet.{% endif %}</td></tr>
     {% endfor %}
   </table>
   </div>

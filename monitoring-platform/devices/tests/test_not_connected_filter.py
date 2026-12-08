@@ -51,12 +51,12 @@ class NotConnectedFilterTests(TestCase):
 
     def page(self, query=""):
         self.client.force_login(self.admin_a)
-        return self.client.get(reverse("deployment") + query)
+        return self.client.get(reverse("person_list") + query)
 
     def test_the_dashboard_link_opens_the_list_it_counts(self):
         self.client.force_login(self.admin_a)
         response = self.client.get(reverse("dashboard_organization"))
-        self.assertContains(response, reverse("deployment") + "?connection=not_connected#employees")
+        self.assertContains(response, reverse("person_list") + "?connection=not_connected")
 
     def test_the_filter_shows_exactly_the_people_the_count_includes(self):
         result = employees_to_connect(self.admin_a)
@@ -79,13 +79,14 @@ class NotConnectedFilterTests(TestCase):
         self.assertContains(response, "Yara Offline")
         self.assertNotContains(response, "Zed NoPc")
 
-    def test_the_existing_stage_filters_still_work(self):
-        response = self.page("?connection=offline")
+    def test_the_pc_stage_filters_on_the_deployment_table_still_work(self):
+        self.client.force_login(self.admin_a)
+        response = self.client.get(reverse("deployment") + "?connection=offline")
         self.assertContains(response, "Yara Offline")
         self.assertNotContains(response, "Zed NoPc")
 
-    def test_a_manager_cannot_open_the_deployment_list(self):
+    def test_a_manager_cannot_open_the_people_list_filter(self):
         self.client.force_login(self.manager_a)
-        response = self.client.get(reverse("deployment") + "?connection=not_connected")
+        response = self.client.get(reverse("person_list") + "?connection=not_connected")
         self.assertNotEqual(response.status_code, 200)
         self.assertNotContains(response, "Zed NoPc", status_code=response.status_code)

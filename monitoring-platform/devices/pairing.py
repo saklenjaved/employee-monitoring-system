@@ -86,7 +86,9 @@ def ensure_setup_window(user, now=None):
 
 def open_window_for(user, now=None):
     now = now or timezone.now()
-    return SetupWindow.objects.filter(user=user, closed_at__isnull=True, expires_at__gt=now).first()
+    return SetupWindow.objects.filter(
+        organization=user.organization, user=user, closed_at__isnull=True, expires_at__gt=now
+    ).first()
 
 
 def issue_enrollment_token(organization):

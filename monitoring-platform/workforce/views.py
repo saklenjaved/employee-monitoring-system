@@ -18,7 +18,8 @@ from accounts.services import resend_invite
 from analytics.services import people_monitoring
 from common.listing import Column, Filter, build_listing
 from devices.models import Device
-from devices.services import next_setup_step, setup_steps
+from devices.pairing import open_window_for
+from devices.services import connected_now_user_ids, next_setup_step, people_setup_states, setup_steps
 from devices.start import monitoring_status
 from monitoring.services import zone_context
 
@@ -41,6 +42,7 @@ PERSON_COLUMNS = (
     Column("Role", "role", "role", True),
     Column("Department", "department", "department_name", True),
     Column("Status", "status", "is_active"),
+    Column("Setup"),
     Column("Monitoring"),
     Column("Last seen"),
     Column("Productive today"),
@@ -54,6 +56,19 @@ def _filter_status(rows, value):
     if value == "pending":
         return rows.filter(has_pending_invite=True)
     return rows.filter(has_pending_invite=False, is_active=(value == "active"))
+
+
+CONNECTION_CHOICES = [("not_connected", "Not connected now")]
+
+
+def _filter_not_connected(organization):
+    """Employees with no active PC seen recently. The same people the Admin dashboard counts."""
+    connected = connected_now_user_ids(organization)
+
+    def apply(rows, value):
+        return rows.filter(role=Role.EMPLOYEE, is_active=True).exclude(pk__in=connected)
+
+    return apply
 
 
 def _department_choices(viewer):
@@ -170,13 +185,16 @@ def person_list(request):
                 _department_choices(request.user),
                 lambda rows, value: rows.filter(department_id=value),
             ),
+            Filter("connection", "Connection", CONNECTION_CHOICES, _filter_not_connected(request.user.organization)),
         ),
         default_sort="name",
     )
     # Only the people on this page are looked up, so a long list stays fast.
     figures = people_monitoring(request.user, listing["page"])
+    setup_states = people_setup_states(request.user.organization, listing["page"])
     for person in listing["page"]:
         person.monitoring = figures.get(person.pk)
+        person.setup_state = setup_states.get(person.pk, "")
     context = {"listing": listing, **zone_context(request.user.organization)}
     return render(request, "workforce/person_list.html", context)
 
@@ -252,10 +270,11 @@ def _monitoring_back(request, person):
 
 def _setup_context(person):
     steps = setup_steps(person) if person.role == Role.EMPLOYEE else []
-    has_pc = Device.objects.filter(user=person, is_active=True).exists()
+    has_pc = Device.objects.filter(organization=person.organization, user=person, is_active=True).exists()
     # The real state: "Monitoring active" only after the agent confirmed a start and reports it is collecting.
     status = monitoring_status(person) if person.role == Role.EMPLOYEE else None
-    return {"setup": steps, "next_setup": next_setup_step(steps), "has_pc": has_pc, "monitoring": status}
+    link_open = open_window_for(person) is not None
+    return {"setup": steps, "next_setup": next_setup_step(steps), "has_pc": has_pc, "monitoring": status, "link_open": link_open}
 
 
 @role_required(Role.ADMIN)

@@ -235,7 +235,7 @@
       <li><span>{{ not_signed }} employee{{ not_signed|pluralize }} {{ not_signed|pluralize:"has,have" }} not signed in yet (invitation pending).</span><a class="go" href="{% url 'person_list' %}">Open Employees</a></li>
     {% endif %}
     {% if live.to_connect_count %}
-      <li class="bad"><span>{{ live.to_connect_count }} active employee{{ live.to_connect_count|pluralize }} with no connected PC.</span><a class="go" href="{% url 'deployment' %}?connection=not_connected#employees">Show employees</a></li>
+      <li class="bad"><span>{{ live.to_connect_count }} active employee{{ live.to_connect_count|pluralize }} with no connected PC.</span><a class="go" href="{% url 'person_list' %}?connection=not_connected">Show people</a></li>
     {% endif %}
     {% if offline %}
       <li class="bad"><span>{{ offline }} device{{ offline|pluralize }} disconnected. Check the employee table below for the last seen time.</span><a class="go" href="#employee-monitoring">Investigate</a></li>

@@ -45,9 +45,14 @@ class Base(TestCase):
 
     def deployment(self, user, **params):
         self.client.force_login(user)
+        if params.get("connection") == "not_connected":
+            # "Not connected now" is a filter on the People list, not on the Deployment PC table.
+            return self.client.get(reverse("person_list"), params)
         return self.client.get(reverse("deployment"), params)
 
     def listed_names(self, response):
+        if "listing" in response.context:
+            return sorted(person.full_name for person in response.context["listing"]["page"])
         return sorted(row["name"] for row in response.context["rows"])
 
     def listed_pcs(self, response):

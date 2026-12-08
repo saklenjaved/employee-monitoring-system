@@ -215,6 +215,12 @@ class SeveralAndRevokedPcTests(StateBase):
         self.collecting_pc(name="Revoked", is_active=False)
         self.assert_state(LOST)
 
+    def test_a_collecting_pc_is_not_hidden_by_one_seen_later(self):
+        # Monitoring is on, so the page must say so, whichever PC checked in last.
+        self.collecting_pc(seen_minutes_ago=5, name="Old")
+        self.pc(seen_minutes_ago=0, name="New")
+        self.assert_state(ACTIVE)
+
     def test_a_never_seen_second_pc_does_not_hide_the_collecting_one(self):
         self.collecting_pc(name="Real")
         self.pc(seen_minutes_ago=None, name="Never seen")

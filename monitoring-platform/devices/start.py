@@ -35,18 +35,24 @@ AGENT_ACCEPTING_STATES = (AGENT_COLLECTING, *AGENT_PAUSED_STATES)
 
 
 def latest_pc_statuses(organization, users, now=None):
-    """Each user's most recently seen active PC and every such PC's monitoring status.
+    """The one PC that speaks for each user, and the monitoring status of every active PC.
 
-    Returns ({user id: device}, {device id: status}). The Admin dashboard and the Deployment page both count
-    "Monitoring active" from this, so the two pages cannot disagree.
+    Returns ({user id: device}, {device id: status}). The PC is one that is collecting, else one that is paused,
+    else one with a start on its way, else the one seen last. So a second PC never hides that monitoring is on. The dashboards, the People list and
+    the Deployment figures all use this, so they cannot disagree.
     """
-    latest = {}
-    devices = Device.objects.filter(organization=organization, user__in=users, is_active=True).order_by(
-        F("last_seen_at").desc(nulls_last=True), "-registered_at"
+    devices = list(
+        Device.objects.filter(organization=organization, user__in=users, is_active=True).order_by(
+            F("last_seen_at").desc(nulls_last=True), "-registered_at"
+        )
     )
-    for device in devices:
-        latest.setdefault(device.user_id, device)
-    return latest, monitoring_statuses(latest.values(), now)
+    statuses = monitoring_statuses(devices, now)
+    rank = {STATUS_ACTIVE: 0, STATUS_PAUSED: 1, STATUS_STARTING: 2, STATUS_REQUESTED: 2}
+    chosen = {}
+    # sorted() keeps the "seen last" order between PCs of the same rank.
+    for device in sorted(devices, key=lambda device: rank.get(statuses[device.pk], 3)):
+        chosen.setdefault(device.user_id, device)
+    return chosen, statuses
 
 
 def _pc_for(user):
@@ -189,10 +195,10 @@ def confirm_start(device, start_id, now=None):
 
 def monitoring_status(user, now=None):
     """The state the employee's dashboard shows. "Monitoring active" only after the agent confirmed it."""
-    device = _pc_for(user)
-    if device is None:
+    chosen, statuses = latest_pc_statuses(user.organization, [user], now)
+    if user.pk not in chosen:
         return STATUS_NOT_CONNECTED
-    return monitoring_statuses([device], now)[device.pk]
+    return statuses[chosen[user.pk].pk]
 
 
 def monitoring_statuses(devices, now=None):

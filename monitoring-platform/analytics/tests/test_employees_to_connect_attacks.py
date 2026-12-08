@@ -58,11 +58,11 @@ class EmployeesToConnectAttackTests(TestCase):
         self.assertEqual(result["count"], 27)
         self.assertEqual(len(result["people"]), 25)
 
-    def test_the_deployment_list_shows_every_person_the_count_includes(self):
+    def test_the_people_list_filter_holds_every_person_the_count_includes(self):
         self.add_people_without_pc(27)
         self.client.force_login(self.admin)
-        response = self.client.get(reverse("deployment") + "?connection=not_connected")
-        self.assertEqual(len(response.context["rows"]), 27)
+        response = self.client.get(reverse("person_list") + "?connection=not_connected")
+        self.assertEqual(response.context["listing"]["page"].paginator.count, 27)
 
     def test_count_drops_when_a_stale_pc_becomes_fresh(self):
         person = make_user("late@a.test", Role.EMPLOYEE, self.org, "Late Person")

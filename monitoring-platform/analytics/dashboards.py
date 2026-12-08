@@ -20,7 +20,7 @@ from monitoring.services import report_zone, zone_context
 from accounts.pin import has_pin
 from devices.pairing import awaiting_first_contact, open_window_for, waiting_pcs_for
 from devices.services import connection_state, sync_status
-from devices.start import monitoring_status
+from devices.start import STATUS_ACTIVE, STATUS_PAUSED, monitoring_status
 from screenshots.services import can_view_screenshots, visible_screenshots
 from workforce.services import is_pending_activation, visible_employees, visible_teams
 
@@ -114,7 +114,9 @@ def my_dashboard(request):
         # A PC is being connected: the installer was downloaded (setup is open) or a PC is waiting, and no PC is
         # connected yet, or the PC was just approved and its agent has not checked in yet. The card then
         # refreshes every few seconds, so the Approve button and the Connected status appear by themselves.
-        approved_pc = awaiting_first_contact(user)
+        monitoring = monitoring_status(user)
+        # While a PC is monitored, the card says so. A second PC being connected must not hide it.
+        approved_pc = None if monitoring in (STATUS_ACTIVE, STATUS_PAUSED) else awaiting_first_contact(user)
         connecting = (connection == "not_connected" and (bool(waiting) or setup_open)) or approved_pc is not None
         return {
             "employee": user,
@@ -122,7 +124,7 @@ def my_dashboard(request):
             "own": True,
             "connection": connection,
             "sync": sync,
-            "monitoring": monitoring_status(user),
+            "monitoring": monitoring,
             "has_pin": has_pin(user),
             "waiting_pcs": waiting,
             "setup_open": setup_open,

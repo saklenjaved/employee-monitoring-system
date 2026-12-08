@@ -1,4 +1,4 @@
-<div class="card" id="setup-status" hx-get="{% url 'person_setup_status' person.pk %}" hx-trigger="every 10s" hx-swap="outerHTML">
+<div class="card" id="setup-status" hx-get="{% url 'person_setup_status' person.pk %}" hx-trigger="every 10s [!document.querySelector('.modal-backdrop')]" hx-swap="outerHTML">
   <h2>Monitoring setup</h2>
   <ol class="steps">
     {% for label, done in setup %}
@@ -8,7 +8,9 @@
   {% if has_pc %}
     <p>Monitoring: {% include "devices/_monitoring_badge.html" with status=monitoring %}</p>
   {% endif %}
-  {% if next_setup %}
+  {% if not person.is_active %}
+    <p class="muted">Setup is available once this account is active.</p>
+  {% elif not has_pc %}
     <p>Next: {{ next_setup|lower }}.</p>
   {% elif monitoring == "monitoring_active" %}
     <p>The agent confirmed the start and is collecting on this employee's PC.</p>
@@ -24,6 +26,13 @@
     <p>The last start ran out before the agent confirmed it, or the agent reported an error. Start again; if it repeats, check the agent log on the PC.</p>
   {% else %}
     <p>WinAgent is installed and registered. Click Start monitoring to ask the employee to approve it.</p>
+  {% endif %}
+  {% if person.role == "employee" and person.is_active and not has_pc %}
+    <form method="post" action="{% url 'monitoring_setup_start' person.pk %}">
+      {% csrf_token %}
+      <p class="help">Emails this person a sign-in link. Only one setup can be open at a time. They then download WinAgent from their dashboard and approve the PC.</p>
+      <button type="submit"{% if link_open %} class="secondary"{% endif %}>{% if link_open %}Resend link{% else %}Send setup link{% endif %}</button>
+    </form>
   {% endif %}
   {% if person.is_active and has_pc and monitoring != "monitoring_active" and monitoring != "starting" and monitoring != "monitoring_paused" and monitoring != "awaiting_consent" %}
     <form method="post" action="{% url 'admin_monitoring_start' person.pk %}">

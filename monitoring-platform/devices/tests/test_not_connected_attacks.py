@@ -85,6 +85,16 @@ class NotConnectedAttackBase(TestCase):
         self.expected_not_connected_a = {"Ann NoPc", "Ben Stale", "Dan Revoked", "Hal StaleRevoked", "Ivy TwoStale"}
 
     def deployment_rows(self, user, query=""):
+        # "Not connected now" lives on the People list, so the count and the list are compared there.
+        self.client.force_login(user)
+        response = self.client.get(reverse("person_list") + query)
+        self.assertEqual(response.status_code, 200)
+        return [
+            {"name": person.full_name, "pk": person.pk, "email": person.email}
+            for person in response.context["listing"]["page"]
+        ]
+
+    def pc_rows(self, user, query=""):
         self.client.force_login(user)
         response = self.client.get(reverse("deployment") + query)
         self.assertEqual(response.status_code, 200)
@@ -117,7 +127,7 @@ class DashboardCountMatchesListTests(NotConnectedAttackBase):
         self.assertEqual(len(rows), response.context["to_connect"]["count"])
 
     def test_the_unfiltered_list_still_has_all_seven_active_employees(self):
-        rows = self.deployment_rows(self.admin_a)
+        rows = self.deployment_rows(self.admin_a, "?role=employee&status=active")
         self.assertEqual(
             self.names(rows),
             self.expected_not_connected_a | {"Cara Fresh", "Gus Mixed"},
@@ -234,31 +244,31 @@ class FilterCombinationAttackTests(NotConnectedAttackBase):
 
 
 class UnknownValueAttackTests(NotConnectedAttackBase):
-    def test_an_unknown_connection_value_shows_nobody(self):
-        self.assertEqual(self.deployment_rows(self.admin_a, "?connection=bogus"), [])
+    def test_an_unknown_connection_value_shows_nobody_on_the_pc_table(self):
+        self.assertEqual(self.pc_rows(self.admin_a, "?connection=bogus"), [])
 
-    def test_an_upper_case_connection_value_shows_nobody_and_does_not_leak_connected_people(self):
-        rows = self.deployment_rows(self.admin_a, "?connection=NOT_CONNECTED")
-        self.assertEqual(rows, [])
+    def test_an_upper_case_connection_value_is_ignored_on_the_people_list(self):
+        # An unknown value is ignored, so the list is the full list and not the not-connected set.
+        self.assertEqual(len(self.deployment_rows(self.admin_a, "?connection=NOT_CONNECTED&role=employee&status=active")), 7)
 
     def test_an_empty_connection_value_shows_every_active_employee(self):
-        self.assertEqual(len(self.deployment_rows(self.admin_a, "?connection=")), 7)
+        self.assertEqual(len(self.deployment_rows(self.admin_a, "?connection=&role=employee&status=active")), 7)
 
     def test_an_existing_stage_value_still_works_and_is_not_the_not_connected_set(self):
-        rows = self.deployment_rows(self.admin_a, "?connection=connected")
+        rows = self.pc_rows(self.admin_a, "?connection=connected")
         self.assertNotIn("Ann NoPc", self.names(rows))
 
 
 class RoleAttackTests(NotConnectedAttackBase):
     def test_a_manager_cannot_open_the_not_connected_list(self):
         self.client.force_login(self.manager_a)
-        response = self.client.get(reverse("deployment") + "?connection=not_connected")
+        response = self.client.get(reverse("person_list") + "?connection=not_connected")
         self.assertNotEqual(response.status_code, 200)
         self.assertNotContains(response, "Ben Stale", status_code=response.status_code)
 
     def test_an_employee_cannot_open_the_not_connected_list(self):
         self.client.force_login(self.ann)
-        response = self.client.get(reverse("deployment") + "?connection=not_connected")
+        response = self.client.get(reverse("person_list") + "?connection=not_connected")
         self.assertNotEqual(response.status_code, 200)
         self.assertNotContains(response, "Ben Stale", status_code=response.status_code)
 

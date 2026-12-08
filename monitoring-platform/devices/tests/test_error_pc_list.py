@@ -61,10 +61,11 @@ class ErrorPcListTests(TestCase):
         self.assertEqual(self.listed(self.deployment(q="mia")), ["MANAGER-PC"])
         self.assertEqual(self.listed(self.deployment(q="hal")), [])
 
-    def test_the_other_views_still_show_one_row_per_active_employee(self):
+    def test_the_pc_table_shows_each_person_who_has_a_pc(self):
         self.client.force_login(self.admin_a)
         rows = self.client.get(reverse("deployment")).context["rows"]
-        self.assertEqual(sorted(row["name"] for row in rows), ["Hal Healthy", "Tia Twopcs"])
+        # Hal has no PC, so he is on the People list only. Tia's PC is the one row.
+        self.assertEqual(sorted({row["name"] for row in rows}), ["Tia Twopcs"])
 
     def test_a_broken_pc_never_says_no_action_needed_or_calls_its_owner_an_employee(self):
         response = self.deployment(q="mia")

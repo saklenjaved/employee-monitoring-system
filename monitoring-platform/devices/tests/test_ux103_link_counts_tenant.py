@@ -89,10 +89,14 @@ class Ux103FixtureMixin:
         self.client.force_login(user)
 
     def deployment_rows(self, user, query=""):
+        # "Not connected now" is a filter on the People list, the same list the dashboard link opens.
         self.login(user)
-        response = self.client.get(reverse("deployment") + query)
+        response = self.client.get(reverse("person_list") + query)
         self.assertEqual(response.status_code, 200)
-        return response.context["rows"]
+        return [
+            {"name": person.full_name, "pk": person.pk, "email": person.email}
+            for person in response.context["listing"]["page"]
+        ]
 
     def dashboard_count(self, user):
         self.login(user)
@@ -142,7 +146,7 @@ class Ux103CountMatchesListTests(Ux103FixtureMixin, TestCase):
         self.assertIn(self.nw["Dee Revoked"].pk, {row["pk"] for row in rows})
 
     def test_the_unfiltered_list_still_shows_every_active_employee(self):
-        rows = self.deployment_rows(self.nw_admin)
+        rows = self.deployment_rows(self.nw_admin, "?role=employee&status=active")
         self.assertEqual(len(rows), 8)
         self.assertNotIn(self.nw["Gus Inactive"].pk, {row["pk"] for row in rows})
 
@@ -180,19 +184,19 @@ class Ux103TenantIsolationTests(Ux103FixtureMixin, TestCase):
 
     def test_a_manager_cannot_open_the_filter_and_sees_no_names(self):
         self.login(self.manager)
-        response = self.client.get(reverse("deployment") + "?connection=not_connected")
+        response = self.client.get(reverse("person_list") + "?connection=not_connected")
         self.assertNotEqual(response.status_code, 200)
         self.assertNotContains(response, "Ben NoPc", status_code=response.status_code)
         self.assertNotContains(response, "Ann NeverSeen", status_code=response.status_code)
 
     def test_an_employee_cannot_open_the_filter_and_sees_no_names(self):
         self.login(self.employee)
-        response = self.client.get(reverse("deployment") + "?connection=not_connected")
+        response = self.client.get(reverse("person_list") + "?connection=not_connected")
         self.assertNotEqual(response.status_code, 200)
         self.assertNotContains(response, "Ben NoPc", status_code=response.status_code)
 
     def test_an_anonymous_visitor_gets_no_names(self):
-        response = self.client.get(reverse("deployment") + "?connection=not_connected")
+        response = self.client.get(reverse("person_list") + "?connection=not_connected")
         self.assertNotEqual(response.status_code, 200)
         self.assertNotContains(response, "Ben NoPc", status_code=response.status_code)
         self.assertNotContains(response, "Hal NoPc", status_code=response.status_code)
@@ -201,7 +205,7 @@ class Ux103TenantIsolationTests(Ux103FixtureMixin, TestCase):
 class Ux103DashboardLinkTests(Ux103FixtureMixin, TestCase):
     def test_the_show_employees_link_opens_the_not_connected_filter(self):
         _, response = self.dashboard_count(self.nw_admin)
-        self.assertContains(response, 'href="' + reverse("deployment") + '?connection=not_connected#employees"')
+        self.assertContains(response, 'href="' + reverse("person_list") + '?connection=not_connected"')
 
     def test_the_old_install_waiting_link_is_gone(self):
         _, response = self.dashboard_count(self.nw_admin)
@@ -213,15 +217,15 @@ class Ux103DashboardLinkTests(Ux103FixtureMixin, TestCase):
         box_open = page.index('<details class="attn-details" open>')
         box_close = page.index("</details>", box_open)
         sentence = page.index("5 active employees with no connected PC.")
-        link = page.index("Show employees", box_open)
+        link = page.index("Show people", box_open)
         self.assertLess(box_open, sentence)
         self.assertLess(sentence, link)
         self.assertLess(link, box_close)
 
-    def test_the_link_targets_the_employees_section_of_the_deployment_page(self):
+    def test_the_link_opens_the_people_list_with_the_filter_selected(self):
         self.login(self.nw_admin)
-        rows_page = self.client.get(reverse("deployment") + "?connection=not_connected")
-        self.assertContains(rows_page, 'id="employees"')
+        rows_page = self.client.get(reverse("person_list") + "?connection=not_connected")
+        self.assertContains(rows_page, '<option value="not_connected" selected>')
 
     def test_no_link_and_no_sentence_when_every_active_employee_has_a_recent_pc(self):
         solo_org = make_org("Solo")
@@ -230,7 +234,7 @@ class Ux103DashboardLinkTests(Ux103FixtureMixin, TestCase):
         make_pc(person, seconds_ago(0))
         count, response = self.dashboard_count(solo_admin)
         self.assertEqual(count, 0)
-        self.assertNotContains(response, "Show employees")
+        self.assertNotContains(response, "Show people")
         self.assertNotContains(response, "with no connected PC")
 
     def test_the_filter_for_an_org_with_nobody_waiting_shows_the_empty_message(self):

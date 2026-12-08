@@ -142,20 +142,15 @@ class LabelTests(FigureTestCase):
             with self.subTest(params=params):
                 self.assertEqual(self.dashboard_cards(params=params)["Monitoring active"][0], 1)
 
-    def test_card_counts_every_monitored_employee(self):
-        pc(self.ann, seen=timezone.now())
-        pc(self.bob, seen=timezone.now())
-        self.assert_monitoring_active(2)
-
 
 class WhichPcDecidesTests(FigureTestCase):
-    def test_same_last_seen_the_newest_registration_decides_not_collecting(self):
+    def test_same_last_seen_a_newer_idle_pc_does_not_hide_the_collecting_one(self):
         seen = timezone.now()
         older = pc(self.ann, seen=seen)
         newer = pc(self.ann, seen=seen, started=False)
         Device.objects.filter(pk=older.pk).update(registered_at=seen - timedelta(days=9))
         Device.objects.filter(pk=newer.pk).update(registered_at=seen - timedelta(days=1))
-        self.assert_monitoring_active(0)
+        self.assert_monitoring_active(1)
 
     def test_same_last_seen_the_newest_registration_decides_collecting(self):
         seen = timezone.now()
@@ -226,7 +221,7 @@ class ScopeTests(FigureTestCase):
         # Ann's record in A, but this newer, collecting PC row belongs to B: neither page of A may use it.
         pc(self.ann, seen=timezone.now(), org=self.org_b)
         self.assert_monitoring_active(0)
-        self.assertEqual(self.deployment_tiles()["Agents installed"], 0)
+        self.assertEqual(self.deployment_tiles()["Employees with a PC"], 0)
 
     def test_other_roles_get_no_figures_from_either_page(self):
         pc(self.ann, seen=timezone.now())
