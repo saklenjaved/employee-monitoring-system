@@ -9,7 +9,7 @@
     {% else %}<span class="live-chip wait"><span class="dot" aria-hidden="true"></span>No PC</span>{% endif %}
   </div>
   <dl class="live-facts">
-    <div><dt>Monitoring</dt><dd>{% if monitoring_window.enabled %}<span class="live-state ok">On</span>{% else %}<span class="live-state">Off</span>{% endif %}</dd></div>
+    <div><dt>Monitoring</dt><dd>{% include "devices/_monitoring_badge.html" with status=monitoring_state %}</dd></div>
     {% if live.agent.state != "not_connected" %}
     <div><dt>Now using</dt><dd class="live-wrap">{% if live.agent.focus_app %}{{ live.agent.focus_app }}{% if live.agent.focus_title %} <span class="muted">{{ live.agent.focus_title }}</span>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</dd></div>
     <div><dt>Last seen</dt><dd>{{ live.agent.last_seen|date:"j M, H:i:s"|default:"never" }}</dd></div>

@@ -172,8 +172,9 @@
       {% elif live.agent.state == "up_to_date" or live.agent.state == "uploading" %}<span class="pill ok">PC online</span>
       {% elif live.agent.state == "offline" %}<span class="pill bad">PC offline</span>
       {% else %}<span class="pill wait">No PC connected</span>{% endif %}
-      {% if monitoring_window.enabled %}<span class="pill ok">Monitoring on</span>{% else %}<span class="pill">Monitoring off</span>{% endif %}
-      {% if employee.is_active %}<span class="pill ok">Active</span>{% else %}<span class="pill bad">Deactivated</span>{% endif %}
+      {% if monitoring_state != "not_connected" %}{% include "devices/_monitoring_badge.html" with status=monitoring_state %}{% endif %}
+      {% if not monitoring_window.enabled %}<span class="pill">Monitoring off for the organization</span>{% endif %}
+      {% if pending_activation %}<span class="pill wait">Pending activation</span>{% elif employee.is_active %}<span class="pill ok">Active</span>{% else %}<span class="pill bad">Deactivated</span>{% endif %}
     </div>
     <div class="actions">
       {% if can_view_screenshots %}<a class="button" href="{% url 'screenshot_list' %}?employee={{ employee.pk }}&amp;start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}">Screenshots</a>{% endif %}
@@ -230,7 +231,7 @@
         <div><dt>Name</dt><dd>{{ employee.full_name|default:"—" }}</dd></div>
         <div><dt>Email</dt><dd>{{ employee.email }}</dd></div>
         <div><dt>Role</dt><dd>{{ employee.get_role_display }}</dd></div>
-        <div><dt>Account</dt><dd>{% if employee.is_active %}Active{% else %}Deactivated{% endif %}</dd></div>
+        <div><dt>Account</dt><dd>{% if pending_activation %}Pending activation{% elif employee.is_active %}Active{% else %}Deactivated{% endif %}</dd></div>
       </dl>
     </section>
 
@@ -267,7 +268,7 @@
           <div><dt>Monitored days</dt><dd>{{ monitoring_window.days }}</dd></div>
           <div><dt>Monitored hours</dt><dd>{{ monitoring_window.start }}&ndash;{{ monitoring_window.end }}</dd></div>
           <div><dt>Time zone</dt><dd>{{ monitoring_window.timezone }}</dd></div>
-          <div><dt>Monitoring</dt><dd>{% if monitoring_window.enabled %}On{% else %}Off{% endif %}</dd></div>
+          <div><dt>Organization setting</dt><dd>{% if monitoring_window.enabled %}On{% else %}Off{% endif %}</dd></div>
         </dl>
       </div>
       {% endif %}

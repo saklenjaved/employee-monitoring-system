@@ -56,6 +56,13 @@ def people_for(viewer):
     )
 
 
+def is_pending_activation(organization, user):
+    """True while this person has an invitation here that they have not accepted yet."""
+    return Membership.objects.filter(
+        user=user, organization=organization, status=MembershipStatus.PENDING
+    ).exclude(role="").exists()
+
+
 def get_team(viewer, pk):
     return teams_for(viewer).filter(pk=pk).first()
 

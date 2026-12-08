@@ -13,6 +13,7 @@ from django.core.mail import send_mail
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.db.models import F
 from django.utils import timezone
 
 from accounts.services import active_membership
@@ -242,7 +243,7 @@ def devices_with_errors(organization):
 def connection_state(user, now=None):
     """The employee's PC, as "connected", "waiting" (registered, agent not seen lately) or "not_connected"."""
     now = now or timezone.now()
-    devices = Device.objects.filter(user=user, is_active=True)
+    devices = Device.objects.filter(organization=user.organization, user=user, is_active=True)
     cutoff = now - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)
     if devices.filter(last_seen_at__gte=cutoff).exists():
         return "connected"
@@ -267,7 +268,12 @@ def sync_status(user, now=None):
 
     States: "not_connected", "offline", "uploading", "up_to_date" (see sync_state).
     """
-    device = Device.objects.filter(user=user, is_active=True).order_by("-last_seen_at").first()
+    # The same PC the People list reads: this organization's, seen most recently, never-seen ones last.
+    device = (
+        Device.objects.filter(organization=user.organization, user=user, is_active=True)
+        .order_by(F("last_seen_at").desc(nulls_last=True), "-registered_at")
+        .first()
+    )
     if device is None:
         return {"state": "not_connected"}
     state = sync_state(device, now)

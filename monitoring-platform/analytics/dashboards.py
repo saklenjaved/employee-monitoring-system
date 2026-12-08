@@ -16,13 +16,13 @@ from accounts.permissions import role_required
 from audit.services import entries_about, record_event
 from accounts.models import Role
 from monitoring.models import MonitoringPolicy
-from monitoring.services import get_policy, report_zone, zone_context
+from monitoring.services import report_zone, zone_context
 from accounts.pin import has_pin
 from devices.pairing import awaiting_first_contact, open_window_for, waiting_pcs_for
 from devices.services import connection_state, sync_status
 from devices.start import monitoring_status
 from screenshots.services import can_view_screenshots, visible_screenshots
-from workforce.services import visible_employees, visible_teams
+from workforce.services import is_pending_activation, visible_employees, visible_teams
 
 from .forms import DateRangeForm
 from .services import (
@@ -35,6 +35,7 @@ from .services import (
     command_center,
     daily_trend,
     employee_live,
+    live_employee_rows,
     employees_to_connect,
     live_status,
     monitoring_360_rows,
@@ -137,8 +138,11 @@ RECENT_SCREENSHOTS = 12
 
 
 def _monitoring_window(organization):
-    """The organization's monitoring days and hours, for display. The default policy is created on first use."""
-    policy = get_policy(organization)
+    """The organization's monitoring days and hours, for display.
+
+    Read only: a page view never creates a policy row. Without one, the defaults are shown.
+    """
+    policy = MonitoringPolicy.objects.filter(organization=organization).first() or MonitoringPolicy(organization=organization)
     return {
         "enabled": policy.enabled,
         "days": ", ".join(WEEKDAY_NAMES[day] for day in sorted(policy.days)),
@@ -146,6 +150,11 @@ def _monitoring_window(organization):
         "end": policy.end_time.strftime("%H:%M"),
         "timezone": policy.timezone,
     }
+
+
+def _monitoring_state(viewer, employee):
+    """This person's own monitoring state, worked out the same way as the People list."""
+    return live_employee_rows(viewer, employee_ids=[employee.pk])[0]["monitoring"]
 
 
 @role_required(Role.ADMIN, Role.MANAGER)
@@ -171,6 +180,8 @@ def employee_dashboard(request, pk):
             "own": False,
             "live": employee_live(employee),
             "monitoring_window": _monitoring_window(request.user.organization),
+            "monitoring_state": _monitoring_state(request.user, employee),
+            "pending_activation": is_pending_activation(request.user.organization, employee),
             "can_view_screenshots": can_view,
             "screenshots": shots,
             "screenshot_total": shot_total,
@@ -192,6 +203,7 @@ def employee_live_panel(request, pk):
         "employee": employee,
         "live": employee_live(employee),
         "monitoring_window": _monitoring_window(request.user.organization),
+        "monitoring_state": _monitoring_state(request.user, employee),
         **zone_context(request.user.organization),
     }
     return render(request, "analytics/_employee_live.html", context)
