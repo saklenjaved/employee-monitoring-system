@@ -381,6 +381,17 @@ class ReviewerReportTests(TestCase):
         texts = [row["text"] for row in recent_activity_feed(self.org)]
         self.assertIn("Ada Admin started monitoring for Rob Report", texts)
 
+    def test_a_pc_waiting_for_approval_is_not_counted_as_a_pc_of_the_employee(self):
+        open_setup_window(self.admin, self.emp)
+        PairingRequest.objects.create(
+            organization=self.org, device_name="New PC", os_version="Windows 11", agent_version="0.1.0",
+            expires_at=timezone.now() + timedelta(minutes=5),
+            poll_token_hash=secrets.token_hex(32),
+        )
+        page = self.client.get(reverse("deployment"))
+        self.assertEqual(page.context["summary"]["installed"], 0)
+        self.assertContains(page, '<span class="tile-value">0</span><span class="tile-label">Employees with a PC</span>')
+
     def test_setup_and_monitoring_columns_read_the_same_pc(self):
         laptop = make_pc(self.emp, "Laptop", state="active")
         start_and_confirm(self.emp)

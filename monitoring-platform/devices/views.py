@@ -230,6 +230,7 @@ def _deployment_row(person, device, statuses, link_open, teams, now):
         "name": person.full_name,
         "email": person.email,
         "teams": ", ".join(teams) or "No team",
+        "has_pc": device is not None,
         "device_name": "",
         "last_seen": None,
         "url": reverse("dashboard_employee", args=[person.pk]),
@@ -285,7 +286,7 @@ def _deployment_summary(rows):
     """Card numbers, all from the rows (not from the filtered list)."""
     return {
         "employees": len(rows),
-        "installed": sum(r["install"] == "completed" for r in rows),
+        "installed": sum(r["has_pc"] for r in rows),  # a PC waiting for approval belongs to nobody yet
         "connected": sum(r["stage"] == "connected" for r in rows),
         "pending_setup": sum(
             r["install"] == "completed" and r["monitor_key"] not in ("monitoring_active", "monitoring_paused") for r in rows
