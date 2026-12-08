@@ -127,12 +127,14 @@
   /* The page scrolls down; this box only scrolls sideways, and the name column stays in view. */
   .emp-scroll { overflow-x: auto; max-height: none; }
   .emp-scroll:focus-visible { outline: 3px solid var(--c-primary); outline-offset: 2px; }
-  .live-table th:first-child, .live-table td.live-name { position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 0 var(--c-border); }
+  .live-table th:first-child, .live-table td.live-name { position: sticky; left: 0; z-index: 1; box-shadow: -2px 0 0 var(--c-surface), 1px 0 0 var(--c-border); }
+  /* The left shadow covers the hairline where scrolled cells can show beside the pinned column. */
+  .live-table th:first-child { box-shadow: -2px 0 0 var(--c-bg), 1px 0 0 var(--c-border); }
   /* "anywhere" lets an email-like name wrap, so the pinned column cannot cover the table on a phone. */
   .live-table td.live-name { background: var(--c-surface); white-space: normal; overflow-wrap: anywhere; min-width: 130px; }
   /* Long status words wrap, so the table still fits the page at 1440 px. */
   .live-table td:nth-child(2), .live-table td:nth-child(2) .status { white-space: normal; }
-  .live-table { width: 100%; min-width: 960px; border-collapse: collapse; }
+  .live-table { width: 100%; min-width: 960px; border-collapse: separate; border-spacing: 0; }
   .live-table th { text-align: left; font-size: .78em; text-transform: uppercase; letter-spacing: .04em; color: var(--c-muted); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--c-border); background: var(--c-bg); white-space: nowrap; vertical-align: middle; }
   .live-table td { padding: 12px 14px; border-bottom: 1px solid var(--c-border); vertical-align: middle; font-size: .92em; white-space: nowrap; }
   .live-table tbody tr:last-child td { border-bottom: 0; }

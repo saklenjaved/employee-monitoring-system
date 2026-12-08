@@ -66,6 +66,17 @@
 
 ## Log
 
+### AL-20261208-04 · UX-151: nothing shows beside the pinned name column
+- **Date:** 2026-12-08
+- **Who:** saklen asked / Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-151
+- **Why:** scrolled sideways, bits of text and badges showed in a thin strip left of the pinned name column of the Admin dashboard Employees table.
+- **What:** `templates/analytics/organization.html`: separate borders with zero spacing, and a 2 px cover shadow on the left of the pinned cells in each cell's own background colour. Tests in `analytics/tests/test_admin_dashboard_ux151_pinned_edge.py`.
+- **Decision:** None.
+- **Verification:** `backend-permission-reviewer` and `ui-consistency-auditor`: no finding that blocks. `ui-ux-auditor`: old styles showed fragments (clearest at 1.75 scale), new ones none at scales 1 to 2, 375 and 768 px, light and dark (headless Chromium; no physical screen). Analytics tests passed; the commit hook ran the backend suite.
+- **Follow-ups:** UX-162 (hover tint stops at the name cell) is older and stays open.
+
 ### AL-20261207-47 · UX-131 reviewed and committed
 - **Date:** 2026-12-07
 - **Who:** Irfan asked Claude to finish the checks on UX-131, then commit and push. The agents reviewed; Claude committed.
