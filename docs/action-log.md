@@ -66,6 +66,17 @@
 
 ## Log
 
+### AL-20261208-06 · UX-150: the Admin dashboard Employees table fits or stacks
+- **Date:** 2026-12-08
+- **Who:** saklen asked / Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-150, UX-163
+- **Why:** at 1280 and 768 px columns of the Employees table were out of view and the sideways scrollbar sat below the screen.
+- **What:** `templates/analytics/organization.html`: no 960 px minimum width; one labelled block per person when the box is 910 px or narrower; "Last seen" may wrap; a long program name wraps instead of being cut (UX-163); a focused name stays clear of the top bar; an empty filtered view says nobody is in the group. Tests in `analytics/tests/test_admin_dashboard_ux150_attacks.py`; one UX-71 test updated for the wrapping name.
+- **Decision:** None.
+- **Verification:** `acceptance-verifier` found three failures (cut program name, first link under the top bar, wrong empty message), now fixed. `backend-permission-reviewer`: no tenant, role, audit or privacy finding. `ui-ux-auditor`: widths, wrapping and filtered views passed; it found that a page-wide scroll setting made the page jump, so a margin on the name links replaced it, checked by Tab and Shift+Tab at 1024 px. `ui-consistency-auditor`: the doubled "Show all employees" link was removed. Analytics and common tests passed; the commit hook ran the backend suite. Screen readers not tested.
+- **Follow-ups:** open and not ticketed: share the stacked-row styles with the other tables; "Last seen" takes two lines at 1280 px; "Show all employees" drops the date range. UX-152 (focus under the top bar on other elements) stays open.
+
 ### AL-20261208-04 · UX-151: nothing shows beside the pinned name column
 - **Date:** 2026-12-08
 - **Who:** saklen asked / Claude did the work.

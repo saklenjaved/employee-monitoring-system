@@ -125,7 +125,7 @@
 
   /* Employees table */
   /* The page scrolls down; this box only scrolls sideways, and the name column stays in view. */
-  .emp-scroll { overflow-x: auto; max-height: none; }
+  .emp-scroll { overflow-x: auto; max-height: none; container-type: inline-size; }
   .emp-scroll:focus-visible { outline: 3px solid var(--c-primary); outline-offset: 2px; }
   .live-table th:first-child, .live-table td.live-name { position: sticky; left: 0; z-index: 1; box-shadow: -2px 0 0 var(--c-surface), 1px 0 0 var(--c-border); }
   /* The left shadow covers the hairline where scrolled cells can show beside the pinned column. */
@@ -134,14 +134,35 @@
   .live-table td.live-name { background: var(--c-surface); white-space: normal; overflow-wrap: anywhere; min-width: 130px; }
   /* Long status words wrap, so the table still fits the page at 1440 px. */
   .live-table td:nth-child(2), .live-table td:nth-child(2) .status { white-space: normal; }
-  .live-table { width: 100%; min-width: 960px; border-collapse: separate; border-spacing: 0; }
-  .live-table th { text-align: left; font-size: .78em; text-transform: uppercase; letter-spacing: .04em; color: var(--c-muted); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--c-border); background: var(--c-bg); white-space: nowrap; vertical-align: middle; }
-  .live-table td { padding: 12px 14px; border-bottom: 1px solid var(--c-border); vertical-align: middle; font-size: .92em; white-space: nowrap; }
+  .live-table td:nth-child(2) { min-width: 160px; }
+  /* "Last seen" may wrap too: it is the spare room that keeps the table inside its box at 1280 px. */
+  .live-table td:nth-child(5) { white-space: normal; }
+  /* "separate" keeps scrolled cells from showing beside the pinned column. */
+  .live-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .live-table th { text-align: left; font-size: .78em; text-transform: uppercase; letter-spacing: .04em; color: var(--c-muted); font-weight: 600; padding: 10px 6px; border-bottom: 1px solid var(--c-border); background: var(--c-bg); vertical-align: middle; }
+  .live-table td { padding: 12px 6px; border-bottom: 1px solid var(--c-border); vertical-align: middle; font-size: .92em; white-space: nowrap; }
   .live-table tbody tr:last-child td { border-bottom: 0; }
-  .live-table .live-name a { font-weight: 600; }
+  /* The margin keeps a focused name clear of the 60 px sticky top bar. */
+  .live-table .live-name a { font-weight: 600; scroll-margin-top: 80px; }
   .live-table .live-num { text-align: right; font-variant-numeric: tabular-nums; }
   .live-agent { display: inline-flex; align-items: center; gap: 6px; }
-  .live-window { display: inline-block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+  /* A long program name wraps, so it can be read without a mouse. */
+  .live-window { display: inline-block; max-width: 150px; white-space: normal; overflow-wrap: anywhere; vertical-align: middle; }
+  /* In a box too narrow for eight columns, each person becomes a block, so nothing is off to the side. */
+  @container (max-width: 910px) {
+    .live-table, .live-table tbody, .live-table td { display: block; }
+    .live-table thead { display: none; }
+    .live-table tbody tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); padding: 8px 0; border-bottom: 1px solid var(--c-border); }
+    .live-table tbody tr:last-child { border-bottom: 0; }
+    .live-table td { padding: 4px 8px; border-bottom: 0; white-space: normal; overflow-wrap: anywhere; }
+    .live-table td.live-name, .live-table td[colspan] { grid-column: 1 / -1; position: static; box-shadow: none; }
+    /* A duration stays on one line; a break may only come after its label. */
+    .live-table .live-num { text-align: left; white-space: nowrap; }
+    .live-table td:nth-child(2) { min-width: 0; }
+    .live-table .live-window { max-width: 100%; }
+    .live-table .live-agent { margin-left: 4px; }
+    .live-table td[data-label]::before { content: attr(data-label) ": "; color: var(--c-muted); font-size: .85em; white-space: normal; }
+  }
 
   /* Plain tables (departments) */
   .plain-table { width: 100%; border-collapse: collapse; }
@@ -319,8 +340,8 @@
         {% for row in monitoring_rows %}
           <tr>
             <td class="live-name"><a href="{% url 'dashboard_employee' row.user.pk %}">{{ row.user.full_name }}</a></td>
-            <td>{% include "devices/_monitoring_badge.html" with status=row.live.monitoring %}</td>
-            <td>
+            <td data-label="Monitoring">{% include "devices/_monitoring_badge.html" with status=row.live.monitoring %}</td>
+            <td data-label="Agent">
               <span class="live-agent">
               {% if row.live.state == "up_to_date" %}<span class="dot dot-online" aria-hidden="true"></span>Online
               {% elif row.live.state == "uploading" %}<span class="dot dot-online" aria-hidden="true"></span>Uploading
@@ -328,14 +349,14 @@
               {% else %}<span class="muted">Not connected</span>{% endif %}
               </span>
             </td>
-            <td>{% if row.live.focus_app %}<span class="live-window" title="{{ row.live.focus_app }}">{{ row.live.focus_app }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
-            <td>{{ row.live.last_seen|date:"j M, H:i"|default:"never" }}</td>
-            <td class="live-num">{{ row.app_seconds|duration }}</td>
-            <td class="live-num">{{ row.productive_percent|percent }}</td>
-            <td class="live-num">{{ row.activity_percent|percent }}</td>
+            <td data-label="Current window">{% if row.live.focus_app %}<span class="live-window">{{ row.live.focus_app }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+            <td data-label="Last seen">{{ row.live.last_seen|date:"j M, H:i"|default:"never" }}</td>
+            <td class="live-num" data-label="Application time">{{ row.app_seconds|duration }}</td>
+            <td class="live-num" data-label="Productive">{{ row.productive_percent|percent }}</td>
+            <td class="live-num" data-label="Activity">{{ row.activity_percent|percent }}</td>
           </tr>
         {% empty %}
-          <tr><td colspan="8" class="muted">No employees yet. <a href="{% url 'person_create' %}">Add an employee</a> to start.</td></tr>
+          <tr><td colspan="8" class="muted">{% if monitoring_group %}No employees are in this group right now.{% else %}No employees yet. <a href="{% url 'person_create' %}">Add an employee</a> to start.{% endif %}</td></tr>
         {% endfor %}
         </tbody>
       </table>

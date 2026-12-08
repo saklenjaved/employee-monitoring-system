@@ -166,11 +166,14 @@ class NameColumnTests(ScrollBoxTestCase):
         wrapping = [sel for _, sel, body in rules if "td:nth-child(2)" in sel and "white-space: normal" in body]
         self.assertTrue(any(".status" in sel for sel in wrapping))
 
-    def test_a_long_program_name_is_cut_at_150_px(self):
+    def test_a_long_program_name_wraps_inside_150_px(self):
+        # UX-150 and UX-163: cut with an ellipsis, the full name could only be read with a mouse.
         rules = css_rules(self.html())
         body = " ".join(body for _, sel, body in rules if sel.strip() == ".live-window")
         self.assertRegex(body, r"max-width:\s*150px")
-        self.assertIn("text-overflow: ellipsis", body)
+        self.assertIn("overflow-wrap: anywhere", body)
+        self.assertNotIn("ellipsis", body)
+        self.assertNotIn("nowrap", body)
 
 
 class RowContentTests(ScrollBoxTestCase):
