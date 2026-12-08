@@ -367,7 +367,7 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Website tracking | Stub 🔒 | agent `website_monitor` | Needs a browser decision (Chrome extension is a later phase). | DEC-03 |
 | Screenshots capture and upload | Built | agent `screenshots/`, `screenshots` app | Blur is a placeholder. | DEC-05 |
 | Usage summaries | Partial | `build_summaries` | Must be run or scheduled by hand. | X10 |
-| Organization dashboard | Built | `/dashboard/organization/` | "Needs attention" counts are wrong. Times are labelled IST. PCs waiting for a monitoring start have their own row and a link on the "Monitoring active" tile. | A23, X2 |
+| Organization dashboard | Built | `/dashboard/organization/` | "Needs attention" counts are wrong. Times are labelled IST. PCs waiting for a monitoring start have their own row and a link on the "Monitoring active" tile. Starts not confirmed in time have their own row. | A23, X2 |
 | Team dashboards (Manager) | Built | `/dashboard/teams/`, `/dashboard/teams/<pk>/` | No live roster. | M3, M4, M5 |
 | Employee monitoring page | Partial | `/dashboard/employees/<pk>/` | Not in the nav; Admins reach it from People and the dashboard, Managers from their team page. It shows the person's own monitoring state (the same as People) and their account state. Profile button for Admins only. | A24 |
 | Employee self-view | Built | `/dashboard/me/`, Attendance, Audits | The Audits page text promises more than it shows. | E9 🔒 |

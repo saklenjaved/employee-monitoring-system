@@ -32,7 +32,7 @@ from .pairing import (
     waiting_pcs_for,
 )
 from .models import Device, PairingRequest, SetupWindow
-from .start import give_consent, latest_pc_statuses, monitoring_statuses, ready_to_start_ids, request_start
+from .start import give_consent, latest_pc_statuses, monitoring_statuses, ready_to_start_ids, request_start, timed_out_start_ids
 from .services import (
     devices_with_errors,
     issue_registration_code,
@@ -178,6 +178,7 @@ CONNECTION_FILTERS = (
     ("offline", "Device offline"),
     ("failed", "Connection failed"),
     ("ready_to_start", "Ready to start"),  # for monitoring; short so the select does not cut it off
+    ("start_timed_out", "Start timed out"),
 )
 # Connection stages a PC goes through, as (label, what the Admin should know).
 STAGE_LABELS = {
@@ -198,7 +199,8 @@ MONITORING_LABELS = {
     "monitoring_active": ("Monitoring active", "Monitoring is active."),
     "monitoring_paused": ("Monitoring paused", "Paused by the agent (outside monitoring hours or a remote session). It resumes by itself."),
     "device_offline": ("Device offline", "Waiting for the PC to come online."),
-    "error": ("Error", "Monitoring could not start. Check the PC or contact IT."),
+    # Shown only for a connected PC, where "error" means the start ran out (an agent error reads "Connection failed").
+    "error": ("Error", "The start was not confirmed in time. Start monitoring again from the person's page."),
 }
 
 
@@ -321,6 +323,9 @@ def _deployment_rows(admin, query="", connection="", now=None):
         for person in employees
     ]
     summary = _deployment_summary(person_rows)
+    # Counted over every PC, not the one per person above, so a second PC cannot hide a timeout from the hint.
+    all_pcs = list(Device.objects.filter(organization=admin.organization, user__in=employees, is_active=True))
+    summary["timed_out"] = len(timed_out_start_ids(all_pcs, statuses))
     # The table lists PCs. A person with no PC yet is on the People list, with their setup state.
     if connection == "failed":
         rows = _error_rows(admin, now)
@@ -377,11 +382,15 @@ def _pc_rows(admin, employees, now):
     ).values_list("user_id", "team__name"):
         team_names[user_id].append(team_name)
     ready = ready_to_start_ids(devices, statuses)
+    timed_out = timed_out_start_ids(devices, statuses)  # the same rule as the dashboard count
     rows = []
     for device in devices:
         row = _deployment_row(device.user, device, statuses, set(), sorted(team_names[device.user_id]), now)
+        row["start_timed_out"] = device.pk in timed_out
         # The person page starts monitoring for the person, not for one PC. While it is on or starting, there is no button.
-        if statuses[device.pk] == "ready_to_start" and device.pk not in ready:
+        not_ready = statuses[device.pk] == "ready_to_start" and device.pk not in ready
+        old_timeout = statuses[device.pk] == "error" and not device.last_error_code and device.pk not in timed_out
+        if not_ready or old_timeout:
             row["can_start"] = False
             row["next_text"] = "Monitoring is on or starting on this person's other PC."
         rows.append(row)
@@ -416,7 +425,7 @@ def _error_rows(admin, now):
 
 
 def _matches_connection(row, connection):
-    """The connection filter matches a PC's stage, or the PCs ready for Start monitoring.
+    """The connection filter matches a PC's stage, the PCs ready for Start monitoring, or timed-out starts.
 
     "Not connected now" is on the People list.
     """
@@ -424,6 +433,8 @@ def _matches_connection(row, connection):
         return True
     if connection == "ready_to_start":
         return row.get("can_start", False)
+    if connection == "start_timed_out":
+        return row.get("start_timed_out", False)
     return row["stage"] == connection
 
 

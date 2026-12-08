@@ -33,6 +33,50 @@
 
 ## Log
 
+### AL-20261208-23 · UX-224 reviewed: four reviewers, one fix, committed
+- **Date:** 2026-12-08
+- **Who:** saklen asked to run the reviewers and commit / Claude ran them.
+- **Type:** Fix
+- **Ticket:** UX-224, UX-244
+- **Why:** review before commit.
+- **What:** `backend-permission-reviewer`, `ui-ia-auditor`, `ui-consistency-auditor` and `ui-ux-auditor`: no Blocker or Major, no tenant or role gap. Fixed UX-244: the Deployment "What to do next" hint counted one PC per person and could miss a timeout; it now uses `timed_out_start_ids` over every PC (`devices/views.py`). One test added, one made to assert the hint text.
+- **Decision:** none.
+- **Verification:** `manage.py test devices`: 512 tests OK; the whole suite ran in the commit gate. The UI auditor checked 375 px, 1440 px, dark theme, contrast and keyboard. The UX-244 two-PC case was checked by test only. The commit was built on a clean checkout of HEAD, because another session had uncommitted work in the same files; the counts in AL-20261208-20 to -22 are from before that. Agent tests not run: no agent change.
+- **Follow-ups:** open, all P2 or P3: UX-238 to UX-243 and UX-245 to UX-247. UX-246 needs a decision: should a start that ran out on a now offline PC be counted as timed out? UX-105 also affects the new row. Not pushed.
+
+### AL-20261208-22 · UX-224 checked in the running app: passes
+- **Date:** 2026-12-08
+- **Who:** saklen asked for the acceptance-verifier / it checked, Claude recorded the result.
+- **Type:** Investigation
+- **Ticket:** UX-224
+- **Why:** to confirm the row, its link and the filtered list in the app, with the real 10-minute timeout, not only in tests.
+- **What:** no code changed. Checked on a throwaway copy of the demo database, deleted afterwards: two starts through the UI left unconfirmed for 10 minutes.
+- **Decision:** None.
+- **Verification:** passed: the row appears only after the timeout, singular and plural wording, the totals match, the link lists exactly the two PCs, the row clears after Start monitoring again, the new "What to do next" line, the other organization sees nothing, Manager and Employee get 403, dark theme. Not verified: 375 px (checked at about 531 px), a PC with an agent error, a start waiting on an offline PC, a person with a second monitored PC (all covered by tests only).
+- **Follow-ups:** UX-239 (new). Seen and not ticketed: the Employees table row says only "Error"; the "Devices pending setup" tile read 10 with 7 PCs connected (not investigated). The bare 403 page is X4. Not committed.
+
+### AL-20261208-21 · UX-224 adversarial testing: one minor bug, fixed
+- **Date:** 2026-12-08
+- **Who:** saklen asked for the adversarial-tester / it wrote the tests, Claude fixed the bug.
+- **Type:** Fix
+- **Ticket:** UX-224
+- **Why:** to try to break the new row and filter before they are committed.
+- **What:** 23 tests added in `devices/tests/test_ux224_timed_out_start_attacks.py`. Bug: the Deployment page the row links to said "wait for the PCs to connect" about a connected PC. Its "What to do next" line now says to start monitoring again (`devices/views.py`, `templates/devices/deployment.html`).
+- **Decision:** None.
+- **Verification:** commit gate on a temporary index: 1834 backend tests OK, changed lines 100% (21/21). The tester broke the code 16 ways in a scratch copy and each was caught. The new hint line was not rechecked in a browser. Agent tests not run: no agent change.
+- **Follow-ups:** UX-238 now also covers the "Ready to start" case with an offline PC. Not committed.
+
+### AL-20261208-20 · UX-224: a timed-out monitoring start is on the dashboard
+- **Date:** 2026-12-08
+- **Who:** saklen asked / Claude did it.
+- **Type:** Fix
+- **Ticket:** UX-224
+- **Why:** a start the agent never confirmed left the PC on "Error" while Needs attention could read "All clear", so the Admin was not told to start again.
+- **What:** new rule `timed_out_start_ids` (`devices/start.py`) used by the dashboard row and badge (`analytics/services.py`, `templates/analytics/organization.html`) and by a new Deployment filter "Start timed out" (`devices/views.py`). The table text for such a PC now says to start monitoring again. PCs with an agent error stay in the error row; nothing is asked while the person's other PC is monitored or has a start waiting.
+- **Decision:** None.
+- **Verification:** commit gate on a temporary index: 1811 backend tests OK, changed lines 100% (21/21). 12 new tests; removing either exclusion made them fail. Checked in the running app on a copy of the demo database: row, link, filtered list, 375 px, dark theme, and the row clearing after Start monitoring. `backend-permission-reviewer`: no Blocker or Major. Not run: the UI auditors, a real agent. Agent tests not run: no agent change.
+- **Follow-ups:** UX-238 (new). Not committed.
+
 ### AL-20261208-19 · Git ignores Git Bash crash reports
 - **Date:** 2026-12-08
 - **Who:** saklen asked / Claude did it.

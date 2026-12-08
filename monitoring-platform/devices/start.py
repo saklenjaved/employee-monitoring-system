@@ -66,6 +66,22 @@ def ready_to_start_ids(devices, statuses):
     return {d.pk for d in devices if statuses[d.pk] == STATUS_READY and d.user_id not in busy}
 
 
+def timed_out_start_ids(devices, statuses):
+    """The ids of the PCs whose start ran out before the agent confirmed it, so an Admin must start again.
+
+    A PC with an agent error also reads "error"; it is left out because it is counted as a device error.
+    Nothing is asked while the person's other PC is monitored or has a start waiting. Unlike ready_to_start_ids,
+    a start waiting for an offline PC counts too, because the person page shows no Start button then.
+    The dashboard count and the Deployment filter both use this, so they cannot disagree.
+    """
+    busy_statuses = (STATUS_ACTIVE, STATUS_PAUSED, STATUS_STARTING, STATUS_REQUESTED)
+    busy = {d.user_id for d in devices if statuses[d.pk] in busy_statuses}
+    return {
+        d.pk for d in devices
+        if statuses[d.pk] == STATUS_ERROR and not d.last_error_code and d.user_id not in busy
+    }
+
+
 def _pc_for(user):
     """The employee's most recently seen working device, or None."""
     return (

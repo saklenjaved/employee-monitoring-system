@@ -86,7 +86,7 @@
       {% endfor %}
     </ol>
     <div class="dep-foot">
-      <p class="dep-help"><strong>What to do next:</strong> {% if summary.needs_link %}send a setup link to each person marked <em>Not set up</em> on the <a href="{% url 'person_list' %}">People page</a>.{% elif summary.waiting_approval %}ask the employees waiting for approval to open their dashboard and approve the PC.{% elif summary.ready %}open each connected PC's person page and click <em>Start monitoring</em>.{% elif summary.monitoring_active == summary.employees and summary.employees %}nothing. Every employee is monitored.{% else %}wait for the PCs to connect, then check the table.{% endif %}</p>
+      <p class="dep-help"><strong>What to do next:</strong> {% if summary.needs_link %}send a setup link to each person marked <em>Not set up</em> on the <a href="{% url 'person_list' %}">People page</a>.{% elif summary.waiting_approval %}ask the employees waiting for approval to open their dashboard and approve the PC.{% elif summary.timed_out %}a start was not confirmed in time. Open that person's page and click <em>Start monitoring</em> again.{% elif summary.ready %}open each connected PC's person page and click <em>Start monitoring</em>.{% elif summary.monitoring_active == summary.employees and summary.employees %}nothing. Every employee is monitored.{% else %}wait for the PCs to connect, then check the table.{% endif %}</p>
     </div>
   </div>
 
