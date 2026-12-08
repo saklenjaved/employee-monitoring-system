@@ -142,11 +142,10 @@ class LabelTests(FigureTestCase):
             with self.subTest(params=params):
                 self.assertEqual(self.dashboard_cards(params=params)["Monitoring active"][0], 1)
 
-    def test_card_counts_every_employee_even_past_the_live_table_limit(self):
+    def test_card_counts_every_monitored_employee(self):
         pc(self.ann, seen=timezone.now())
         pc(self.bob, seen=timezone.now())
-        with mock.patch("analytics.services.LIVE_ROW_LIMIT", 1):
-            self.assert_monitoring_active(2)
+        self.assert_monitoring_active(2)
 
 
 class WhichPcDecidesTests(FigureTestCase):

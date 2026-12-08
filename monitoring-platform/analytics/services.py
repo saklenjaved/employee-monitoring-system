@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 from datetime import datetime, time, timedelta
 
 from django.conf import settings
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncDate
 from django.core.paginator import Paginator
 from django.utils import timezone
@@ -407,7 +407,6 @@ def employees_to_connect(viewer):
     return {"count": waiting.count(), "people": list(waiting[:EMPLOYEES_TO_CONNECT_LIMIT])}
 
 
-LIVE_ROW_LIMIT = 200  # employees shown in the live table; the rest are on the People page
 RECENT_ACTIVITY_LIMIT = 20  # application samples in the "recent activity" feed on an employee's page
 
 
@@ -508,21 +507,17 @@ def employee_live(employee, now=None):
 def live_employee_rows(viewer, now=None, employee_ids=None):
     """One row per visible employee: connection state, focused app and window, and queued items.
 
+    Every employee gets a row: the pages that use this treat a missing row as "Not connected".
+
     The focus is shown only while the PC is online. An offline PC's last focus is not current, so it is hidden.
     """
     now = now or timezone.now()
     visible = visible_employees(viewer)
     if employee_ids is not None:
         visible = visible.filter(pk__in=employee_ids)
-    employees = list(visible.order_by("full_name")[:LIVE_ROW_LIMIT])
-    latest = {}
-    devices = Device.objects.filter(
-        organization=viewer.organization, user_id__in=[e.pk for e in employees], is_active=True
-    ).order_by(F("last_seen_at").desc(nulls_last=True))
-    for device in devices:
-        latest.setdefault(device.user_id, device)
-    # The real monitoring state of each PC (confirmed start and collecting), not only whether it is online.
-    monitoring = monitoring_statuses(latest.values(), now)
+    employees = list(visible.order_by("full_name"))
+    # The real monitoring state (confirmed start and collecting), not only whether the PC is online.
+    latest, monitoring = latest_pc_statuses(viewer.organization, [e.pk for e in employees], now)
     rows = []
     for employee in employees:
         device = latest.get(employee.pk)

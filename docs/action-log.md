@@ -110,6 +110,50 @@
 
 ## Log
 
+### AL-20261208-16 · UX-148 reviewed and committed
+- **Date:** 2026-12-08
+- **Who:** saklen asked for the reviewers and a commit / Claude did it.
+- **Type:** Review
+- **Ticket:** UX-148
+- **Why:** to commit UX-148 without the other tickets' unfinished work in the same tree.
+- **What:** built the commit on a clean checkout of HEAD. `backend-permission-reviewer` found no tenant, role, audit or privacy problem and two Major test breaks, both fixed: a test still patched `LIVE_ROW_LIMIT`, and a new test expected the "Not started" label of another uncommitted change. Removed the unused `F` import. UX-148's earlier entries are numbered -13 to -15, because -09 and -10 were already used.
+- **Decision:** None.
+- **Verification:** commit gate on the clean checkout: 1658 backend tests, OK; changed-line coverage 100% (3/3). The counts in AL-20261208-13 and -14 are from the shared working tree, not this commit. Agent tests not run: no agent change.
+- **Follow-ups:** the change that renames the badge to "Not started" must update that line in `test_admin_dashboard_ux148_attacks.py`. Not pushed.
+
+### AL-20261208-15 · UX-148 checked in the running app: passes
+- **Date:** 2026-12-08
+- **Who:** saklen asked for the acceptance-verifier / Claude ran it.
+- **Type:** Investigation
+- **Ticket:** UX-148
+- **Why:** AL-20261208-13 had checked the fix only through rendered-page tests.
+- **What:** no code changed. The check used a throwaway copy of the demo database with 230 added fictional employees (236 in Contoso), deleted afterwards.
+- **Decision:** None.
+- **Verification:** both Acceptance lines pass. All 236 rows matched their PCs; the active, paused and inactive views held 3, 1 and 232 people; the other organization, Manager, Employee and signed-out requests got no data. Not checked: CSV export, PostgreSQL, thousands of employees, 375 px, dark theme.
+- **Follow-ups:** no template links to the `?group=` views, so they open only by URL (no ticket). `demo.sqlite3` holds a "test" organization whose Admin email looks real; demo data should be fictional.
+
+### AL-20261208-14 · UX-148 adversarial testing: no bugs found
+- **Date:** 2026-12-08
+- **Who:** saklen asked for the adversarial-tester / Claude ran it.
+- **Type:** Investigation
+- **Ticket:** UX-148
+- **Why:** to try to break the fix before it is committed.
+- **What:** 17 tests added in `analytics/tests/test_admin_dashboard_ux148_attacks.py` (450 and 1200 employees, every monitoring state past the 200th name, group views, CSV export, tenant and role attacks, query count). No application code changed.
+- **Decision:** None.
+- **Verification:** the 27 UX-148 tests pass, rerun after the tester finished. The tester's full backend run: 1780 tests, OK, so the 2 failures and 1 error in AL-20261208-13 did not recur. It showed the new tests fail when the 200 limit is put back. Not checked: a running app, PostgreSQL, render time for thousands of employees, the commit gate.
+- **Follow-ups:** Not committed.
+
+### AL-20261208-13 · UX-148: every employee on the Admin dashboard shows their real PC state
+- **Date:** 2026-12-08
+- **Who:** saklen asked for UX-148 / Claude verified and finished it.
+- **Type:** Fix
+- **Ticket:** UX-148
+- **Why:** PC state was read for the first 200 names only, so an Admin was told that monitored PCs from the 201st name on were not connected, and the active and inactive views listed the wrong people.
+- **What:** `analytics/services.py`: `LIVE_ROW_LIMIT` removed; `live_employee_rows` reads every visible employee through `latest_pc_statuses`. The fix and 7 tests were already in the working tree without a log entry. Added 3 tests to `analytics/tests/test_admin_dashboard_over_200_employees.py` (second PC, query count, organization and team scope).
+- **Decision:** No paging was added, as the ticket says.
+- **Verification:** the 10 UX-148 tests pass (202 employees, rendered table). Full backend suite before the last test was added: 1752 tests, 2 failures and 1 error, in `test_dashboard_deployment_figure_attacks`, `test_people_setup_state` and `test_ux60_attacks`, which cover other uncommitted work. `backend-permission-reviewer`: no Blocker or Major. Not checked in a running app: it needs more than 200 employees in the demo database.
+- **Follow-ups:** Not committed. UX-193 (the 10-second refresh builds rows it does not show).
+
 ### AL-20261208-06 · UX-150: the Admin dashboard Employees table fits or stacks
 - **Date:** 2026-12-08
 - **Who:** saklen asked / Claude did the work.
