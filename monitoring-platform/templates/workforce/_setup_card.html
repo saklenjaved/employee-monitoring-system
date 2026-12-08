@@ -34,7 +34,7 @@
       <button type="submit"{% if link_open %} class="secondary"{% endif %}>{% if link_open %}Resend link{% else %}Send setup link{% endif %}</button>
     </form>
   {% endif %}
-  {% if person.is_active and has_pc and monitoring != "monitoring_active" and monitoring != "starting" and monitoring != "monitoring_paused" %}
+  {% if person.is_active and has_pc and monitoring != "monitoring_active" and monitoring != "starting" and monitoring != "start_requested" and monitoring != "monitoring_paused" %}
     <form method="post" action="{% url 'admin_monitoring_start' person.pk %}" data-confirm-title="Start monitoring?" data-confirm-label="Start monitoring" data-confirm="Monitoring starts on the PC of {{ person.full_name }} without asking them. Their dashboard shows that it is on. The PC must check in within 10 minutes. To stop it before the monitoring time ends, revoke the PC.">
       {% csrf_token %}
       <p class="help">Their PC is installed and registered. Monitoring starts without asking the employee. Their dashboard shows when it is on.</p>

@@ -381,6 +381,12 @@ class ReviewerReportTests(TestCase):
         texts = [row["text"] for row in recent_activity_feed(self.org)]
         self.assertIn("Ada Admin started monitoring for Rob Report", texts)
 
+    def test_a_start_waiting_for_an_offline_pc_offers_no_second_start(self):
+        make_pc(self.emp, seen_seconds_ago=3600)
+        request_start(self.emp)
+        page = self.client.get(reverse("person_setup_status", args=[self.emp.pk]))
+        self.assertNotContains(page, reverse("admin_monitoring_start", args=[self.emp.pk]))
+
     def test_a_pc_waiting_for_approval_is_not_counted_as_a_pc_of_the_employee(self):
         open_setup_window(self.admin, self.emp)
         PairingRequest.objects.create(
