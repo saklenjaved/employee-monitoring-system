@@ -123,6 +123,12 @@ def remove_exclusion(actor, exclusion):
         )
 
 
+def remove_user_exclusions(actor, organization, user):
+    """Remove an employee's own exclusions in one organization, each one audited. Used when they transfer out."""
+    for exclusion in ScreenshotExclusion.objects.filter(organization=organization, user=user):
+        remove_exclusion(actor, exclusion)
+
+
 def is_excluded(user):
     """True if the employee, or any team they are in, is excluded from screenshots."""
     team_ids = UserTeam.objects.filter(user=user, organization=user.organization).values("team_id")

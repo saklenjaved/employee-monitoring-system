@@ -12,6 +12,7 @@ from accounts.services import assign_role, awaiting_role_membership, end_members
 from accounts.transfers import DONE_MESSAGE, check_transfer_code, finish_transfer
 from audit.services import record_event
 from devices.services import revoke_devices_for
+from screenshots.services import remove_user_exclusions
 
 from .models import EmployeeProfile, UserTeam
 
@@ -65,6 +66,8 @@ def complete_transfer(request, email, code):
             return None, DONE_MESSAGE
         actor = transfer.requested_by or transfer.user
         revoked, team_links = _close_access(actor, source.organization, transfer.user)
+        # A person who moved out must not stay on the old organization's screenshot exclusions (UX-135).
+        remove_user_exclusions(actor, source.organization, transfer.user)
         record_event(
             actor,
             "membership.access_closed",
