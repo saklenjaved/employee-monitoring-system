@@ -25,7 +25,7 @@ from .test_ready_to_start_attacks import ready, start
 
 ROW_TEXT = re.compile(r"(\d+) PCs? installed, waiting for monitoring to start\.")
 TILE_LINK = re.compile(r'<a class="kpi-link"[^>]*href="([^"]+)">(\d+) PCs? waiting to start</a>')
-ROW_LINK = re.compile(r'waiting for monitoring to start\.</span><a class="go" href="([^"]+)"')
+ROW_LINK = re.compile(r'waiting for monitoring to start\.</span><a [^>]*class="go" href="([^"]+)"')
 FILTER = "ready_to_start"
 
 
@@ -79,7 +79,7 @@ class FiguresAgreeTests(Ux140Base):
             self.assertEqual(sorted(r["device_name"] for r in followed.context["rows"]), ["R1", "R2", "R3"])
             self.assertContains(followed, f'id="{href.split("#")[1]}"')
 
-    def test_the_badge_goes_up_by_exactly_the_number_of_waiting_pcs(self):
+    def test_the_waiting_pcs_add_exactly_one_row_to_the_badge(self):
         # The same people without and with a start already confirmed: only the waiting PCs differ.
         devices = [ready(self.signed_in("Rita Ready"), "R1"), ready(self.signed_in("Ravi Ready"), "R2")]
         waiting = self.page().context["live"]["attention_count"]
@@ -87,7 +87,7 @@ class FiguresAgreeTests(Ux140Base):
             start(device, MonitoringStart.Status.CONFIRMED, agent_state="active")
         after = self.page()
 
-        self.assertEqual(waiting - after.context["live"]["attention_count"], 2)
+        self.assertEqual(waiting - after.context["live"]["attention_count"], 1)
         self.assertEqual(self.row_number(after), 0)
 
     def test_a_pc_whose_monitoring_time_ran_out_waits_for_a_start_again(self):

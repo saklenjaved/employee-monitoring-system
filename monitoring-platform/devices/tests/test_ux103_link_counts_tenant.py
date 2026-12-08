@@ -217,7 +217,7 @@ class Ux103DashboardLinkTests(Ux103FixtureMixin, TestCase):
         box_open = page.index('<details class="attn-details" open>')
         box_close = page.index("</details>", box_open)
         sentence = page.index("5 active employees with no connected PC.")
-        link = page.index("Show people", box_open)
+        link = page.index('?connection=not_connected">Show people', box_open)  # UX-59: two rows say "Show people"
         self.assertLess(box_open, sentence)
         self.assertLess(sentence, link)
         self.assertLess(link, box_close)
@@ -234,7 +234,7 @@ class Ux103DashboardLinkTests(Ux103FixtureMixin, TestCase):
         make_pc(person, seconds_ago(0))
         count, response = self.dashboard_count(solo_admin)
         self.assertEqual(count, 0)
-        self.assertNotContains(response, "Show people")
+        self.assertNotContains(response, "?connection=not_connected")  # UX-59: "Show people" is on two rows
         self.assertNotContains(response, "with no connected PC")
 
     def test_the_filter_for_an_org_with_nobody_waiting_shows_the_empty_message(self):

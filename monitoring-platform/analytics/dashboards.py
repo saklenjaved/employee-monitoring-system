@@ -402,6 +402,6 @@ def organization_trend(request):
 
 @role_required(Role.ADMIN)
 def organization_live(request):
-    """The auto-refreshing tiles on the Admin dashboard (an HTMX partial)."""
+    """The auto-refreshing tiles and "Needs attention" figures on the Admin dashboard (an HTMX partial)."""
     organization = request.user.organization
-    return render(request, "analytics/_live.html", {"live": live_status(request.user), **zone_context(organization)})
+    return render(request, "analytics/_live_refresh.html", {"live": live_status(request.user), **zone_context(organization)})

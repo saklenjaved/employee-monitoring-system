@@ -1,0 +1,6 @@
+{% comment %}Shared by the dashboard page and its live refresh (UX-105).{% endcomment %}
+{% if live.attention_count %}
+  <a class="notif" id="attn-notif" href="#attention-title" aria-label="Attention: {{ live.attention_count }} item{{ live.attention_count|pluralize }} in the Needs attention list">
+    <span aria-hidden="true">Attention</span><span class="notif-count">{{ live.attention_count }}</span>
+  </a>
+{% endif %}

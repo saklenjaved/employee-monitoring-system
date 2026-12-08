@@ -72,7 +72,7 @@ class AttentionAfterTheBarTests(DashboardTestCase):
         self.assertIn("Nothing needs your attention right now.", attention(page))
         self.assertNotContains(page, 'class="notif"')
 
-    def test_an_offline_pc_alone_is_counted_and_its_link_reaches_a_table_that_shows_it(self):
+    def test_an_offline_pc_alone_is_counted_and_its_link_opens_a_list_that_shows_it(self):
         self.go_offline(self.e1)
         page = self.page()
         self.assert_no_bar(page)
@@ -81,10 +81,11 @@ class AttentionAfterTheBarTests(DashboardTestCase):
         self.assertIn("1 device disconnected.", attention(page))
         self.assertNotIn("reported an error", attention(page))
         self.assertNotIn("Nothing needs your attention", attention(page))
-        self.assertIn('href="#employee-monitoring">Investigate</a>', attention(page))
-        table = page.content.decode().split('id="employee-monitoring"')[1].split("</section>")[0]
+        link = reverse("deployment") + "?connection=offline#employees"
+        self.assertIn(f'href="{link}">Show PCs</a>', attention(page))
+        table = self.client.get(link).content.decode().split('class="dep-table"')[1].split("</table>")[0]
         erin = table.split("Erin One")[1].split("</tr>")[0]
-        self.assertIn("Offline", erin)
+        self.assertIn("Device offline", erin)
 
     def test_a_device_error_alone_is_listed_and_its_link_opens_that_employee_only(self):
         self.report_error(self.e1)

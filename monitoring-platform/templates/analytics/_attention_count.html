@@ -1,0 +1,2 @@
+{% comment %}Shared by the dashboard page and its live refresh (UX-105).{% endcomment %}
+<span class="attn-count{% if live.attention_count %} has{% endif %}">{% if live.attention_count %}{{ live.attention_count }} open{% else %}All clear{% endif %}</span>

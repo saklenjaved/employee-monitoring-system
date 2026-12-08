@@ -33,6 +33,83 @@
 
 ## Log
 
+### AL-20261209-09 · UX-58, UX-59, UX-105 reviewed by four reviewers and committed
+- **Date:** 2026-12-09
+- **Who:** saklen asked to run the reviewers and commit / Claude ran them.
+- **Type:** Release
+- **Ticket:** UX-58, UX-59, UX-105, UX-109
+- **Why:** review before commit. The three tickets share files, so they go in one commit.
+- **What:** `backend-permission-reviewer`, `ui-ia-auditor`, `ui-consistency-auditor` and `ui-ux-auditor`. No Blocker, no Major introduced by this work, no tenant, role or audit gap. Fixed the two permission-review notes: a code comment named the wrong template, and the architecture file now says which PCs the offline and failed filters list. UX-109 is closed: both of its sentences are fixed by this work.
+- **Decision:** Claude left the older Major findings to their own tickets (A23, UX-254, UX-86, X9).
+- **Verification:** commit gate run by the pre-commit hook. The UX auditor saw the figures and rows agree in the running app, also after data changed under the refresh.
+- **Follow-ups:** new, all minor: UX-260 to UX-262, UX-270, UX-271, UX-274, UX-275, UX-280 to UX-282.
+
+### AL-20261209-08 · UX-59: the unclassified row's link and grammar
+- **Date:** 2026-12-09
+- **Who:** saklen asked to fix both / Claude did it.
+- **Type:** Fix
+- **Ticket:** UX-59
+- **Why:** the one failing line in AL-20261209-07: "Classify" did not name the page it opens. The sentence was also ungrammatical.
+- **What:** the link is now "Show unclassified items", and the row reads "1 unclassified app or website needs…" / "4 unclassified apps or websites need…" (`templates/analytics/_attention_list.html`). Four tests that matched the old words were updated and one checks the new label against the page heading.
+- **Decision:** saklen approved the label.
+- **Verification:** backend suite 1961 tests OK. Seen at 375 px, light theme, on a throwaway demo copy: the row and link fit, no sideways scroll. Singular wording checked by test only. Not run: commit gate, UI auditors.
+- **Follow-ups:** none new. Not committed.
+
+### AL-20261209-07 · UX-59 checked in the running app by the acceptance-verifier
+- **Date:** 2026-12-09
+- **Who:** saklen asked / the acceptance-verifier ran it.
+- **Type:** Investigation
+- **Ticket:** UX-59
+- **Why:** to check every "Needs attention" link against the ticket's Fix line in the running app.
+- **What:** two demo organizations on a throwaway copy of the demo database. No code changed.
+- **Decision:** None.
+- **Verification:** 6 rows pass. Not verified in the app: "waiting for an employee to approve" and "reported an error" (no agent to create them). One judgement call: the "Classify" link opens the page "Unclassified items". No other organization's records seen; Manager and Employee got 403. The dashboard template was changed by other work during the run (AL-20261209-06).
+- **Follow-ups:** none created. Seen, not ticketed here: "4 unclassified app or websites" grammar, developer text on Deployment, accounts outside `.demo` in the local `demo.sqlite3`.
+
+### AL-20261209-06 · UX-105: the attention badge and list refresh with the tiles
+- **Date:** 2026-12-09
+- **Who:** saklen asked to solve the failed check / Claude did it.
+- **Type:** Fix
+- **Ticket:** UX-105 (closes the failed line of AL-20261209-05)
+- **Why:** only the tiles refreshed, so after a change the tile and the badge, "n open" and list showed different figures until a reload.
+- **What:** the 10 second response (`analytics/_live_refresh.html`) also replaces the insides of the badge, the "n open" label and the list, from partials shared with the page (`_attention_badge.html`, `_attention_count.html`, `_attention_list.html`). The panel itself is not replaced, so it stays open or closed. Each replaced link has an id, so keyboard focus returns to it. Four test patterns allow that id. 6 tests in `analytics/tests/test_ux105_live_attention.py`.
+- **Decision:** None.
+- **Verification:** the new tests failed with the tiles-only response and pass with the fix. Commit gate on a temporary index: 1961 tests OK, changed lines 100% (21/21). Running app, no reload: 4, 5, 4, 5 rows with badge, "n open" and tile matching each time; focus stayed on a row link; a closed panel stayed closed; no sideways scroll at 375 px. Dark theme, reviewer and auditor agents not run.
+- **Follow-ups:** UX-76 (announcing the refresh to screen readers) stays open and now covers the list too. Not committed.
+
+### AL-20261209-05 · UX-58 checked in the running app: the panel does not follow the live refresh (UX-105)
+- **Date:** 2026-12-09
+- **Who:** saklen asked for the acceptance-verifier / it checked.
+- **Type:** Investigation
+- **Ticket:** UX-58, UX-105
+- **Why:** to check the row count in the running app before a commit.
+- **What:** no code changed. When data changes while the dashboard is open, the "Attention required" tile refreshes but the header badge, "n open" and the list stay as first drawn until a reload. This is open ticket UX-105 and is older than UX-58. It also corrects AL-20261209-01: "tile still 5 after the live refresh" was seen with unchanged data only.
+- **Decision:** None yet.
+- **Verification:** passed: the figures equal the rows on page load, each row keeps its own count, all clear, Manager and Employee refused, 375 px and dark theme. Failed: agreement after a refresh with changed data. Not seen in the app: the waiting-approval, PC-error and timed-out-start rows.
+- **Follow-ups:** UX-105 open. UX-86 (badge contrast) already ticketed. Noted, not ticketed: the row reads "unclassified app or websites".
+
+### AL-20261209-04 · UX-59: the "not signed in" row opens only those people
+- **Date:** 2026-12-09
+- **Who:** saklen asked to fix both gaps / Claude did it.
+- **Type:** Fix
+- **Ticket:** UX-59
+- **Why:** the second adversarial run showed the row still failed the ticket: "Open Employees" opened the page called "People", unfiltered.
+- **What:** the link is now "Show people" and opens People filtered by a new "Sign-in: Not signed in yet" filter (`?sign_in=never`; `workforce/views.py`, `templates/analytics/organization.html`), with the same rule as the row's count. New tests: `workforce/tests/test_not_signed_in_filter.py`. Older tests that expected "Open Employees", or treated "Show people" as one row only, were updated. Adds to AL-20261208-25.
+- **Decision:** saklen approved the label and the filter. The filter follows today's count; what the row should count stays open (A23).
+- **Verification:** backend suite 1955 tests OK. In the running app as the Contoso demo Admin, on a throwaway copy of the demo database: the row said 2 and the list showed the same 2; no sideways scroll at 375 px; dark theme looked at. `backend-permission-reviewer`: no Blocker or Major. Not run: commit gate, UI auditors.
+- **Follow-ups:** the reviewer notes the row says "(invitation pending)" but pending invitations are inactive and so not counted; that wording belongs to A23. Not committed.
+
+### AL-20261209-03 · UX-58 adversarial testing: one narrow bug, fixed
+- **Date:** 2026-12-09
+- **Who:** saklen asked for the adversarial-tester / it wrote the tests, Claude fixed the bug.
+- **Type:** Fix
+- **Ticket:** UX-58
+- **Why:** to try to break the row count. The "disconnected" and "reported an error" rows ran their own queries after the count's, so a PC changing state while the page was built could show "All clear" above a row, or "1 open" above none.
+- **What:** those two rows and the "All clear" test now read the same values as the count (`live.agents.offline`, new `live.error_count`; `analytics/services.py`, `templates/analytics/organization.html`). 11 tests in `analytics/tests/test_ux58_adversarial.py`, which imports from `test_ux58_attention_rows.py`, so commit them together.
+- **Decision:** None.
+- **Verification:** the 3 tests for the bug failed before the fix and pass after it. Backend suite: 1955 tests, 2 failures, both in `devices/tests/test_ux103_link_counts_tenant.py`: they look for the first "Show people", which UX-59 work in progress now also puts on the "not signed in" row. Commit gate not run. Not rechecked in a browser after this fix.
+- **Follow-ups:** none new. UX-105 and UX-219 stay open. Not committed.
+
 ### AL-20261209-02 · UX-57 reviewed by four reviewers and committed
 - **Date:** 2026-12-09
 - **Who:** saklen asked to run the reviewers and commit / Claude ran them.
@@ -44,6 +121,17 @@
 - **Verification:** UI auditor in the running app: tile counts match their lists (online 9, monitored 4, employees 10), "Show the list" clears the top bar and opens a closed panel, focus survives the live refresh. The commit was built on a clean checkout of HEAD, because another session had uncommitted UX-58 and UX-59 work in the same files; the commit gate ran there.
 - **Follow-ups:** open: UX-248 to UX-255. Not pushed.
 
+### AL-20261209-01 · UX-58: the attention figures count the rows of "Needs attention"
+- **Date:** 2026-12-09
+- **Who:** saklen asked / Claude did it.
+- **Type:** Fix
+- **Ticket:** UX-58
+- **Why:** the header badge, "n open" and the "Attention required" tile added up the people, PCs and apps inside the rows, so the figure did not match the list below it.
+- **What:** `analytics/services.py` `live_status`: `attention_count` is the number of rows with something in them. Each row still shows its own item count. The header badge's spoken name now says what it counts (`templates/analytics/organization.html`). Tests in `analytics/tests/test_ux58_attention_rows.py` (found set aside as `.pending`, restored). Old expectations of item totals updated in five test files.
+- **Decision:** None by the owner. Claude took the ticket's first option (count the rows).
+- **Verification:** the 17 UX-58 tests failed before the change and pass after it. Backend suite: 1936 tests, 2 failures, both in `test_ux59_attention_links_adversarial.py` (`NotSignedInRowTests`, another session's file, about the "Open Employees" link, failing the same way before and after the count change). Running app, throwaway demo database, Northwind Admin: 5 rows, badge 5, "5 open", tile 5, tile still 5 after the live refresh, no sideways scroll at 375 px. Commit gate, reviewer and auditor agents not run.
+- **Follow-ups:** UX-219 (one offline PC opens two rows) and A23 stay open. Not committed.
+
 ### AL-20261208-26 · UX-57 checked in the running app: one failure, fixed
 - **Date:** 2026-12-08
 - **Who:** saklen asked for the acceptance-verifier / it checked, Claude fixed the failure.
@@ -54,6 +142,17 @@
 - **Decision:** None.
 - **Verification:** verifier: employees, PCs online and denied access passed; monitored count above zero not verified by it (seen by Claude earlier, 3 and 3, AL-20261208-24). After the fix, in the browser at desktop and 375 px: heading 80 px from the top, below the 60 px bar, and a collapsed panel opens. No automated test for the scroll and the script. Backend suite rerun after the fix; commit gate not run.
 - **Follow-ups:** none new. Two entries carry the ID AL-20261208-25 (UX-57 and UX-59, written by two sessions). Not committed.
+
+### AL-20261208-25 · UX-59: the "disconnected" row opens the offline PCs
+- **Date:** 2026-12-08
+- **Who:** saklen asked / Claude did it.
+- **Type:** Fix
+- **Ticket:** UX-59
+- **Why:** the "n devices disconnected" row had an "Investigate" link that only scrolled to the dashboard's Employees table, so the Admin had to find the PCs by hand.
+- **What:** the link is now "Show PCs" and opens Deployment filtered to "Device offline". That filter now lists every offline active PC of the organization, whoever owns it (the same rule as "Connection failed"), through one shared `devices.services.offline_devices`, which the count also uses. The ticket's other example ("Show employees") was already fixed by UX-103. New tests: `devices/tests/test_offline_pc_list.py`; older tests that expected "Investigate" updated.
+- **Decision:** None by the owner. Claude chose to widen the list rather than narrow the count, as in UX-102.
+- **Verification:** backend suite 1882 tests OK. New tests fail when the filter or the organization scope is deliberately broken. Seen in the running app as the Contoso demo Admin: count 2, list 2, no sideways scroll at 375 px. Dark theme and the UI auditors not run.
+- **Follow-ups:** UX-219 (an offline PC is also counted under "no connected PC") is still open.
 
 ### AL-20261208-25 · UX-57 adversarial testing: no bug, one weak test fixed
 - **Date:** 2026-12-08

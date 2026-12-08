@@ -63,8 +63,8 @@ class AdminDashboardUx56Tests(TestCase):
         widgets = len(re.findall(r'<div class="card">', page)) + page.count('class="attn-details"') + page.count('id="live-panel"')
         self.assertLessEqual(widgets, 6)
 
-    def test_investigate_link_opens_the_employees_table_on_this_page(self):
-        # An offline PC makes the "Investigate" row appear. The Employees table it points to stays on the dashboard.
+    def test_offline_row_links_to_the_offline_pc_list(self):
+        # An offline PC makes the "disconnected" row appear. The Employees table stays on the dashboard.
         secret = secrets.token_hex(32)
         employee = make_user("emp@a.test", Role.EMPLOYEE, self.org, "Ena Offline")
         Device.objects.create(
@@ -79,5 +79,5 @@ class AdminDashboardUx56Tests(TestCase):
             is_active=True,
         )
         page = self.page()
-        self.assertIn('href="#employee-monitoring">Investigate</a>', page)
+        self.assertIn(f'href="{reverse("deployment")}?connection=offline#employees">Show PCs</a>', page)
         self.assertIn('id="employee-monitoring"', page)

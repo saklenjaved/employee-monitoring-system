@@ -155,7 +155,7 @@
     <table class="dep-table">
       <thead>
         <tr>
-          <th scope="col">{% if connection == "failed" %}Person{% else %}Employee{% endif %}</th>
+          <th scope="col">{% if connection == "failed" or connection == "offline" %}Person{% else %}Employee{% endif %}</th>
           <th scope="col">PC</th>
           <th scope="col">Connection</th>
           <th scope="col">Monitoring</th>
@@ -165,7 +165,7 @@
       <tbody>
         {% for row in rows %}
           <tr>
-            <td data-label="{% if connection == 'failed' %}Person{% else %}Employee{% endif %}">{% if row.url %}<a href="{{ row.url }}">{{ row.name }}</a>{% else %}{{ row.name }}{% endif %}<span class="dep-small">{{ row.email }}</span></td>
+            <td data-label="{% if connection == 'failed' or connection == 'offline' %}Person{% else %}Employee{% endif %}">{% if row.url %}<a href="{{ row.url }}">{{ row.name }}</a>{% else %}{{ row.name }}{% endif %}<span class="dep-small">{{ row.email }}</span></td>
             <td data-label="PC">{{ row.device_name }}<span class="dep-small">{% if row.last_seen %}Last seen {{ row.last_seen|date:"j M H:i" }}{% else %}Never seen{% endif %}</span></td>
             <td data-label="Connection"><span class="status {{ row.stage_tone|default:'badge-muted' }}" title="{{ row.stage_help }}">{{ row.stage_label }}</span></td>
             <td data-label="Monitoring"><span class="status {{ row.monitor_tone|default:'badge-muted' }}">{{ row.monitor_label }}</span>{% if row.stage != "failed" %}<span class="dep-small">{{ row.next_text }}</span>{% endif %}</td>

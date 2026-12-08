@@ -36,6 +36,7 @@ from .start import give_consent, latest_pc_statuses, monitoring_statuses, ready_
 from .services import (
     devices_with_errors,
     issue_registration_code,
+    offline_devices,
     revoke_device,
     send_setup_invitation,
 )
@@ -328,8 +329,11 @@ def _deployment_rows(admin, query="", connection="", now=None):
     all_pcs = list(Device.objects.filter(organization=admin.organization, user__in=employees, is_active=True))
     summary["timed_out"] = len(timed_out_start_ids(all_pcs, statuses))
     # The table lists PCs. A person with no PC yet is on the People list, with their setup state.
+    # "failed" and "offline" are what the dashboard counts, so they list every such PC.
     if connection == "failed":
-        rows = _error_rows(admin, now)
+        rows = _every_owner_rows(admin, devices_with_errors(admin.organization), now)
+    elif connection == "offline":
+        rows = _every_owner_rows(admin, offline_devices(admin.organization), now)
     else:
         rows = _pc_rows(admin, employees, now) + _waiting_pc_rows(admin, now)
     needle = query.strip().lower()
@@ -399,12 +403,10 @@ def _pc_rows(admin, employees, now):
     return rows
 
 
-def _error_rows(admin, now):
-    """One row for every PC with an error: also a person's older second PC, and PCs of people who are not
-    active Employees. The other lists show only each active Employee's latest PC."""
-    devices = list(
-        devices_with_errors(admin.organization).select_related("user").order_by("user__full_name", "name", "pk")
-    )
+def _every_owner_rows(admin, found, now):
+    """One row for every PC in `found`, also PCs of people who are not active Employees (Managers, Admins,
+    deactivated people). The other lists show only active Employees' PCs."""
+    devices = list(found.select_related("user").order_by("user__full_name", "name", "pk"))
     statuses = monitoring_statuses(devices, now)
     team_names = defaultdict(list)
     for user_id, team_name in UserTeam.objects.filter(
@@ -431,7 +433,7 @@ def _matches_connection(row, connection):
 
     "Not connected now" is on the People list.
     """
-    if not connection:
+    if not connection or connection == "offline":  # the offline rows are already chosen; some show an error stage
         return True
     if connection == "online":
         return row.get("online", False)

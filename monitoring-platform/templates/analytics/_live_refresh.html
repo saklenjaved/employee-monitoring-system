@@ -1,0 +1,6 @@
+{% comment %}The 10 second refresh of the Admin dashboard: the tiles, and out of band the three places that
+show what needs attention, so they never disagree. The panel itself is not replaced, so it stays open or closed.{% endcomment %}
+{% include "analytics/_live.html" %}
+<span id="attn-badge" hx-swap-oob="innerHTML">{% include "analytics/_attention_badge.html" %}</span>
+<span id="attn-state" hx-swap-oob="innerHTML">{% include "analytics/_attention_count.html" %}</span>
+<div id="attn-body" hx-swap-oob="innerHTML">{% include "analytics/_attention_list.html" %}</div>

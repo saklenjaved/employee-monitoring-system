@@ -272,9 +272,9 @@ class WidgetCountAttacks(AdminDashboardUx56AttackBase):
         MonitoringPolicy.objects.create(organization=self.org, enabled=False)
         page = self.page(RANGE_QUERY)
         self.assert_at_most_six_widgets(page)
-        # Hand count, one per open row: 25 PCs offline + 25 people with no connected PC + monitoring off = 51.
-        # The same 25 people appear in both rows, as the list shows them. Unclassified apps are zero here.
-        self.assertEqual(_attention_count_text(page), "51 open")
+        # Three rows (UX-58): monitoring off, 25 PCs offline, 25 people with no connected PC.
+        # Unclassified apps are zero here.
+        self.assertEqual(_attention_count_text(page), "3 open")
 
 
 class HtmlStructureAttacks(AdminDashboardUx56AttackBase):
@@ -295,7 +295,7 @@ class HtmlStructureAttacks(AdminDashboardUx56AttackBase):
         list_at = section.index('class="attn-list"')
         self.assertLess(details_open, list_at)
         self.assertLess(list_at, details_close)
-        self.assertIn("Investigate", section)
+        self.assertIn("1 device disconnected.", section)
 
     def test_attention_all_clear_text_sits_inside_its_details_panel(self):
         page = self.page()
@@ -332,7 +332,7 @@ class AttentionCorrectnessAttacks(AdminDashboardUx56AttackBase):
             name="MysteryApp.exe", seconds=300,
         )
         page = self.page()
-        self.assertIn("need a category", page)
+        self.assertIn("1 unclassified app or website needs a category.", page)
         self.assertNotEqual(_attention_count_text(page), "All clear")
 
     def test_monitoring_off_is_an_open_row_and_counted(self):
@@ -342,11 +342,11 @@ class AttentionCorrectnessAttacks(AdminDashboardUx56AttackBase):
         self.assertIn("Monitoring is turned off, so nothing is being collected.", section)
         self.assertEqual(_attention_count_text(page), "1 open")
 
-    def test_offline_pc_investigate_link_points_to_the_employee_table_on_this_page(self):
+    def test_offline_pc_link_points_to_the_offline_pc_list_and_the_employee_table_stays(self):
         person = make_user("inv@ux56a.test", Role.EMPLOYEE, self.org, "Inv Person")
         self.make_offline_pc(person, "Inv PC")
         page = self.page()
-        self.assertIn('href="#employee-monitoring"', page)
+        self.assertIn('?connection=offline#employees">Show PCs</a>', page)
         self.assertEqual(page.count('id="employee-monitoring"'), 1)
 
 

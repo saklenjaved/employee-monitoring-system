@@ -507,11 +507,10 @@ class LiveActivityTests(TestCase):
         employee = make_user("worker@a.test", Role.EMPLOYEE, self.org_a)
         self.assertEqual(services.live_activity(employee), [])
 
-    def test_attention_count_adds_approvals_offline_and_not_signed_in(self):
+    def test_attention_count_counts_the_open_rows_not_the_items(self):
         live = services.live_status(self.admin_a)
-        # The badge also counts the rows the Needs attention list shows for people with no connected PC and unclassified items.
-        expected = (
-            live["pending_approvals"] + live["not_signed_in_count"] + live["agents"]["offline"]
-            + live["to_connect_count"] + live["unclassified_count"]
+        figures = (
+            live["pending_approvals"], live["not_signed_in_count"], live["agents"]["offline"],
+            live["to_connect_count"], live["unclassified_count"],
         )
-        self.assertEqual(live["attention_count"], expected)
+        self.assertEqual(live["attention_count"], len([figure for figure in figures if figure]))

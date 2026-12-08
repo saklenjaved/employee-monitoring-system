@@ -1,4 +1,4 @@
-"""UX-56 follow-up: the Needs attention badge adds up exactly the rows the list shows.
+"""UX-56 follow-up: the Needs attention badge counts exactly the rows the list shows.
 
 The expected numbers are worked by hand from the inputs below, not copied from the code:
 - an active employee who signed in and has no connected PC is one open row;
@@ -42,16 +42,16 @@ class AttentionBadgeExactTests(TestCase):
         )
         self.assertEqual(badge_text(self.page()), "2 open")
 
-    def test_plus_a_second_employee_without_a_pc_is_three_open_rows(self):
+    def test_a_second_employee_without_a_pc_adds_no_row(self):
         ItemUsageDaily.objects.create(
             organization=self.org, user=self.employee, date=timezone.now().date(),
             item_type="app", name="MysteryApp.exe", seconds=300,
         )
         make_user("two@badge.test", Role.EMPLOYEE, self.org, "Nia Two")
         User.objects.filter(organization=self.org).update(last_login=timezone.now())
-        self.assertEqual(badge_text(self.page()), "3 open")
+        self.assertEqual(badge_text(self.page()), "2 open")
 
-    def test_plus_monitoring_switched_off_is_four_open_rows(self):
+    def test_plus_monitoring_switched_off_is_three_open_rows(self):
         ItemUsageDaily.objects.create(
             organization=self.org, user=self.employee, date=timezone.now().date(),
             item_type="app", name="MysteryApp.exe", seconds=300,
@@ -59,7 +59,7 @@ class AttentionBadgeExactTests(TestCase):
         make_user("two@badge.test", Role.EMPLOYEE, self.org, "Nia Two")
         User.objects.filter(organization=self.org).update(last_login=timezone.now())
         MonitoringPolicy.objects.create(organization=self.org, enabled=False)
-        self.assertEqual(badge_text(self.page()), "4 open")
+        self.assertEqual(badge_text(self.page()), "3 open")
 
     def test_the_badge_and_the_list_rows_agree_on_the_count(self):
         ItemUsageDaily.objects.create(
@@ -68,5 +68,5 @@ class AttentionBadgeExactTests(TestCase):
         )
         page = self.page().content.decode()
         self.assertIn("1 active employee with no connected PC.", page)
-        self.assertIn("1 unclassified app or website need a category.", page)
+        self.assertIn("1 unclassified app or website needs a category.", page)
         self.assertIn("2 open", page)

@@ -240,6 +240,13 @@ def devices_with_errors(organization):
     return Device.objects.filter(organization=organization, is_active=True).exclude(last_error_code="")
 
 
+def offline_devices(organization):
+    """Active PCs in `organization` that were not seen lately, whoever they belong to. One definition for the
+    Admin dashboard count and the Deployment "Device offline" list, so the two always agree."""
+    cutoff = timezone.now() - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)
+    return Device.objects.filter(organization=organization, is_active=True).exclude(last_seen_at__gte=cutoff)
+
+
 def people_setup_states(organization, people, now=None):
     """Setup state for each active Employee in `people`, as {user id: label}. Shown on the People list.
 

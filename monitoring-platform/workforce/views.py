@@ -60,6 +60,12 @@ def _filter_status(rows, value):
 
 CONNECTION_CHOICES = [("not_connected", "Not connected now")]
 MONITORING_CHOICES = [("active", "Being monitored now")]
+SIGN_IN_CHOICES = [("never", "Not signed in yet")]
+
+
+def _filter_never_signed_in(rows, value):
+    """Active Employees who have never signed in. The same people the Admin dashboard counts."""
+    return rows.filter(role=Role.EMPLOYEE, is_active=True, last_login__isnull=True)
 
 
 def _filter_monitored(viewer):
@@ -197,6 +203,7 @@ def person_list(request):
             ),
             Filter("connection", "Connection", CONNECTION_CHOICES, _filter_not_connected(request.user.organization)),
             Filter("monitoring", "Monitoring", MONITORING_CHOICES, _filter_monitored(request.user)),
+            Filter("sign_in", "Sign-in", SIGN_IN_CHOICES, _filter_never_signed_in),
         ),
         default_sort="name",
     )

@@ -5,7 +5,7 @@ Intent (docs/todo.md UX-55, ui-ux-standard §0):
   "Manage devices", "Manage teams", "Change monitoring", "Change screenshots", "Open Screenshots (n)",
   "View all activity". Each repeats a sidebar item.
 - Kept: "Add employee" (the one primary action), "Export CSV", "View an employee's monitoring",
-  and the "Open Employees" link in the Needs attention list (owner decision).
+  and the not-signed-in link in the Needs attention list (owner decision; "Show people" since UX-59).
 - Role and tenant scope do not change. Admin sees only its own organization. Manager and Employee stay out.
 - The removed pages still have their one home in the sidebar and still open for the roles that may use them.
 """
@@ -131,12 +131,13 @@ class KeptActionsTests(Ux55AttackBase):
         # UX-88: the employee index and its link were removed. Monitoring is reached from People.
         self.assertNotIn("monitoring</a>", self.page_html().replace("Employees' monitoring", ""))
 
-    def test_needs_attention_open_employees_link_is_kept_and_opens_for_admin(self):
+    def test_needs_attention_not_signed_in_link_is_kept_and_opens_for_admin(self):
         # Owner decision: this one stays. It must still work and show only this organization.
+        # UX-59 renamed it to "Show people" and filtered the list it opens.
         attention = re.search(r'<ul class="attn-list">.*?</ul>', self.page_html(), flags=re.DOTALL)
         self.assertIsNotNone(attention)
-        href = href_of(attention.group(0), r"Open\s+Employees")
-        self.assertEqual(href, reverse("person_list"))
+        href = href_of(attention.group(0), r"Show\s+people")
+        self.assertEqual(href, reverse("person_list") + "?sign_in=never")
         self.client.force_login(self.admin_a)
         body = self.client.get(href).content.decode()
         self.assertNotIn("Bea Secret", body)

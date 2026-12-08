@@ -98,14 +98,14 @@ class CountAndListAgreeTests(Base):
         self.assertNotIn("MANY-HEALTHY", body)
         self.assertEqual(body.count("Connection failed</span>"), 6)
 
-    def test_the_needs_attention_badge_counts_the_same_pcs_when_errors_are_the_only_issue(self):
+    def test_three_error_pcs_are_one_needs_attention_row_and_three_listed_pcs(self):
         owner = self.person("Tess Two")
         pc(owner, "ONE")
         pc(owner, "TWO")
         pc(self.admin_a, "THREE")
         User.objects.filter(organization=self.org_a).update(last_login=timezone.now())
         dashboard = self.dashboard()
-        self.assertEqual(dashboard.context["live"]["attention_count"], 3)
+        self.assertEqual(dashboard.context["live"]["attention_count"], 1)
         self.assertEqual(len(self.failed_list().context["rows"]), 3)
 
     def test_a_revoked_pc_is_neither_counted_nor_listed_and_does_not_block_all_clear(self):

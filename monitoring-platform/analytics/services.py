@@ -20,7 +20,7 @@ from accounts.models import Role, User
 from accounts.services import platform_admins
 from audit.models import AuditLog
 from devices.models import Device, MonitoringStart
-from devices.services import connected_now_user_ids, devices_with_errors, sync_state, sync_status
+from devices.services import connected_now_user_ids, devices_with_errors, offline_devices, sync_state, sync_status
 from devices.start import STATUS_ACTIVE, STATUS_PAUSED, latest_pc_statuses, monitoring_statuses, ready_to_start_ids, timed_out_start_ids
 from monitoring.models import EventType, MonitoringEvent, MonitoringPolicy
 from monitoring.services import report_zone
@@ -229,11 +229,10 @@ def agent_status(organization):
     cutoff = timezone.now() - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)
     live = devices.filter(is_active=True)
     online = live.filter(last_seen_at__gte=cutoff).count()
-    total_live = live.count()
     return {
         "total": devices.count(),
         "online": online,
-        "offline": total_live - online,
+        "offline": offline_devices(organization).count(),
         "revoked": devices.filter(is_active=False).count(),
     }
 
@@ -645,19 +644,12 @@ def live_status(viewer):
         "employees": employees,
         "checked_at": timezone.now(),
     }
-    # Attention: PCs waiting for approval, devices that stopped reporting or report an error, and
-    # employees not signed in yet. A device error must never leave the dashboard saying "All clear".
-    device_errors = devices_with_errors(organization).count()
-    live["attention_count"] = live["pending_approvals"] + live["not_signed_in_count"] + agents["offline"] + device_errors
     # With monitoring switched off nothing is collected, so the dashboard must not say "All clear".
     # Read only: no policy row is created, and an organization without one has monitoring on.
     live["monitoring_off"] = MonitoringPolicy.objects.filter(organization=organization, enabled=False).exists()
-    live["attention_count"] += live["monitoring_off"]
-    # The same rows the Needs attention list shows, so the badge never says "All clear" beside an open row.
     to_connect = employees_to_connect(viewer)
     live["to_connect_count"] = to_connect["count"] if to_connect else 0
     live["unclassified_count"] = len(unclassified_items(organization, limit=UNCLASSIFIED_COUNT_LIMIT))
-    live["attention_count"] += live["to_connect_count"] + live["unclassified_count"]
     # PCs that wait for the Admin to start monitoring. The same rule as the Deployment filter they link to.
     pcs = list(Device.objects.filter(organization=organization, user__in=people.filter(is_active=True), is_active=True))
     statuses = monitoring_statuses(pcs)
@@ -667,7 +659,22 @@ def live_status(viewer):
     live["ready_to_start_count"] = len(ready_to_start_ids(pcs, statuses))
     # Starts the agent never confirmed. The Admin has to start again, so this is never "All clear".
     live["timed_out_start_count"] = len(timed_out_start_ids(pcs, statuses))
-    live["attention_count"] += live["ready_to_start_count"] + live["timed_out_start_count"]
+    # Attention is the number of ROWS in the "Needs attention" list, not the items inside them. One entry
+    # here for each row in analytics/_attention_list.html: a new row there needs its figure here. The rows
+    # read these same values, so a PC that changes while the page is built cannot make the two disagree.
+    live["error_count"] = devices_with_errors(organization).count()
+    row_figures = (
+        live["monitoring_off"],
+        live["pending_approvals"],
+        live["timed_out_start_count"],
+        live["ready_to_start_count"],
+        live["not_signed_in_count"],
+        live["to_connect_count"],
+        agents["offline"],
+        live["error_count"],
+        live["unclassified_count"],
+    )
+    live["attention_count"] = sum(1 for figure in row_figures if figure)
     live["monitoring_active_count"] = monitoring_overview(viewer)["active_count"]
     live["activity"] = live_activity(viewer)
     return live
