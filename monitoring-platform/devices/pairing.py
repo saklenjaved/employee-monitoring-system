@@ -251,7 +251,7 @@ def approve_request(user, request_id, now=None):
         window.closed_at = now
         window.save(update_fields=["closed_at"])
         record_event(user, "device.pairing_approved", organization=user.organization, target=device)
-        # Approving the PC only registers it. Monitoring starts later: the Admin asks, then the employee confirms.
+        # Approving the PC only registers it. Monitoring starts later, when the Admin clicks Start monitoring.
         # A start left pending from an earlier approval of this PC is replaced, so only one stays pending.
         MonitoringStart.objects.filter(device=device, status=MonitoringStart.Status.PENDING).update(
             status=MonitoringStart.Status.EXPIRED

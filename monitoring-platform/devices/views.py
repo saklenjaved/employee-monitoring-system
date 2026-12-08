@@ -32,7 +32,7 @@ from .pairing import (
     waiting_pcs_for,
 )
 from .models import Device, PairingRequest, SetupWindow
-from .start import give_consent, latest_pc_statuses, monitoring_statuses, request_approval
+from .start import give_consent, latest_pc_statuses, monitoring_statuses, request_start
 from .services import (
     devices_with_errors,
     issue_registration_code,
@@ -190,7 +190,7 @@ STAGE_LABELS = {
 # Monitoring states from devices.start, as (label, next step for the Admin).
 MONITORING_LABELS = {
     "not_connected": ("Not started", ""),
-    "ready_to_start": ("Not started", "Open the person's page and click Start monitoring. The employee then approves it on their dashboard."),
+    "ready_to_start": ("Not started", "Open the person's page and click Start monitoring."),
     "awaiting_consent": ("Waiting for employee approval", "Waiting for the employee to approve monitoring on their dashboard."),
     "start_requested": ("Start sent, PC offline", "The start is delivered when the PC is back online."),
     "starting": ("Start sent", "The agent picks it up at its next check-in, about a minute."),
@@ -531,7 +531,7 @@ def install_package(request):
 @role_required(Role.ADMIN)
 @require_POST
 def admin_monitoring_start(request, user_id):
-    """Admin: start monitoring on an employee's PC that the employee already approved.
+    """Admin: start monitoring on an employee's PC that the employee already approved. The employee is not asked.
 
     The agent on that PC is running and checks in about once a minute, so it picks the start up then.
     """
@@ -541,11 +541,11 @@ def admin_monitoring_start(request, user_id):
     if person.role != Role.EMPLOYEE or not person.is_active:
         messages.error(request, "Monitoring can only be started for active Employees.")
         return redirect("person_detail", pk=person.pk)
-    _, reason = request_approval(person, actor=request.user)
+    _, reason = request_start(person, actor=request.user)
     if reason == "no_pc":
         messages.error(request, f"{person.full_name} has no connected PC yet. Start monitoring setup first.")
     else:
-        messages.success(request, f"Approval sent to {person.full_name}. Monitoring starts after they confirm on their dashboard.")
+        messages.success(request, f"Monitoring is starting for {person.full_name}. Their PC must check in within 10 minutes, or you need to start it again.")
     return redirect("person_detail", pk=person.pk)
 
 
@@ -563,5 +563,5 @@ def pairing_approve(request, request_id):
     except PairingError as error:
         messages.error(request, PAIRING_MESSAGES[error.code])
     else:
-        messages.success(request, f"{device.name} is connected. Monitoring starts on it in the background.")
+        messages.success(request, f"{device.name} is connected. Monitoring begins when your Administrator starts it.")
     return redirect("dashboard_me")

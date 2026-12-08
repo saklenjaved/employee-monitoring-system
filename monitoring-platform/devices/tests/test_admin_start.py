@@ -6,6 +6,7 @@ from accounts.models import Role
 from accounts.tests.factories import make_org, make_user
 from audit.models import AuditLog
 from devices.models import MonitoringStart
+from devices.start import monitoring_status, request_approval, start_instruction
 from devices.tests.test_setup import make_device
 
 
@@ -21,19 +22,38 @@ class AdminStartTests(TestCase):
     def start(self, person):
         return self.client.post(reverse("admin_monitoring_start", args=[person.pk]))
 
-    def test_the_admin_start_asks_the_employee_and_does_not_start_monitoring(self):
+    def test_the_admin_start_goes_to_the_pc_without_asking_the_employee(self):
         device = make_device(self.emp_a)
         self.client.force_login(self.admin_a)
         response = self.start(self.emp_a)
         self.assertRedirects(response, reverse("person_detail", args=[self.emp_a.pk]))
         start = MonitoringStart.objects.get(device=device)
-        self.assertEqual(start.status, MonitoringStart.Status.AWAITING_CONSENT)
+        self.assertEqual(start.status, MonitoringStart.Status.PENDING)
+        self.assertIsNotNone(start_instruction(device))  # the next heartbeat hands it to the agent
+
+    def test_a_request_still_waiting_for_the_employee_is_replaced(self):
+        device = make_device(self.emp_a)
+        old, _ = request_approval(self.emp_a, actor=self.admin_a)
+        self.client.force_login(self.admin_a)
+        self.assertContains(self.client.get(reverse("person_detail", args=[self.emp_a.pk])), "Start monitoring</button>")
+        self.start(self.emp_a)
+        old.refresh_from_db()
+        self.assertEqual(old.status, MonitoringStart.Status.EXPIRED)
+        self.assertEqual(MonitoringStart.objects.get(device=device, status=MonitoringStart.Status.PENDING).user, self.emp_a)
+        self.assertNotEqual(monitoring_status(self.emp_a), "awaiting_consent")
+
+    def test_a_second_click_makes_no_second_start(self):
+        make_device(self.emp_a)
+        self.client.force_login(self.admin_a)
+        self.start(self.emp_a)
+        self.start(self.emp_a)
+        self.assertEqual(MonitoringStart.objects.count(), 1)
 
     def test_the_audit_names_the_admin_who_asked(self):
         make_device(self.emp_a)
         self.client.force_login(self.admin_a)
         self.start(self.emp_a)
-        entry = AuditLog.objects.get(action="monitoring.approval_requested")
+        entry = AuditLog.objects.get(action="monitoring.start_requested")
         self.assertEqual(entry.actor, self.admin_a)
 
     def test_no_pc_means_a_clear_message_and_no_start(self):

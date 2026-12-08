@@ -4,10 +4,12 @@ Expected values come from the ticket and the owner's decision, not from the code
 the Deployment table has one row per PC and each row describes that PC; setup actions are Admin-only
 and organization-bound; and when an Admin starts monitoring without asking, the employee can still see it.
 """
+import importlib
 import secrets
 from datetime import timedelta
 from unittest import mock
 
+from django.apps import apps
 from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
@@ -15,11 +17,12 @@ from django.utils import timezone
 
 from accounts.models import Role
 from accounts.tests.factories import make_org, make_super_admin, make_user
+from analytics.services import recent_activity_feed
 from audit.models import AuditLog
 from devices.models import Device, MonitoringStart, PairingRequest, SetupWindow
 from devices.pairing import issue_install_token, open_setup_window, organization_for_token
 from devices.services import sync_status
-from devices.start import confirm_start, monitoring_status, request_start, start_instruction
+from devices.start import confirm_start, monitoring_status, request_approval, request_start, start_instruction
 
 
 def make_pc(user, name="PC", seen_seconds_ago=0, state=""):
@@ -107,9 +110,32 @@ class EmployeeSeesMonitoringTests(TestCase):
         cls.admin = make_user("admin@see.test", Role.ADMIN, cls.org)
         cls.emp = make_user("emp@see.test", Role.EMPLOYEE, cls.org, "Sam Sees")
 
+    def admin_starts(self):
+        self.client.force_login(self.admin)
+        return self.client.post(reverse("admin_monitoring_start", args=[self.emp.pk]))
+
     def my_dashboard(self):
         self.client.force_login(self.emp)
         return self.client.get(reverse("dashboard_me"))
+
+    def test_after_an_admin_start_the_employee_sees_starting_and_is_asked_nothing(self):
+        make_pc(self.emp)
+        self.admin_starts()
+        page = self.my_dashboard()
+        self.assertContains(page, "<strong>Starting.</strong>")
+        self.assertNotContains(page, reverse("monitoring_start"))
+        self.assertNotContains(page, "Approve &amp; Start Monitoring")
+
+    def test_after_the_agent_confirms_the_employee_sees_monitoring_on(self):
+        pc = make_pc(self.emp, state="active")
+        self.admin_starts()
+        confirm_start(pc, MonitoringStart.objects.get().id)
+        self.assertContains(self.my_dashboard(), "Monitoring on")
+
+    def test_a_start_sent_to_an_offline_pc_is_visible_to_the_employee(self):
+        make_pc(self.emp, seen_seconds_ago=3600)
+        self.admin_starts()
+        self.assertContains(self.my_dashboard(), "Monitoring was started, but your PC has not been seen lately.")
 
     def test_a_second_pc_seen_later_does_not_hide_that_the_first_is_being_monitored(self):
         monitored = make_pc(self.emp, "Laptop", state="active")
@@ -292,6 +318,12 @@ class ReviewFindingTests(TestCase):
         cls.admin = make_user("admin@review.test", Role.ADMIN, cls.org)
         cls.emp = make_user("emp@review.test", Role.EMPLOYEE, cls.org, "Rae Review")
 
+    def test_the_confirmed_start_is_not_recorded_as_the_employees_own_action(self):
+        make_pc(self.emp, state="active")
+        start_and_confirm(self.emp)
+        entry = AuditLog.objects.get(action="monitoring.started")
+        self.assertEqual((entry.actor, entry.actor_email, entry.organization), (None, "", self.org))
+
     def test_a_start_on_its_way_to_one_pc_is_not_hidden_by_another_checking_in(self):
         laptop = make_pc(self.emp, "Laptop")
         request_start(self.emp)
@@ -309,6 +341,15 @@ class ReviewFindingTests(TestCase):
         Device.objects.filter(pk=desktop.pk).update(focus_app="other.exe")
         self.assertEqual(sync_status(self.emp)["focus_app"], "monitored.exe")
 
+    def test_the_migration_closes_requests_that_still_wait_for_the_employee(self):
+        make_pc(self.emp)
+        waiting, _ = request_approval(self.emp, actor=self.admin)
+        migration = importlib.import_module("devices.migrations.0010_close_waiting_approvals")
+        migration.close_waiting_approvals(apps, None)
+        waiting.refresh_from_db()
+        self.assertEqual(waiting.status, MonitoringStart.Status.EXPIRED)
+        self.assertEqual(monitoring_status(self.emp), "ready_to_start")
+
     def test_a_connected_person_sees_no_leftover_next_step_and_an_inactive_one_no_step(self):
         self.client.force_login(self.admin)
         url = reverse("person_setup_status", args=[self.emp.pk])
@@ -322,3 +363,20 @@ class ReviewFindingTests(TestCase):
         page = self.client.get(url)
         self.assertNotContains(page, "Next:")
         self.assertContains(page, "once this account is active")
+
+
+class ReviewerReportTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.org = make_org("Report Org")
+        cls.admin = make_user("admin@report.test", Role.ADMIN, cls.org, "Ada Admin")
+        cls.emp = make_user("emp@report.test", Role.EMPLOYEE, cls.org, "Rob Report")
+
+    def setUp(self):
+        self.client.force_login(self.admin)
+
+    def test_the_activity_feed_names_the_admin_who_started_monitoring(self):
+        make_pc(self.emp)
+        self.client.post(reverse("admin_monitoring_start", args=[self.emp.pk]))
+        texts = [row["text"] for row in recent_activity_feed(self.org)]
+        self.assertIn("Ada Admin started monitoring for Rob Report", texts)

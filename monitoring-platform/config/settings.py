@@ -213,7 +213,7 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # Starting monitoring from the dashboard (PIN). A start waits this long for the agent to confirm (seconds).
 MONITORING_START_TIMEOUT_SECONDS = 10 * 60
-# How long an Admin's request waits for the employee to approve it on their dashboard.
+# How long an old approval request waits for the employee. "Start monitoring" no longer creates these.
 MONITORING_APPROVAL_TIMEOUT_SECONDS = 24 * 60 * 60
 # How long a confirmed monitoring start collects is set by the Admin in Screenshot settings (monitoring_minutes).
 

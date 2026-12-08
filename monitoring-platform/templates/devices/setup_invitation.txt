@@ -6,6 +6,7 @@ To connect it:
 1. Sign in at {{ login_url }}
 2. Your dashboard shows "Approve this PC?" when your computer asks to connect. Check the computer name and approve it with your password.
 
+After you approve the PC, your administrator can start monitoring without asking you again.
 Approve only on your own computer. Read your organization's monitoring notice before you connect it.
 
 This email contains no code and no password. The approval window is open for a limited time.

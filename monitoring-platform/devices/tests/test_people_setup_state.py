@@ -180,11 +180,11 @@ class SetupButtonTests(TestCase):
             self.assertContains(page, "Resend link</button>")
             self.assertNotContains(page, "Send setup link</button>")
 
-    def test_an_approved_pc_replaces_the_link_button_with_the_start_button(self):
+    def test_an_approved_pc_replaces_the_link_button_with_a_confirmed_start(self):
         make_pc(self.emp, last_seen=timezone.now())
         for page in self.pages():
             self.assertNotContains(page, reverse("monitoring_setup_start", args=[self.emp.pk]))
-            self.assertContains(page, reverse("admin_monitoring_start", args=[self.emp.pk]))
+            self.assertContains(page, 'data-confirm="Monitoring starts on the PC of Emma Button without asking them. Their dashboard shows that it is on. The PC must check in within 10 minutes. To stop it before the monitoring time ends, revoke the PC."')
 
     def test_an_inactive_employee_gets_no_button_label_or_set_up_link(self):
         self.emp.is_active = False

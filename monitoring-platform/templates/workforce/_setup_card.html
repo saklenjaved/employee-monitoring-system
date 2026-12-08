@@ -17,7 +17,7 @@
   {% elif monitoring == "monitoring_paused" %}
     <p>The agent has the start but is not collecting now: outside monitoring hours, or a remote session. It resumes by itself.</p>
   {% elif monitoring == "awaiting_consent" %}
-    <p>Approval sent. Monitoring starts only after the employee confirms on their dashboard.</p>
+    <p>An older approval request is still waiting. Start monitoring replaces it.</p>
   {% elif monitoring == "starting" %}
     <p>Start sent. The agent picks it up at its next check-in (about a minute).</p>
   {% elif monitoring == "start_requested" %}
@@ -25,7 +25,7 @@
   {% elif monitoring == "error" %}
     <p>The last start ran out before the agent confirmed it, or the agent reported an error. Start again; if it repeats, check the agent log on the PC.</p>
   {% else %}
-    <p>WinAgent is installed and registered. Click Start monitoring to ask the employee to approve it.</p>
+    <p>WinAgent is installed and registered. Click Start monitoring to turn it on.</p>
   {% endif %}
   {% if person.role == "employee" and person.is_active and not has_pc %}
     <form method="post" action="{% url 'monitoring_setup_start' person.pk %}">
@@ -34,10 +34,10 @@
       <button type="submit"{% if link_open %} class="secondary"{% endif %}>{% if link_open %}Resend link{% else %}Send setup link{% endif %}</button>
     </form>
   {% endif %}
-  {% if person.is_active and has_pc and monitoring != "monitoring_active" and monitoring != "starting" and monitoring != "monitoring_paused" and monitoring != "awaiting_consent" %}
-    <form method="post" action="{% url 'admin_monitoring_start' person.pk %}">
+  {% if person.is_active and has_pc and monitoring != "monitoring_active" and monitoring != "starting" and monitoring != "monitoring_paused" %}
+    <form method="post" action="{% url 'admin_monitoring_start' person.pk %}" data-confirm-title="Start monitoring?" data-confirm-label="Start monitoring" data-confirm="Monitoring starts on the PC of {{ person.full_name }} without asking them. Their dashboard shows that it is on. The PC must check in within 10 minutes. To stop it before the monitoring time ends, revoke the PC.">
       {% csrf_token %}
-      <p class="help">Their PC is installed and registered. Starting asks the employee to confirm on their dashboard. Monitoring starts only after they confirm.</p>
+      <p class="help">Their PC is installed and registered. Monitoring starts without asking the employee. Their dashboard shows when it is on.</p>
       <button type="submit">Start monitoring</button>
     </form>
   {% endif %}

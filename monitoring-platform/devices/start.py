@@ -1,8 +1,8 @@
-"""Starting monitoring from the employee's dashboard.
+"""Starting monitoring on an employee's PC.
 
-The PIN is checked in accounts.pin before anything here runs. This file creates the start request,
-hands it to the agent through the heartbeat, and records the agent's confirmation. Monitoring
-counts as started only when the agent reports it is collecting under that request.
+An Admin starts it from the person page. This file creates the start request, hands it to the agent through
+the heartbeat, and records the agent's confirmation. Monitoring counts as started only when the agent
+reports it is collecting under that request.
 """
 from datetime import timedelta
 
@@ -74,6 +74,10 @@ def request_start(user, now=None, actor=None):
     if device is None:
         return None, "no_pc"
     with transaction.atomic():
+        # A start replaces a request that still waits for the employee, so the PC does not stay "waiting".
+        MonitoringStart.objects.filter(device=device, status=MonitoringStart.Status.AWAITING_CONSENT).update(
+            status=MonitoringStart.Status.EXPIRED
+        )
         pending = MonitoringStart.objects.select_for_update().filter(device=device, status=MonitoringStart.Status.PENDING).first()
         if pending and pending.expires_at > now:
             return pending, None  # a start is already waiting; do not make a second one
@@ -189,7 +193,8 @@ def confirm_start(device, start_id, now=None):
         start.confirmed_at = now
         start.authorized_until = now + timedelta(seconds=monitoring_seconds(device.organization))
         start.save(update_fields=["status", "confirmed_at", "authorized_until"])
-        record_event(start.user, "monitoring.started", organization=device.organization, target=start)
+        # No actor: the agent confirms by itself. The Admin who started it is on "monitoring.start_requested".
+        record_event(None, "monitoring.started", organization=device.organization, target=start)
     return True
 
 

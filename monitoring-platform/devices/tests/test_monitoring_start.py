@@ -217,10 +217,6 @@ class FullMonitoringWorkflowTests(TestCase):
         self.client.force_login(self.admin)
         return self.client.post(reverse("admin_monitoring_start", args=[self.emp.pk]), follow=True)
 
-    def employee_consents(self):
-        self.client.force_login(self.emp)
-        return self.client.post(reverse("monitoring_start"), follow=True)
-
     def send_events(self):
         events = [make_event("app_focus", {"process_name": "code.exe", "duration_seconds": 30}), make_event("activity_sample")]
         response = self.agent.post(EVENTS_URL, {"events": events}, format="json")
@@ -241,10 +237,8 @@ class FullMonitoringWorkflowTests(TestCase):
         self.assertIsNone(self.heartbeat("awaiting_start")["start"])
         self.assertEqual(monitoring_status(self.emp), STATUS_READY)
 
-        page = self.admin_start()  # Admin: Start monitoring asks for the employee's consent first
-        self.assertContains(page, "Approval sent")
-        self.assertTrue(MonitoringStart.objects.filter(device=device, status=MonitoringStart.Status.AWAITING_CONSENT).exists())
-        self.employee_consents()  # Employee: Approve & Start Monitoring
+        page = self.admin_start()  # Admin: Start monitoring, the employee is not asked
+        self.assertContains(page, "Monitoring is starting")
         start = MonitoringStart.objects.get(device=device, status=MonitoringStart.Status.PENDING, expires_at__gt=timezone.now())
         self.assertEqual((start.user, start.organization), (self.emp, self.org))
         self.assertEqual(monitoring_status(self.emp), STATUS_STARTING)
@@ -275,7 +269,6 @@ class FullMonitoringWorkflowTests(TestCase):
         device = self.pair_and_approve()
         self.heartbeat("awaiting_start")
         self.admin_start()
-        self.employee_consents()
         start = MonitoringStart.objects.get(device=device, status=MonitoringStart.Status.PENDING)
         handed = self.heartbeat("awaiting_start")["start"]
         self.heartbeat("paused_hours", start_id=handed["id"])  # outside monitoring hours
@@ -290,10 +283,7 @@ class FullMonitoringWorkflowTests(TestCase):
         device = self.pair_and_approve()
         self.heartbeat("awaiting_start")  # the PC has checked in, so it counts as registered
         self.admin_start()
-        self.admin_start()
-        self.assertEqual(MonitoringStart.objects.filter(device=device, status=MonitoringStart.Status.AWAITING_CONSENT).count(), 1)
-        self.employee_consents()
-        self.employee_consents()  # a double click does not make a second start
+        self.admin_start()  # a double click does not make a second start
         self.assertEqual(MonitoringStart.objects.filter(device=device, status=MonitoringStart.Status.PENDING).count(), 1)
 
     def test_an_offline_pc_shows_connection_lost_and_a_waiting_start_is_delivered_when_it_returns(self):
@@ -304,7 +294,6 @@ class FullMonitoringWorkflowTests(TestCase):
         )
         self.assertEqual(monitoring_status(self.emp), STATUS_OFFLINE)  # connection lost
         self.admin_start()  # started while offline
-        self.employee_consents()
         self.assertEqual(monitoring_status(self.emp), STATUS_REQUESTED)
         handed = self.heartbeat("awaiting_start")["start"]  # the PC is back
         self.assertIsNotNone(handed)
@@ -315,7 +304,6 @@ class FullMonitoringWorkflowTests(TestCase):
         device = self.pair_and_approve()
         self.heartbeat("awaiting_start")
         self.admin_start()
-        self.employee_consents()
         start = MonitoringStart.objects.get(device=device, status=MonitoringStart.Status.PENDING)
         Device.objects.filter(pk=device.pk).update(is_active=False)
         self.heartbeat("active", start_id=str(start.id), expect=401)
@@ -326,7 +314,7 @@ class FullMonitoringWorkflowTests(TestCase):
 
 
 class EmployeeConsentTests(TestCase):
-    """Monitoring starts only when the Admin approved it AND the employee confirmed it on their own PC."""
+    """The Admin's button no longer asks the employee. These cover a request made before that, still waiting."""
 
     def setUp(self):
         from accounts.tests.factories import make_org, make_user
@@ -377,20 +365,24 @@ class EmployeeConsentTests(TestCase):
         self.assertEqual(give_consent(self.other), (None, "no_pc"))
         self.assertFalse(MonitoringStart.objects.filter(status=MonitoringStart.Status.PENDING).exists())
 
-    def test_the_admin_cannot_confirm_for_the_employee(self):
+    def test_the_admin_cannot_use_the_employee_confirm_page(self):
         self.client.force_login(self.admin)
-        self.client.post(reverse("admin_monitoring_start", args=[self.emp.pk]))
         response = self.client.post(reverse("monitoring_start"))
-        self.assertEqual(response.status_code, 403)  # only the employee can confirm
-        self.assertFalse(MonitoringStart.objects.filter(status=MonitoringStart.Status.PENDING).exists())
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(MonitoringStart.objects.exists())
 
-    def test_employee_dashboard_shows_the_approval_button_only_after_the_admin_asks(self):
-        self.client.force_login(self.emp)
-        before = self.client.get(reverse("dashboard_me"))
-        self.assertNotContains(before, "Approve &amp; Start Monitoring")
+    def test_after_the_admin_starts_the_employee_is_asked_nothing_and_sees_the_state(self):
         self.client.force_login(self.admin)
         self.client.post(reverse("admin_monitoring_start", args=[self.emp.pk]))
         self.client.force_login(self.emp)
-        after = self.client.get(reverse("dashboard_me"))
-        self.assertContains(after, "Admin Approval Required")
-        self.assertContains(after, "Approve &amp; Start Monitoring")
+        page = self.client.get(reverse("dashboard_me"))
+        self.assertNotContains(page, "Approve &amp; Start Monitoring")
+        self.assertNotContains(page, "Admin Approval Required")
+        self.assertContains(page, "The agent on your PC has been asked to start.")
+
+    def test_a_request_already_waiting_can_still_be_approved_by_the_employee(self):
+        from devices.start import request_approval
+
+        request_approval(self.emp, actor=self.admin)
+        self.client.force_login(self.emp)
+        self.assertContains(self.client.get(reverse("dashboard_me")), "Approve &amp; Start Monitoring")

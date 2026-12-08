@@ -32,7 +32,7 @@ PAGE = "dashboard_employee"
 LIVE = "dashboard_employee_live"
 
 NOT_CONNECTED = "Not connected"
-PENDING_APPROVAL = "Installed – Pending approval"
+PENDING_APPROVAL = "Installed – Not started"
 AWAITING = "Approved – Waiting for employee"
 STARTING = "Starting monitoring"
 REQUESTED = "Start requested"

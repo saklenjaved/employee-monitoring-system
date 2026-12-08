@@ -800,6 +800,7 @@ ACTIVITY_FEED = {
     "device.pairing_approved": ("device", "success", "{name} approved PC {device}"),
     "device.revoked": ("ban", "warning", "{who} revoked PC {device} of {name}"),
     "monitoring.approval_requested": ("shield", "pending", "{who} approved monitoring for {name}"),
+    "monitoring.start_requested": ("shield", "pending", "{who} started monitoring for {name}"),
     "monitoring.consented": ("check", "success", "{name} approved monitoring"),
     "monitoring.started": ("play", "active", "Monitoring started successfully for {name}"),
     "employee.updated": ("edit", "info", "{who} updated details for {name}"),

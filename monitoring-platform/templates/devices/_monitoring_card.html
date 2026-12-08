@@ -10,6 +10,7 @@
     <span class="status wait">Needs your approval</span>
   </div>
   <p><strong>{{ pc.device_name }}</strong> is waiting. Approve only if this is your computer.</p>
+  <p class="help">After you approve it, your administrator can start monitoring without asking you again.</p>
   <form method="post" action="{% url 'pairing_approve' pc.pk %}" class="pc-action">
     {% csrf_token %}
     <label for="approve-password-{{ pc.pk }}">Your password</label>
@@ -43,7 +44,7 @@
   <form method="post" action="{% url 'install_package' %}" class="pc-action">
     {% csrf_token %}
     <h3>Install WinAgent on this PC?</h3>
-    <p class="help">WinAgent runs in the background. It shows only status and app or window names, never what you type.</p>
+    <p class="help">WinAgent runs in the background. It shows only status and app or window names, never what you type. After you approve this PC, your administrator can start monitoring without asking you again.</p>
     <label><input type="checkbox" name="consent" value="yes" required> I agree to install WinAgent on this PC</label>
     <button type="submit">Download WinAgent setup</button>
     <p class="help">Open the downloaded <strong>WinAgentSetup</strong> file once. It installs WinAgent in the background, with no command window. This page then asks you to approve the PC.</p>
@@ -65,7 +66,7 @@
     {% elif monitoring == "device_offline" %}<span class="status bad">PC offline</span>
     {% elif monitoring == "error" %}<span class="status bad">Needs attention</span>
     {% elif monitoring == "awaiting_consent" %}<span class="status wait">Admin Approval Required</span>
-    {% else %}<span class="status wait">Waiting for Admin Approval</span>{% endif %}
+    {% else %}<span class="status wait">Monitoring not started</span>{% endif %}
   </div>
 
   <ol class="stages" aria-label="Connection steps">
@@ -92,7 +93,7 @@
   {% elif monitoring == "monitoring_paused" %}
     <p><strong>Monitoring Paused.</strong> The agent has the start, but nothing is collected now: it is outside your organization's monitoring hours, or this is a remote session. It resumes by itself.</p>
   {% elif monitoring == "start_requested" %}
-    <p><strong>Start Requested.</strong> Monitoring was started, but your PC has not been seen lately. Turn it on and sign in; it starts within a few minutes.</p>
+    <p><strong>Start Requested.</strong> Monitoring was started, but your PC has not been seen lately. Turn it on and sign in within 10 minutes of the start; after that your administrator has to start it again.</p>
   {% elif monitoring == "device_offline" %}
     <p><strong>Device Offline.</strong> Your PC has not been seen lately. Turn it on and sign in. WinAgent runs in the background.</p>
   {% elif monitoring == "error" %}
@@ -100,8 +101,8 @@
   {% elif monitoring == "awaiting_consent" %}
     <p><strong>Admin Approval Required.</strong> Your administrator approved monitoring for your PC. Confirm below to start it.</p>
   {% else %}
-    <p><strong>WinAgent Installed – Waiting for Admin Approval</strong></p>
-    <p>Your WinAgent has been successfully installed. Please wait while your administrator reviews and approves monitoring activation.</p>
+    <p><strong>WinAgent installed. Monitoring has not started.</strong></p>
+    <p>Your administrator can start monitoring without asking you again. This page shows when it is on.</p>
   {% endif %}
 
   {% if monitoring == "awaiting_consent" %}

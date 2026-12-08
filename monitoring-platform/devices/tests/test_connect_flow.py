@@ -100,12 +100,12 @@ class ConnectCardTests(TestCase):
         self.assertContains(response, "Device Offline")
         self.assertNotContains(response, "Connect this PC")
 
-    def test_an_installed_pc_waits_for_admin_approval_with_no_start_button(self):
+    def test_an_installed_pc_is_not_started_and_has_no_start_button(self):
         from django.utils import timezone
 
         make_device(self.emp_a, last_seen=timezone.now())
         response = self.dashboard()
-        self.assertContains(response, "WinAgent Installed – Waiting for Admin Approval")
+        self.assertContains(response, "WinAgent installed. Monitoring has not started.")
         self.assertNotContains(response, "Monitoring Active")
         self.assertNotContains(response, "Approve &amp; Start Monitoring")
 

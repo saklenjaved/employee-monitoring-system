@@ -129,7 +129,7 @@ class FarPastTwoHundredTests(TestCase):
             201: ("Monitoring active", "Online", "first-past.exe"),
             202: ("Monitoring paused", "Online", "paused.exe"),
             203: ("Error", "Online", "—"),
-            204: ("Installed – Pending approval", "Online", "—"),
+            204: ("Installed – Not started", "Online", "—"),
             205: ("Starting monitoring", "Online", "—"),
             206: ("Connection lost", "Offline", "—"),
             207: ("Not connected", "Not connected", "—"),
