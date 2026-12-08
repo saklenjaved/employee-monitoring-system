@@ -273,16 +273,20 @@ Decided design (implemented). It replaced the registration code typed by the emp
 4. The server creates the device under the employee's active membership. The agent polls, receives its credential **once**, and stores it with DPAPI. Credentials expire after `AGENT_CREDENTIAL_DAYS` and are renewed with `POST /devices/credential/renew/`.
 5. Audited: setup started, pairing requested, approved (with PC name), expired, device revoked.
 
-Differences from the original plan: the monitoring PIN was dropped and replaced by the consent step in 5.4. The installer does carry a secret (the token).
+Differences from the original plan: the monitoring PIN was dropped. The employee agrees to the install and approves the PC with their password; nobody asks them again at start (5.4). The installer does carry a secret (the token).
 
 Known issues: today the employee sees **every** pending PC in the organization; one setup window per organization makes onboarding sequential; revoking one PC expires every pairing request in the organization. See todo A15, A16, A18 and E0.
 
 ### 5.4 Monitoring start and consent
 
-1. The Admin clicks **Start monitoring** (Deployment page or person page). This creates a request that waits for the employee for up to **24 h** (`MONITORING_APPROVAL_TIMEOUT_SECONDS`).
-2. The employee clicks **Approve & Start Monitoring** on their dashboard (no password). The agent confirms on its next heartbeat within 10 min (`MONITORING_START_TIMEOUT_SECONDS`).
-3. Monitoring is authorized for the **monitoring duration after approval** (default **480 min**, set on the Screenshot settings page, but it controls *all* monitoring).
-4. When it expires, the Admin has to click Start again and the employee has to approve again. That is about 10 extra actions per person per 5-day week. Changing this consent model is a 🔒 product decision (todo A14 / E8).
+1. The Admin clicks **Start monitoring** (person page) and confirms. **The employee is not asked** (owner decision 2026-12-08, AL-20261208-05). The audit log names the Admin.
+2. The agent receives the start on its next heartbeat and confirms it within 10 min (`MONITORING_START_TIMEOUT_SECONDS`). A PC that stays off longer needs a new click.
+3. Monitoring is authorized for the **monitoring duration** (default **480 min**, set on the Screenshot settings page, but it controls *all* monitoring).
+4. When it expires, the Admin has to click Start again.
+
+The employee still agrees to install WinAgent, approves their PC with their password, and sees on their dashboard when monitoring is on. Those screens say that the Administrator can start monitoring without asking again. The old approval code (`request_approval`, `give_consent`) only serves requests that were waiting before this change; no page creates new ones. The rest of the consent model (standing authorization, pause and withdraw) is still 🔒 (DEC-17a).
+
+A person with several PCs is shown from one that is collecting, else one that is paused, else the one seen last (`devices.start.latest_pc_statuses`), so a second PC never hides that monitoring is on.
 
 ### 5.5 Heartbeat and live status
 
@@ -350,7 +354,8 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Screenshot policy | Built | `/screenshots/settings/` | No defaults on purpose. Capture cannot be enabled until interval, retention and blur are set. Hosts the monitoring-duration setting by mistake. | A3 🔒, A4 |
 | Screenshot exclusions (team or employee) | Built | `/screenshots/exclusions/` | Not in the nav. Remove asks for confirmation (UX-95). | A5 |
 | Classification rules and Unclassified | Partial | `/productivity/rules/`, `/analytics/unclassified/` | No delete button. Organization-level rules only from Unclassified. Empty without `build_summaries`. | A26, X10 |
-| Deployment page | Partial | `/devices/deployment/` | Token card, install command, installer and `Deploy-WinAgent.ps1` downloads, per-employee next step. Resend link fails. The token page can be re-posted. | A15, A17, A19 |
+| Deployment page | Partial | `/devices/deployment/` | Token card, install command, installer and `Deploy-WinAgent.ps1` downloads, and a table of PCs (one row per PC, plus PCs waiting for approval), filtered by connection state or "Ready to start". Setup actions are on the person page. The token page can be re-posted. | A17, A19 |
+| People setup state | Built | People list (Setup column, "Not connected now" filter) | One label per employee, from `devices.services.people_setup_states`. The filter uses the dashboard's connection test. | UX-60 |
 | Enrollment token | Built | Deployment page, `issue_enrollment_token --org` | Shown once. A new token replaces the old one. | — |
 
 ### 7.3 Monitoring and review
@@ -362,9 +367,9 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Website tracking | Stub 🔒 | agent `website_monitor` | Needs a browser decision (Chrome extension is a later phase). | DEC-03 |
 | Screenshots capture and upload | Built | agent `screenshots/`, `screenshots` app | Blur is a placeholder. | DEC-05 |
 | Usage summaries | Partial | `build_summaries` | Must be run or scheduled by hand. | X10 |
-| Organization dashboard | Built | `/dashboard/organization/` | "Needs attention" counts are wrong. Times are labelled IST. | A23, X2 |
+| Organization dashboard | Built | `/dashboard/organization/` | "Needs attention" counts are wrong. Times are labelled IST. PCs waiting for a monitoring start have their own row and a link on the "Monitoring active" tile. | A23, X2 |
 | Team dashboards (Manager) | Built | `/dashboard/teams/`, `/dashboard/teams/<pk>/` | No live roster. | M3, M4, M5 |
-| Employee monitoring page | Partial | `/dashboard/employees/<pk>/` | Not in the nav; Admins reach it from People and the dashboard, Managers from their team page. The "Monitoring on" pill shows the org policy. Profile button for Admins only. | A22, A24, M1 |
+| Employee monitoring page | Partial | `/dashboard/employees/<pk>/` | Not in the nav; Admins reach it from People and the dashboard, Managers from their team page. It shows the person's own monitoring state (the same as People) and their account state. Profile button for Admins only. | A24 |
 | Employee self-view | Built | `/dashboard/me/`, Attendance, Audits | The Audits page text promises more than it shows. | E9 🔒 |
 | Screenshot gallery, view, download (no delete in the UI: screenshots are Immutable from the UI, removal only by the retention command, UX-61) | Partial | `/screenshots/` | Each thumbnail writes a view audit row. Managers see an empty page instead of "no permission". | A25 🔒, M2 |
 | CSV export | Partial | Organization dashboard employees table | Audited. No reports module. | ROAD-2 |
@@ -376,7 +381,7 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 |---|---|---|---|---|
 | Silent per-user installer | Partial | `agent/installer/winagent.iss`, `agent/build.ps1` | Not compiled or tested on Windows since the move to `agent/`. Unsigned. | REL-1, E6 🔒 |
 | Pairing with password approval | Partial | `devices/pairing.py`, agent `pairing.py` | Organization-wide list of pending PCs. Sequential onboarding. | A16, E0 🔒, E4 |
-| Monitoring start and consent | Partial | `devices/start.py` | 8 h expiry loop. | A13 🔒, A14 🔒 |
+| Monitoring start | Partial | `devices/start.py` | The Admin starts it without asking the employee. 8 h expiry loop. | A13 🔒, A14 🔒 |
 | Revoke, deactivate, reactivate | Partial | `workforce/services.py`, `devices/services.py` | Revoke expires every org request. A revoked agent retries every 10 min forever. | A18, E15 |
 | Tray | Partial | `agent/winagent/tray.py` | Appears only after pairing. Minimal menu. | E12–E14, E16 |
 | Offline queue and retry | Built | `sqlite_queue.py`, `sync.py` | Approval of encryption and retention is open. | DEC-06 |
@@ -456,7 +461,7 @@ Off until the Admin chooses an **interval, retention and blur** (no defaults on 
 | First-release P1 | Usage trends, search and filters, CSV export, audit log screen, notifications, software utilization and license ROI. |
 | Integrations | Deferred. Late phase, no providers chosen. |
 | Login and hosting | Email and password with reset by email. No MFA in the first release. Docker locally, AWS EC2 later. |
-| Pairing | Admin opens a setup window, the employee approves the PC with their **password**. The monitoring PIN was dropped and replaced by a consent step. |
+| Pairing | Admin opens a setup window, the employee approves the PC with their **password**. The monitoring PIN was dropped. The Admin starts monitoring without asking the employee again (5.4). |
 | Installer | Per-user Inno Setup with silent switches. No admin rights. |
 | Audit deletion | Replaced 2026-12-06: no UI deletion. A system-run purge after a retention period (DEC-19 open), exported first, always with a permanent `AuditDeletion` record. The old Super Admin delete stays only until UX-30 ships. |
 | Contracts location | `contracts/` at the repository root (decided 2026-12-05). |
@@ -604,10 +609,9 @@ Admin: /activate/ → empty dashboard ("All systems running smoothly")
    └─ email: 8-digit code
 Employee: /activate/ → /dashboard/me/ → tick consent → download WinAgentSetup-<token>.exe
    run the unsigned installer (no wizard, no tray yet) → "Approve this PC?" (every pending PC in the org) + password
-   card: "Waiting for Admin Approval"                     ← the Admin is not notified
-Admin: has to notice → Deployment → Start monitoring
-Employee: "Approve & Start Monitoring" → Monitoring Active  ← the employee is not notified
-After 8 h the consent expires → repeat both steps.
+   card: "Monitoring not started"                        ← the Admin is not notified
+Admin: has to notice → person page → Start monitoring → Monitoring Active  ← the employee is not notified
+After 8 h the authorization expires → the Admin starts it again.
 Dashboards stay empty unless build_summaries runs.
 ```
 
@@ -627,7 +631,7 @@ Handoffs: Super Admin → Admin (email), Admin → Employee (email), Employee �
 ### 12.3 Persona notes
 
 - **Super Admin:** account only from the CLI. The dashboard shows counts. Onboarding lands on lists instead of the new organization. Admin actions are split between the org detail page and the Admins list. Organization deactivate signs people out silently.
-- **Admin:** first login shows a dashboard of zeros with no checklist. Teams are the only place to assign Managers. Deactivate and Activate revoke all of a person's PCs without saying so. Two places (Deployment, person page) offer different setup actions. A removed person cannot be re-invited.
+- **Admin:** first login shows a dashboard of zeros with no checklist. Teams are the only place to assign Managers. Deactivate and Activate revoke all of a person's PCs without saying so. Setup actions were on two pages (Deployment, person page); UX-60 moved them to the person page only. A removed person cannot be re-invited.
 - **Manager:** sees nothing until added to a team, with no next step shown. The Profile button gives a 403. The Screenshots link is always shown, and when not allowed the page shows an empty state instead of "no permission". If the Admin never saved Screenshot settings, Managers cannot view even though the default is on.
 - **Employee:** the PC card walks through Download → Install → Approve → Connected. The install token is in the file name, so renaming the file breaks setup. The toast after approval says monitoring starts (it does not). The pill says "Admin Approval Required" when the *employee* must approve. The tray appears only after pairing. A revoked agent retries every 10 min forever. The employee is **not told** the monitoring hours, whether screenshots are on, who can see them, that websites are tracked, or how long consent lasts. The "monitoring notice" the email mentions does not exist.
 
@@ -651,7 +655,7 @@ Handoffs: Super Admin → Admin (email), Admin → Employee (email), Employee �
 | Install token | Per-employee token in the personal installer downloaded from `/dashboard/me/` |
 | Pairing request | A PC with no credential asking to connect. Expires after 10 min |
 | Setup window | 30-min period, opened by the Admin, in which the employee can approve a PC |
-| Monitoring start, consent | The Admin request plus employee approval that authorizes monitoring for 480 min |
+| Monitoring start | The Admin's start that authorizes monitoring for 480 min |
 | Device credential | Bearer token issued once at pairing, stored with DPAPI, renewable |
 | Policy | Organization monitoring and screenshot settings the agent downloads from `/config/` |
 | Summary | Aggregated usage built by `build_summaries` for dashboards |

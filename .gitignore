@@ -25,6 +25,9 @@ agent.log
 # macOS Finder files
 .DS_Store
 
+# Git Bash crash reports on Windows
+*.stackdump
+
 # Test coverage data
 .coverage
 .coverage.*

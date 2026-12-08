@@ -15,6 +15,134 @@
 ### Entry template
 
 ```markdown
+### AL-YYYYMMDD-NN · <short title>
+- **Date:** YYYY-MM-DD
+- **Who:** <person> / Claude / both. Say who asked and who did the work.
+- **Type:** Decision | Feature | Fix | Investigation | Cleanup | Docs | Release | Environment
+- **Ticket:** <todo ID, or "none">
+- **Why:** the problem or goal, in one or two sentences. This is the most important field.
+- **What:** what was done. Name files and commands.
+- **Decision:** what was decided and by whom, if anything. "None" otherwise.
+- **Verification:** how we know it works (tests run and their result, manual check). Say "not verified" plainly when that is true.
+- **Follow-ups:** new or changed todo IDs.
+```
+
+`Who` names come from the git history or from the person who made the request. Entries before 2026-12-05 were rebuilt afterwards from git history and the old documents. They are marked *(reconstructed)*.
+
+---
+
+## Log
+
+### AL-20261208-19 · Git ignores Git Bash crash reports
+- **Date:** 2026-12-08
+- **Who:** saklen asked / Claude did it.
+- **Type:** Change
+- **Ticket:** none
+- **Why:** a stray `monitoring-platform/bash.exe.stackdump` was nearly committed.
+- **What:** deleted that file and added `*.stackdump` to `.gitignore`.
+- **Decision:** None.
+- **Verification:** `git check-ignore -v` matches the new rule.
+- **Follow-ups:** None.
+
+### AL-20261208-18 · Uncommitted work committed, one commit per ticket
+- **Date:** 2026-12-08
+- **Who:** saklen asked for all of it, under separate ticket IDs / Claude did it.
+- **Type:** Change
+- **Ticket:** UX-135, A22, UX-60, A15, DEC-17a, UX-201, UX-230, UX-231, UX-140, UX-142
+- **Why:** work from several sessions sat mixed in one tree.
+- **What:** `cec811e` UX-135 (a transfer removes the person's screenshot exclusion; 4 new tests in `screenshots/tests/test_ux135_transfer_exclusions.py`, it had none). `0cf56ba` A22. `1cd0e56` UX-60. `fa56518` A15. `fb29578` DEC-17a. `6e94d35` UX-201. `99844c6` UX-230. `ea7ed84` UX-231. `46fb1a8` UX-140. `c630739` UX-142. The commits were first made with some IDs combined; saklen asked for one per ID, so the unpushed commits after `0cf56ba` were rebuilt. The code is identical to before.
+- **Decision:** None.
+- **Verification:** commit gate passed for each commit, with the whole backend suite; changed lines 100% where there were any; the last ran 1799 tests, OK. Agent tests not run: no agent change. UX-135 had no reviewer run.
+- **Follow-ups:** owner decisions in AL-20261208-13 are still open (consent text, telling already-approved employees). Not pushed. `monitoring-platform/bash.exe.stackdump` is a stray crash file, left uncommitted.
+
+### AL-20261208-17 · UX-140 checked in the running app: passes
+- **Date:** 2026-12-08
+- **Who:** the owner asked for the acceptance-verifier; it checked, Claude fixed one finding.
+- **Type:** Investigation
+- **Ticket:** UX-140, UX-142
+- **Why:** to confirm the row, the tile link and the filtered list in the app, not only in tests.
+- **What:** checked on a copy of the demo database. The new filter label was cut off at 481 and 1024 px, so it is now "Ready to start" (`devices/views.py`; AL-20261208-10 names the old label).
+- **Decision:** None.
+- **Verification:** every UX-140 check passed, including starting monitoring and the denied roles; UX-142 passed at 320 to 479 px. The shorter label was not rechecked in a browser. Not verified: a real agent confirming a start.
+- **Follow-ups:** UX-105 (open page out of step until reload) now also covers the new row. UX-223, UX-224 stay open. Seen and not ticketed: at 1024 px the PC table cuts the Monitoring text.
+
+### AL-20261208-16 · UX-148 reviewed and committed
+- **Date:** 2026-12-08
+- **Who:** saklen asked for the reviewers and a commit / Claude did it.
+- **Type:** Review
+- **Ticket:** UX-148
+- **Why:** to commit UX-148 without the other tickets' unfinished work in the same tree.
+- **What:** built the commit on a clean checkout of HEAD. `backend-permission-reviewer` found no tenant, role, audit or privacy problem and two Major test breaks, both fixed: a test still patched `LIVE_ROW_LIMIT`, and a new test expected the "Not started" label of another uncommitted change. Removed the unused `F` import. UX-148's earlier entries are numbered -13 to -15, because -09 and -10 were already used.
+- **Decision:** None.
+- **Verification:** commit gate on the clean checkout: 1658 backend tests, OK; changed-line coverage 100% (3/3). The counts in AL-20261208-13 and -14 are from the shared working tree, not this commit. Agent tests not run: no agent change.
+- **Follow-ups:** the change that renames the badge to "Not started" must update that line in `test_admin_dashboard_ux148_attacks.py`. Not pushed.
+
+### AL-20261208-13 · UX-60 reviewed: four reviewers, review fixes
+- **Date:** 2026-12-08
+- **Who:** saklen asked to run the reviewers and commit / Claude ran them.
+- **Type:** Fix
+- **Ticket:** UX-60 (UX-201, UX-230, UX-231)
+- **Why:** review before commit. A conversation rewind had also undone three earlier edits.
+- **What:** `backend-permission-reviewer`, `ui-consistency-auditor`, `ui-ia-auditor` and `ui-ux-auditor`: no Blocker, no tenant or role gap. Fixed: Deployment counts only people with a PC (UX-230); no second Start button while a start waits for an offline PC (UX-231); People "Setup" and "Monitoring" read the same PC (UX-201); the PC approval message no longer says monitoring starts by itself; the activity feed has its `monitoring.start_requested` line (no page shows that feed today). Restored after the rewind: the employee card reads the monitored PC, the tile says "Employees with a PC", one test's confirm text.
+- **Decision:** none.
+- **Verification:** `manage.py test`: 1795 tests OK. Coverage gate on a temporary index: passed.
+- **Follow-ups:** owner decisions: the install consent text does not name screenshots or idle time (UX-200, DEC-17d); already-approved employees are not told that they are no longer asked at start. Open from the reviews: UX-200 to UX-237 not listed above. **Not committed:** UX-140 and UX-148 sessions are editing the same files.
+
+### AL-20261208-13 · UX-140 adversarial testing: no bug against the ticket
+- **Date:** 2026-12-08
+- **Who:** the owner asked for the adversarial-tester / it wrote the tests, Claude recorded the result.
+- **Type:** Investigation
+- **Ticket:** UX-140
+- **Why:** to try to break the new count and filter before they are committed.
+- **What:** 11 tests added in `devices/tests/test_ux140_adversarial.py`. No application code changed.
+- **Decision:** None.
+- **Verification:** the 21 UX-140 tests pass. The tester broke the code 13 ways in a scratch copy and the tests caught each one. Its first full backend run had 2 failures in other work (`test_ux60_attacks`, `test_people_monitoring_columns` query count) while files were changing; the second, 1795 tests, was OK.
+- **Follow-ups:** UX-224 (new: a timed-out start can leave the dashboard "All clear"); UX-223 reproduced and raised to P2.
+
+### AL-20261208-15 · UX-148 checked in the running app: passes
+- **Date:** 2026-12-08
+- **Who:** saklen asked for the acceptance-verifier / Claude ran it.
+- **Type:** Investigation
+- **Ticket:** UX-148
+- **Why:** AL-20261208-13 had checked the fix only through rendered-page tests.
+- **What:** no code changed. The check used a throwaway copy of the demo database with 230 added fictional employees (236 in Contoso), deleted afterwards.
+- **Decision:** None.
+- **Verification:** both Acceptance lines pass. All 236 rows matched their PCs; the active, paused and inactive views held 3, 1 and 232 people; the other organization, Manager, Employee and signed-out requests got no data. Not checked: CSV export, PostgreSQL, thousands of employees, 375 px, dark theme.
+- **Follow-ups:** no template links to the `?group=` views, so they open only by URL (no ticket). `demo.sqlite3` holds a "test" organization whose Admin email looks real; demo data should be fictional.
+
+### AL-20261208-14 · UX-148 adversarial testing: no bugs found
+- **Date:** 2026-12-08
+- **Who:** saklen asked for the adversarial-tester / Claude ran it.
+- **Type:** Investigation
+- **Ticket:** UX-148
+- **Why:** to try to break the fix before it is committed.
+- **What:** 17 tests added in `analytics/tests/test_admin_dashboard_ux148_attacks.py` (450 and 1200 employees, every monitoring state past the 200th name, group views, CSV export, tenant and role attacks, query count). No application code changed.
+- **Decision:** None.
+- **Verification:** the 27 UX-148 tests pass, rerun after the tester finished. The tester's full backend run: 1780 tests, OK, so the 2 failures and 1 error in AL-20261208-13 did not recur. It showed the new tests fail when the 200 limit is put back. Not checked: a running app, PostgreSQL, render time for thousands of employees, the commit gate.
+- **Follow-ups:** Not committed.
+
+### AL-20261208-10 · UX-140: PCs waiting for a monitoring start are on the Admin dashboard
+- **Date:** 2026-12-08
+- **Who:** the owner asked for UX-140 / Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-140, UX-142
+- **Why:** PCs with WinAgent installed but never started were not on the "Needs attention" list, so the Admin was not told to start them.
+- **What:** `devices/start.py` `ready_to_start_ids` is the one rule for the count and the list. New "Needs attention" row, counted in the badge; "n PCs waiting to start" link on the "Monitoring active" tile; new "Ready to start monitoring" option in the Deployment connection filter, which takes its own row on phones (UX-142). Tests: `devices/tests/test_ready_to_start_attacks.py`. Two older tests that expected "All clear" with an unstarted PC now give that PC a confirmed start.
+- **Decision:** Claude worded the tile link as the waiting PCs instead of linking the whole tile, because the tile's number counts monitored people.
+- **Verification:** analytics and devices tests: 1019, OK. Checked on a copy of the demo database at desktop and 375 px, light, and the dashboard in dark; the link keeps keyboard focus across the tile refresh. backend-permission-reviewer: no Blocker or Major. Not run: acceptance-verifier, adversarial-tester, the UI auditors. Not committed.
+- **Follow-ups:** UX-223 (new). While testing, Claude stopped a process (PID 24508) on port 8765 without checking who owned it.
+
+### AL-20261208-13 · UX-148: every employee on the Admin dashboard shows their real PC state
+- **Date:** 2026-12-08
+- **Who:** saklen asked for UX-148 / Claude verified and finished it.
+- **Type:** Fix
+- **Ticket:** UX-148
+- **Why:** PC state was read for the first 200 names only, so an Admin was told that monitored PCs from the 201st name on were not connected, and the active and inactive views listed the wrong people.
+- **What:** `analytics/services.py`: `LIVE_ROW_LIMIT` removed; `live_employee_rows` reads every visible employee through `latest_pc_statuses`. The fix and 7 tests were already in the working tree without a log entry. Added 3 tests to `analytics/tests/test_admin_dashboard_over_200_employees.py` (second PC, query count, organization and team scope).
+- **Decision:** No paging was added, as the ticket says.
+- **Verification:** the 10 UX-148 tests pass (202 employees, rendered table). Full backend suite before the last test was added: 1752 tests, 2 failures and 1 error, in `test_dashboard_deployment_figure_attacks`, `test_people_setup_state` and `test_ux60_attacks`, which cover other uncommitted work. `backend-permission-reviewer`: no Blocker or Major. Not checked in a running app: it needs more than 200 employees in the demo database.
+- **Follow-ups:** Not committed. UX-193 (the 10-second refresh builds rows it does not show).
+
 ### AL-20261208-10 · UX-132 reviewed
 - **Date:** 2026-12-08
 - **Who:** saklen asked to run the reviewers, then commit / Claude did.
@@ -48,6 +176,17 @@
 - **Verification:** the tester measured both pills at 4.51:1 light and 8.30:1 dark in headless Edge, and its full backend run was 1745 tests, OK. The 10 pill tests passed again afterwards. Not checked: forced-colours mode and a screen reader.
 - **Follow-ups:** the hard-coded warning colours left on the Employee page pills belong with UX-114. Two sessions numbered entries at the same time: AL-20261208-06 and AL-20261208-07 each name two entries; tell them apart by ticket.
 
+### AL-20261208-07 · UX-60 checked in the running app
+- **Date:** 2026-12-08
+- **Who:** the owner asked for the acceptance-verifier; it checked, Claude closed the gaps.
+- **Type:** Investigation
+- **Ticket:** UX-60
+- **Why:** to confirm each approved behaviour in the app, not only in tests.
+- **What:** six lines checked as Admin, Manager and Employee on a throwaway copy of the demo database, email kept in memory. No line failed. Claude added a waiting PC and a second PC to the copy to check the two parts the verifier could not. Start messages (Admin toast, employee card) now state the 10-minute limit.
+- **Decision:** None.
+- **Verification:** all six lines pass. `manage.py test` and the coverage gate passed after the wording change. Not seen: the "Error" setup label, a real agent picking up a start, the email text.
+- **Follow-ups:** A19 (the "Next:" line on the person page is wrong for connected, inactive and just-invited people). The demo database holds an organization "test" with what looks like a real email address.
+
 ### AL-20261208-07 · UX-132: the "open" count pill is readable in the light theme
 - **Date:** 2026-12-08
 - **Who:** saklen asked / Claude did the work.
@@ -58,6 +197,191 @@
 - **Decision:** None.
 - **Verification:** computed colours on the demo Admin dashboard: 4.51:1 light, 8.30:1 dark. The new tests failed with the old tint and with a darker one. `manage.py test`: 1738 tests, OK (an earlier run had 2 failures in `devices` tests while another session was editing those files). The subagent verifier and auditors were not run for this colour-only change.
 - **Follow-ups:** none. `analytics/_employee_admin.html` still hard-codes the same two warning colours (it has other uncommitted work).
+
+### AL-20261208-06 · UX-60 adversarial testing: three bugs fixed
+- **Date:** 2026-12-08
+- **Who:** the owner asked for the adversarial-tester; it wrote the tests, Claude fixed the bugs.
+- **Type:** Fix
+- **Ticket:** UX-60
+- **Why:** an employee with two PCs could read "Monitoring has not started" while one PC was monitored; a new PC made the old offline PC show "Connecting"; a PC row could tell the Admin to click a button that was hidden.
+- **What:** a collecting PC now speaks for the person on every page (`latest_pc_statuses`, also used by `monitoring_status` and the live rows), and the employee card does not replace "Monitoring on" with "Connecting". Each PC row judges "Connecting" by its own PC and does not point to a missing button. Also: no setup button on a Manager's card, clearer email-failure message, two stale comments. New tests in `devices/tests/test_ux60_attacks.py`.
+- **Decision:** Claude changed two tests that required "the PC seen last decides", because it hid active monitoring from the employee.
+- **Verification:** `manage.py test`: 1738 tests, OK. Coverage gate on a temporary index: 98.6% of changed lines, passed. Not verified in a browser.
+- **Follow-ups:** none new. Not tested: two start clicks at the same instant (older code).
+
+### AL-20261208-06 · UX-150: the Admin dashboard Employees table fits or stacks
+- **Date:** 2026-12-08
+- **Who:** saklen asked / Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-150, UX-163
+- **Why:** at 1280 and 768 px columns of the Employees table were out of view and the sideways scrollbar sat below the screen.
+- **What:** `templates/analytics/organization.html`: no 960 px minimum width; one labelled block per person when the box is 910 px or narrower; "Last seen" may wrap; a long program name wraps instead of being cut (UX-163); a focused name stays clear of the top bar; an empty filtered view says nobody is in the group. Tests in `analytics/tests/test_admin_dashboard_ux150_attacks.py`; one UX-71 test updated for the wrapping name.
+- **Decision:** None.
+- **Verification:** `acceptance-verifier` found three failures (cut program name, first link under the top bar, wrong empty message), now fixed. `backend-permission-reviewer`: no tenant, role, audit or privacy finding. `ui-ux-auditor`: widths, wrapping and filtered views passed; it found that a page-wide scroll setting made the page jump, so a margin on the name links replaced it, checked by Tab and Shift+Tab at 1024 px. `ui-consistency-auditor`: the doubled "Show all employees" link was removed. Analytics and common tests passed; the commit hook ran the backend suite. Screen readers not tested.
+- **Follow-ups:** open and not ticketed: share the stacked-row styles with the other tables; "Last seen" takes two lines at 1280 px; "Show all employees" drops the date range. UX-152 (focus under the top bar on other elements) stays open.
+
+### AL-20261208-05 · Start monitoring no longer asks the employee
+- **Date:** 2026-12-08
+- **Who:** the owner asked ("dont ask employee when start monitoring"); Claude did the work.
+- **Type:** Decision
+- **Ticket:** DEC-17a (partly)
+- **Why:** the owner does not want an employee approval step when monitoring is started.
+- **What:** "Start monitoring" now sends the start straight to the PC (`request_start`) and replaces any request still waiting. The Admin confirms in a dialog that says the employee is not asked. The employee's download card, PC approval card, dashboard status and setup email now say the Administrator can start monitoring without asking again. The activity feed has a line for `monitoring.start_requested`.
+- **Decision:** by the owner, as quoted. Not changed: installing WinAgent and approving the PC still need the employee; the 8 h authorization and the 10 min delivery window stay.
+- **Verification:** `manage.py test`: 1715 tests, OK. Not verified: the new wording on screen; no backend-permission-reviewer run on this change.
+- **Follow-ups:** before real use, the monitoring notice (DEC-17d, DEC-11) should match this. The unused employee approval code can be removed once no requests are waiting.
+
+### AL-20261208-04 · UX-60 follow-up: setup buttons restored, A15 fixed, review findings
+- **Date:** 2026-12-08
+- **Who:** the owner asked to work on UX-60; Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-60, A15
+- **Why:** corrects AL-20261208-03. That entry said the person page kept the setup actions. It had only "Start monitoring", so after UX-60 no page could send a setup link.
+- **What:**
+  - The person page setup card now has "Send setup link" / "Resend link" for an active Employee with no PC, and "Start monitoring" asks for confirmation. The card does not refresh while that dialog is open.
+  - A15: `open_setup_window` keeps the Employee's own open window and restarts its time, so Resend sends the email.
+  - Setup lookups on the card (`open_window_for`, `setup_steps`, PC check) are filtered by organization.
+  - People list: no setup label or "Set up" link for inactive people. Deployment: waiting rows no longer name a PC as the employee; the unused Installation filter and `next=deployment` redirect are removed.
+- **Decision:** None.
+- **Verification:** `manage.py test`: 1712 tests, OK. Coverage gate run on a temporary git index before the review fixes: 95.8% of changed lines, passed. backend-permission-reviewer: no Blocker, three Major, all fixed. Claude checked People, Deployment and the person page on the demo database (1440 px light, 375 px light, the card in dark) and the confirm dialog with the card refresh. Not verified: "Send setup link" on screen (every demo Employee has a PC; tests cover it), acceptance-verifier, the three UI auditors.
+- **Follow-ups:** open Minor items from the review: "Setup link sent" also shows when the email failed or the Employee opened the window; the People "Error" label looks only at the newest PC.
+
+### AL-20261208-04 · UX-151: nothing shows beside the pinned name column
+- **Date:** 2026-12-08
+- **Who:** saklen asked / Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-151
+- **Why:** scrolled sideways, bits of text and badges showed in a thin strip left of the pinned name column of the Admin dashboard Employees table.
+- **What:** `templates/analytics/organization.html`: separate borders with zero spacing, and a 2 px cover shadow on the left of the pinned cells in each cell's own background colour. Tests in `analytics/tests/test_admin_dashboard_ux151_pinned_edge.py`.
+- **Decision:** None.
+- **Verification:** `backend-permission-reviewer` and `ui-consistency-auditor`: no finding that blocks. `ui-ux-auditor`: old styles showed fragments (clearest at 1.75 scale), new ones none at scales 1 to 2, 375 and 768 px, light and dark (headless Chromium; no physical screen). Analytics tests passed; the commit hook ran the backend suite.
+- **Follow-ups:** UX-162 (hover tint stops at the name cell) is older and stays open.
+
+### AL-20261208-03 · UX-60: setup state moves to the People list, Deployment lists PCs
+- **Date:** 2026-12-08
+- **Who:** the owner chose option 1 (split by job) and approved the two follow-up choices; Claude did the work.
+- **Type:** Feature
+- **Ticket:** UX-60 (related A19)
+- **Why:** a person's setup state was in three places (People, Deployment, Person page), and the Admin did not know which to trust. One home per object (ui-ux-standard §0).
+- **What:**
+  - [devices/services.py](monitoring-platform/devices/services.py): `people_setup_states` gives each employee one label: Not set up, Setup link sent, Connected, Offline, Error.
+  - [workforce/views.py](monitoring-platform/workforce/views.py) and [person_list.html](monitoring-platform/templates/workforce/person_list.html): a Setup column with a link to the person page, and a "Not connected now" filter on the People list. The filter uses the same test as the dashboard count (`connected_now_user_ids`).
+  - [devices/views.py](monitoring-platform/devices/views.py) and [deployment.html](monitoring-platform/templates/devices/deployment.html): the Deployment table lists one row per PC, plus PCs waiting for approval (`pairing_pending`). The per-person Send link, Resend link and Start monitoring buttons are gone from Deployment; the person page keeps them. The "Not connected now" option left Deployment.
+  - [analytics/organization.html](monitoring-platform/templates/analytics/organization.html): "Show employees" now opens the People list filter.
+  - Tests: new [test_people_setup_state.py](monitoring-platform/devices/tests/test_people_setup_state.py); existing tests that read the old Deployment person list now read the People list or the PC table.
+- **Decision:** the owner chose option 1, and the two recommended follow-ups (People list filter for the not-connected count; waiting PCs as Deployment rows).
+- **Verification:** backend suite `manage.py test`: 1697 tests, OK. Not verified: the acceptance-verifier run, the UI/UX review in both themes and at 375 px, the ui-consistency and ui-ia auditors, the backend-permission-reviewer, and the 90% changed-line coverage gate. These still need to run before commit.
+- **Follow-ups:** UX-60 done in the todo file; A19 wording updated. The Person page setup card is the only place with setup actions.
+
+### AL-20261208-02 · UX-150 and UX-151: Employees table fits its box or stacks
+- **Date:** 2026-12-08
+- **Who:** saklen asked / Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-150, UX-151
+- **Why:** at 1280 and 768 px columns of the Admin dashboard Employees table were out of view, and scrolled text showed beside the pinned name column.
+- **What:** `templates/analytics/organization.html`: no 960 px minimum width, 6 px cell padding, "Last seen" may wrap, separate borders with zero spacing, and a container query that shows one block per person with labelled values when the box is 910 px or narrower. New tests in `analytics/tests/test_admin_dashboard_ux150_ux151_attacks.py`.
+- **Decision:** None.
+- **Verification:** analytics tests passed (535) after the main change. Browser on a copy of the demo database: fits at 1280 and 1440 px, stacks at 375, 768 and 1024 px. `adversarial-tester` found a 2 to 3 px overflow at 1280 px with long "Last seen" and program names; fixed and re-measured (864 px needed, 915 px box). Full backend suite: 1685 run, 19 failures and 4 errors, all in Deployment and "not connected" tests tied to another session's unfinished People and Deployment change. `ui-ux-review` not run. Not committed.
+- **Follow-ups:** rerun the suite when that change is finished. At 125% screen scale a one-pixel sliver can still show beside the pinned column if the table ever scrolls sideways; the tester could only force that. The stacked-row styles resemble the `.people-scroll` block in `base.html` and could be shared.
+
+### AL-20261208-01 · Restore four tickets dropped from todo.md
+- **Date:** 2026-12-08
+- **Who:** Irfan asked Claude to restore them. Claude did it.
+- **Type:** Docs
+- **Ticket:** UX-180, UX-190, UX-191, UX-192
+- **Why:** The working copy of `docs/todo.md` no longer held these four open tickets, which are in the last commit.
+- **What:** Copied the four lines back from `HEAD` unchanged, after UX-172.
+- **Decision:** None.
+- **Verification:** Each ID is in the file once. Not committed.
+- **Follow-ups:** None.
+
+### AL-20261207-47 · UX-131 reviewed and committed
+- **Date:** 2026-12-07
+- **Who:** Irfan asked Claude to finish the checks on UX-131, then commit and push. The agents reviewed; Claude committed.
+- **Type:** Fix
+- **Ticket:** UX-131
+- **Why:** The two UI audits had not been run.
+- **What:** `ui-ux-auditor` and `ui-consistency-auditor`: no Blocker or Major caused by the change. UX-191 (P2) comes from it and was seen in the browser: the lower edge of the thumbnail button's ring shows under the image. Older problems ticketed: UX-180 (P1), UX-190, UX-192.
+- **Decision:** None.
+- **Verification:** HEAD plus only the UX-131 files: 1601 tests, OK.
+- **Follow-ups:** UX-172, UX-180, UX-190 to UX-192.
+
+### AL-20261207-46 · Employee page: three older bugs found by the adversarial-tester are fixed
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for the adversarial-tester. Claude fixed what it found.
+- **Type:** Fix
+- **Ticket:** A22
+- **Why:** The employee page could read a PC filed under another organization (including its window title), created the organization's monitoring settings row just by being viewed, and could pick a different PC than the People list when two had never checked in.
+- **What:** `devices/services.py` (`connection_state`, `sync_status`): filtered by the person's organization, same ordering as the People list. `analytics/dashboards.py` (`_monitoring_window`): read only. `analytics/services.py` (`live_employee_rows`): tie-break by registration time. New `analytics/tests/test_employee_page_state_attacks.py` (54 tests).
+- **Decision:** None.
+- **Verification:** Full backend `manage.py test`: 1670 tests, OK. PostgreSQL ordering not tested.
+- **Follow-ups:** The header's monitoring state does not refresh until reload, while the live card does. A22's Acceptance words differ from the words used. Not committed.
+
+### AL-20261207-45 · UX-131 checked in the running app
+- **Date:** 2026-12-07
+- **Who:** Irfan asked Claude to run the acceptance-verifier on UX-131.
+- **Type:** Investigation
+- **Ticket:** UX-131
+- **Why:** The focus ring had not been checked with real Tab-key focus in the app.
+- **What:** Browser check at 1024 px as the Northwind Admin on the demo database. No code changed.
+- **Decision:** None.
+- **Verification:** Solid ring seen on the links, buttons, presets, skip link, breadcrumbs and menu controls tried, in light and (for a smaller set) dark. Contrast calculated from the theme colours, not measured. Not checked: screenshot thumbnails (no demo screenshots), "Open Monitoring settings" (shown only when monitoring is off), 375 px, Manager and Employee.
+- **Follow-ups:** A focused breadcrumb link can be hidden under the sticky top bar. Same page-wide cause as UX-152 (`scroll-padding-top` is not set).
+
+### AL-20261207-44 · UX-111: failed or signed-out panel refreshes are handled
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for UX-111, its reviews and the commit. Claude and its subagents did the work.
+- **Type:** Fix
+- **Ticket:** UX-111
+- **Why:** A failed background refresh showed nothing, so old figures looked current. After the session ended, the sign-in page was swapped into the panel or the panel vanished.
+- **What:** `accounts/permissions.py` and `accounts/middleware.py`: an HTMX request with no session gets `HX-Redirect` to sign-in. `static/js/app.js` and `templates/base.html`: a failed refresh puts a note inside the panel and hides its "Live" line until a refresh works. Tests in `accounts/tests/test_htmx_sign_in_attacks.py` and `analytics/tests/test_panel_refresh_sign_in.py`. This entry replaces earlier UX-111 entries that were lost while several sessions edited this file.
+- **Decision:** Irfan: `next` keeps the page path only, with no query string, so filters are lost after signing in again. Irfan: neutral note text and no "Live" line while updates fail.
+- **Verification:** Full backend suite and commit gate on a clean worktree holding only UX-111. Browser checks on demo data: the note in all six panels, sign-in redirect, return to the right page, both themes and 375, 768 and 1440 px (not every combination). Reviews: backend permission (no Blocker or Major), UI consistency and UI/UX (findings fixed except as listed). The reworded note was seen on the demo Admin dashboard. Not checked: a real screen reader.
+- **Follow-ups:** UX-166 stays open: screen-reader check, silent recovery, two identical notes on the Admin dashboard.
+
+### AL-20261207-43 · base.html: lost People styles restored
+- **Date:** 2026-12-07
+- **Who:** Irfan approved it. Claude did the work.
+- **Type:** Fix
+- **Ticket:** none (found while committing UX-71)
+- **Why:** The uncommitted `templates/base.html` had lost the UX-88 People styles, brought back an older People rule, and missed a refresh-note rule that a test expects. The commit gate blocked on that test.
+- **What:** Put back the `.people-scroll` and `.monitoring-link` styles from HEAD, removed the old `table.people` rule, added the `.refresh-note ~` hide rule. The focus-ring and refresh-note work stays. UX-71 committed and pushed as `ae685b5`.
+- **Decision:** None.
+- **Verification:** Full backend suite: 1616 tests, OK. People page not checked in a browser.
+- **Follow-ups:** `base.html` is not committed; it belongs with the other unfinished work.
+
+### AL-20261207-42 · UX-131 corrected: three overrides still hid or faded the focus ring
+- **Date:** 2026-12-07
+- **Who:** Irfan asked Claude to run the adversarial-tester on UX-131. The tester found the bugs and Claude fixed them.
+- **Type:** Fix
+- **Ticket:** UX-131 (corrects AL-20261207-30)
+- **Why:** The first change fixed only the shared rule. More specific rules still removed or faded the ring on breadcrumb links, the skip link and screenshot thumbnails.
+- **What:** `templates/base.html`: breadcrumb links no longer set `outline: none`; the skip link ring is solid. `templates/screenshots/list.html`: the thumbnail ring is drawn on the card. The tester replaced `common/tests/test_focus_ring.py` with 13 tests.
+- **Decision:** None.
+- **Verification:** `manage.py test` ran 1616 tests, all OK. The thumbnail ring was seen in headless Edge, light and dark, on a standalone page built from the templates' CSS. No Tab-key pass in the running app.
+- **Follow-ups:** UX-172 (checkbox focus ring). Not committed.
+
+### AL-20261207-41 · A22 and pending accounts on the employee page; UX-88 notes restored
+- **Date:** 2026-12-07
+- **Who:** Irfan asked for both fixes. Claude made them.
+- **Type:** Fix
+- **Ticket:** A22 (and an untracked finding of the UX-88 UI review)
+- **Why:** The employee page showed the organization's switch as "Monitoring on" for people with no PC, and "Deactivated" for people who had not activated their account.
+- **What:** `analytics/dashboards.py`: the page and its live panel use the same monitoring state as People (`live_employee_rows`). `workforce/services.py`: `is_pending_activation`. `templates/analytics/_employee_admin.html` and `_employee_live.html`: shared monitoring badge, "Monitoring off for the organization" when the switch is off, "Pending activation", and the hours card says "Organization setting". New `analytics/tests/test_employee_page_state.py` (9 tests).
+- **Decision:** State words follow the People list and dashboard, not the four words in A22's Acceptance line, so one state has one name.
+- **Verification:** Full suite: 1614 tests, 1 failure, in another session's untracked `test_panel_refresh_sign_in.py`. Checked on demo data: the page matches People; no sideways scroll at 375 px. Dark theme not checked.
+- **Follow-ups:** Not committed. `docs/todo.md` and this log were overwritten by a concurrent session after UX-88 was released as `13df075` (pushed, together with `86a3922`): the UX-88 status is restored here, and the review's remaining findings are re-filed as UX-167 to UX-171 (its UX-148 to UX-158 numbers were reused for other tickets).
+
+### AL-20261207-35 · UX-116: one number per label on the Admin dashboard and Deployment
+- **Date:** 2026-12-07
+- **Who:** Irfan asked Claude to work on UX-116. Claude made the change.
+- **Type:** Fix
+- **Ticket:** UX-116
+- **Why:** Both pages showed "Total employees" with different numbers, and each worked out "Monitoring active" in its own way.
+- **What:** The Deployment tile now says "Active employees" (`templates/devices/deployment.html`). New `devices/start.py::latest_pc_statuses`, used by both `analytics/services.py::monitoring_overview` and `devices/views.py::_deployment_rows`. The dashboard's "Monitoring active" count now leaves out deactivated employees, matching its "of N active employees" line. New tests in `devices/tests/test_dashboard_deployment_figures.py`.
+- **Decision:** Claude chose the ticket's relabel option for the total: the dashboard keeps "Total employees" (active and deactivated, with the inactive count under it).
+- **Verification:** `manage.py test` ran 1460 tests, all OK. The adversarial-tester then added 23 tests in `devices/tests/test_dashboard_deployment_figure_attacks.py` and found no bug against the ticket; all 28 UX-116 tests pass. Only the organization and revoked-PC tests were proven able to fail. Its full run (1503 tests) had one failure in another session's untracked `accounts/tests/test_htmx_sign_in_attacks.py`. The acceptance-verifier passed the totals and labels in the running app on `demo.sqlite3`, where "Monitoring active" could only be 0. Claude then checked above 0 on a throwaway copy of that database (pages rendered by Django's test client, not a browser): both pages read 2, and still 2 after adding a deactivated employee with a collecting PC.
+- **Follow-ups:** None ticketed. The backend permission review found no Blocker or Major; its unused import in `devices/views.py` was removed. The UI consistency audit found nothing. Left as they are: `live_employee_rows` picks the latest PC without the tie-break, and the team and CSV figures do not filter out deactivated employees. This entry was first numbered AL-20261207-31, which UX-111 also used.
 
 ### AL-20261207-40 · UX-71 reviewed and committed
 - **Date:** 2026-12-07
@@ -92,123 +416,6 @@
 - **Verification:** The 6 tests failed before the change and pass after it.
 - **Follow-ups:** Not committed.
 
-### AL-YYYYMMDD-NN · <short title>
-- **Date:** YYYY-MM-DD
-- **Who:** <person> / Claude / both. Say who asked and who did the work.
-- **Type:** Decision | Feature | Fix | Investigation | Cleanup | Docs | Release | Environment
-- **Ticket:** <todo ID, or "none">
-- **Why:** the problem or goal, in one or two sentences. This is the most important field.
-- **What:** what was done. Name files and commands.
-- **Decision:** what was decided and by whom, if anything. "None" otherwise.
-- **Verification:** how we know it works (tests run and their result, manual check). Say "not verified" plainly when that is true.
-- **Follow-ups:** new or changed todo IDs.
-```
-
-`Who` names come from the git history or from the person who made the request. Entries before 2026-12-05 were rebuilt afterwards from git history and the old documents. They are marked *(reconstructed)*.
-
----
-
-## Log
-
-### AL-20261208-16 · UX-148 reviewed and committed
-- **Date:** 2026-12-08
-- **Who:** saklen asked for the reviewers and a commit / Claude did it.
-- **Type:** Review
-- **Ticket:** UX-148
-- **Why:** to commit UX-148 without the other tickets' unfinished work in the same tree.
-- **What:** built the commit on a clean checkout of HEAD. `backend-permission-reviewer` found no tenant, role, audit or privacy problem and two Major test breaks, both fixed: a test still patched `LIVE_ROW_LIMIT`, and a new test expected the "Not started" label of another uncommitted change. Removed the unused `F` import. UX-148's earlier entries are numbered -13 to -15, because -09 and -10 were already used.
-- **Decision:** None.
-- **Verification:** commit gate on the clean checkout: 1658 backend tests, OK; changed-line coverage 100% (3/3). The counts in AL-20261208-13 and -14 are from the shared working tree, not this commit. Agent tests not run: no agent change.
-- **Follow-ups:** the change that renames the badge to "Not started" must update that line in `test_admin_dashboard_ux148_attacks.py`. Not pushed.
-
-### AL-20261208-15 · UX-148 checked in the running app: passes
-- **Date:** 2026-12-08
-- **Who:** saklen asked for the acceptance-verifier / Claude ran it.
-- **Type:** Investigation
-- **Ticket:** UX-148
-- **Why:** AL-20261208-13 had checked the fix only through rendered-page tests.
-- **What:** no code changed. The check used a throwaway copy of the demo database with 230 added fictional employees (236 in Contoso), deleted afterwards.
-- **Decision:** None.
-- **Verification:** both Acceptance lines pass. All 236 rows matched their PCs; the active, paused and inactive views held 3, 1 and 232 people; the other organization, Manager, Employee and signed-out requests got no data. Not checked: CSV export, PostgreSQL, thousands of employees, 375 px, dark theme.
-- **Follow-ups:** no template links to the `?group=` views, so they open only by URL (no ticket). `demo.sqlite3` holds a "test" organization whose Admin email looks real; demo data should be fictional.
-
-### AL-20261208-14 · UX-148 adversarial testing: no bugs found
-- **Date:** 2026-12-08
-- **Who:** saklen asked for the adversarial-tester / Claude ran it.
-- **Type:** Investigation
-- **Ticket:** UX-148
-- **Why:** to try to break the fix before it is committed.
-- **What:** 17 tests added in `analytics/tests/test_admin_dashboard_ux148_attacks.py` (450 and 1200 employees, every monitoring state past the 200th name, group views, CSV export, tenant and role attacks, query count). No application code changed.
-- **Decision:** None.
-- **Verification:** the 27 UX-148 tests pass, rerun after the tester finished. The tester's full backend run: 1780 tests, OK, so the 2 failures and 1 error in AL-20261208-13 did not recur. It showed the new tests fail when the 200 limit is put back. Not checked: a running app, PostgreSQL, render time for thousands of employees, the commit gate.
-- **Follow-ups:** Not committed.
-
-### AL-20261208-13 · UX-148: every employee on the Admin dashboard shows their real PC state
-- **Date:** 2026-12-08
-- **Who:** saklen asked for UX-148 / Claude verified and finished it.
-- **Type:** Fix
-- **Ticket:** UX-148
-- **Why:** PC state was read for the first 200 names only, so an Admin was told that monitored PCs from the 201st name on were not connected, and the active and inactive views listed the wrong people.
-- **What:** `analytics/services.py`: `LIVE_ROW_LIMIT` removed; `live_employee_rows` reads every visible employee through `latest_pc_statuses`. The fix and 7 tests were already in the working tree without a log entry. Added 3 tests to `analytics/tests/test_admin_dashboard_over_200_employees.py` (second PC, query count, organization and team scope).
-- **Decision:** No paging was added, as the ticket says.
-- **Verification:** the 10 UX-148 tests pass (202 employees, rendered table). Full backend suite before the last test was added: 1752 tests, 2 failures and 1 error, in `test_dashboard_deployment_figure_attacks`, `test_people_setup_state` and `test_ux60_attacks`, which cover other uncommitted work. `backend-permission-reviewer`: no Blocker or Major. Not checked in a running app: it needs more than 200 employees in the demo database.
-- **Follow-ups:** Not committed. UX-193 (the 10-second refresh builds rows it does not show).
-
-### AL-20261208-06 · UX-150: the Admin dashboard Employees table fits or stacks
-- **Date:** 2026-12-08
-- **Who:** saklen asked / Claude did the work.
-- **Type:** Fix
-- **Ticket:** UX-150, UX-163
-- **Why:** at 1280 and 768 px columns of the Employees table were out of view and the sideways scrollbar sat below the screen.
-- **What:** `templates/analytics/organization.html`: no 960 px minimum width; one labelled block per person when the box is 910 px or narrower; "Last seen" may wrap; a long program name wraps instead of being cut (UX-163); a focused name stays clear of the top bar; an empty filtered view says nobody is in the group. Tests in `analytics/tests/test_admin_dashboard_ux150_attacks.py`; one UX-71 test updated for the wrapping name.
-- **Decision:** None.
-- **Verification:** `acceptance-verifier` found three failures (cut program name, first link under the top bar, wrong empty message), now fixed. `backend-permission-reviewer`: no tenant, role, audit or privacy finding. `ui-ux-auditor`: widths, wrapping and filtered views passed; it found that a page-wide scroll setting made the page jump, so a margin on the name links replaced it, checked by Tab and Shift+Tab at 1024 px. `ui-consistency-auditor`: the doubled "Show all employees" link was removed. Analytics and common tests passed; the commit hook ran the backend suite. Screen readers not tested.
-- **Follow-ups:** open and not ticketed: share the stacked-row styles with the other tables; "Last seen" takes two lines at 1280 px; "Show all employees" drops the date range. UX-152 (focus under the top bar on other elements) stays open.
-
-### AL-20261208-04 · UX-151: nothing shows beside the pinned name column
-- **Date:** 2026-12-08
-- **Who:** saklen asked / Claude did the work.
-- **Type:** Fix
-- **Ticket:** UX-151
-- **Why:** scrolled sideways, bits of text and badges showed in a thin strip left of the pinned name column of the Admin dashboard Employees table.
-- **What:** `templates/analytics/organization.html`: separate borders with zero spacing, and a 2 px cover shadow on the left of the pinned cells in each cell's own background colour. Tests in `analytics/tests/test_admin_dashboard_ux151_pinned_edge.py`.
-- **Decision:** None.
-- **Verification:** `backend-permission-reviewer` and `ui-consistency-auditor`: no finding that blocks. `ui-ux-auditor`: old styles showed fragments (clearest at 1.75 scale), new ones none at scales 1 to 2, 375 and 768 px, light and dark (headless Chromium; no physical screen). Analytics tests passed; the commit hook ran the backend suite.
-- **Follow-ups:** UX-162 (hover tint stops at the name cell) is older and stays open.
-
-### AL-20261207-47 · UX-131 reviewed and committed
-- **Date:** 2026-12-07
-- **Who:** Irfan asked Claude to finish the checks on UX-131, then commit and push. The agents reviewed; Claude committed.
-- **Type:** Fix
-- **Ticket:** UX-131
-- **Why:** The two UI audits had not been run.
-- **What:** `ui-ux-auditor` and `ui-consistency-auditor`: no Blocker or Major caused by the change. UX-191 (P2) comes from it and was seen in the browser: the lower edge of the thumbnail button's ring shows under the image. Older problems ticketed: UX-180 (P1), UX-190, UX-192.
-- **Decision:** None.
-- **Verification:** HEAD plus only the UX-131 files: 1601 tests, OK.
-- **Follow-ups:** UX-172, UX-180, UX-190 to UX-192.
-
-### AL-20261207-45 · UX-131 checked in the running app
-- **Date:** 2026-12-07
-- **Who:** Irfan asked Claude to run the acceptance-verifier on UX-131.
-- **Type:** Investigation
-- **Ticket:** UX-131
-- **Why:** The focus ring had not been checked with real Tab-key focus in the app.
-- **What:** Browser check at 1024 px as the Northwind Admin on the demo database. No code changed.
-- **Decision:** None.
-- **Verification:** Solid ring seen on the links, buttons, presets, skip link, breadcrumbs and menu controls tried, in light and (for a smaller set) dark. Contrast calculated from the theme colours, not measured. Not checked: screenshot thumbnails (no demo screenshots), "Open Monitoring settings" (shown only when monitoring is off), 375 px, Manager and Employee.
-- **Follow-ups:** A focused breadcrumb link can be hidden under the sticky top bar. Same page-wide cause as UX-152 (`scroll-padding-top` is not set).
-
-### AL-20261207-42 · UX-131 corrected: three overrides still hid or faded the focus ring
-- **Date:** 2026-12-07
-- **Who:** Irfan asked Claude to run the adversarial-tester on UX-131. The tester found the bugs and Claude fixed them.
-- **Type:** Fix
-- **Ticket:** UX-131 (corrects AL-20261207-30)
-- **Why:** The first change fixed only the shared rule. More specific rules still removed or faded the ring on breadcrumb links, the skip link and screenshot thumbnails.
-- **What:** `templates/base.html`: breadcrumb links no longer set `outline: none`; the skip link ring is solid. `templates/screenshots/list.html`: the thumbnail ring is drawn on the card. The tester replaced `common/tests/test_focus_ring.py` with 13 tests.
-- **Decision:** None.
-- **Verification:** `manage.py test` ran 1616 tests, all OK. The thumbnail ring was seen in headless Edge, light and dark, on a standalone page built from the templates' CSS. No Tab-key pass in the running app.
-- **Follow-ups:** UX-172 (checkbox focus ring). Not committed.
-
 ### AL-20261207-30 · UX-131: solid keyboard focus ring on links and buttons
 - **Date:** 2026-12-07
 - **Who:** Irfan asked Claude to work on UX-131. Claude made the change.
@@ -219,28 +426,6 @@
 - **Decision:** None.
 - **Verification:** `manage.py test` ran 1446 tests, all OK. The new focus-ring tests pass. The coverage gate had no agent or platform files staged, so it had nothing to check. Not yet checked in the browser at 1024 px; the ticket's ratio was worked from the computed outline.
 - **Follow-ups:** None. Not committed: the working tree also holds unrelated uncommitted changes (accounts/middleware.py, accounts/permissions.py, screenshots/services.py, workforce/lifecycle.py) that were not touched here.
-
-### AL-20261207-44 · UX-111: failed or signed-out panel refreshes are handled
-- **Date:** 2026-12-07
-- **Who:** Irfan asked for UX-111, its reviews and the commit. Claude and its subagents did the work.
-- **Type:** Fix
-- **Ticket:** UX-111
-- **Why:** A failed background refresh showed nothing, so old figures looked current. After the session ended, the sign-in page was swapped into the panel or the panel vanished.
-- **What:** `accounts/permissions.py` and `accounts/middleware.py`: an HTMX request with no session gets `HX-Redirect` to sign-in. `static/js/app.js` and `templates/base.html`: a failed refresh puts a note inside the panel and hides its "Live" line until a refresh works. Tests in `accounts/tests/test_htmx_sign_in_attacks.py` and `analytics/tests/test_panel_refresh_sign_in.py`. This entry replaces earlier UX-111 entries that were lost while several sessions edited this file.
-- **Decision:** Irfan: `next` keeps the page path only, with no query string, so filters are lost after signing in again. Irfan: neutral note text and no "Live" line while updates fail.
-- **Verification:** Full backend suite and commit gate on a clean worktree holding only UX-111. Browser checks on demo data: the note in all six panels, sign-in redirect, return to the right page, both themes and 375, 768 and 1440 px (not every combination). Reviews: backend permission (no Blocker or Major), UI consistency and UI/UX (findings fixed except as listed). The reworded note was seen on the demo Admin dashboard. Not checked: a real screen reader.
-- **Follow-ups:** UX-166 stays open: screen-reader check, silent recovery, two identical notes on the Admin dashboard.
-
-### AL-20261207-35 · UX-116: one number per label on the Admin dashboard and Deployment
-- **Date:** 2026-12-07
-- **Who:** Irfan asked Claude to work on UX-116. Claude made the change.
-- **Type:** Fix
-- **Ticket:** UX-116
-- **Why:** Both pages showed "Total employees" with different numbers, and each worked out "Monitoring active" in its own way.
-- **What:** The Deployment tile now says "Active employees" (`templates/devices/deployment.html`). New `devices/start.py::latest_pc_statuses`, used by both `analytics/services.py::monitoring_overview` and `devices/views.py::_deployment_rows`. The dashboard's "Monitoring active" count now leaves out deactivated employees, matching its "of N active employees" line. New tests in `devices/tests/test_dashboard_deployment_figures.py`.
-- **Decision:** Claude chose the ticket's relabel option for the total: the dashboard keeps "Total employees" (active and deactivated, with the inactive count under it).
-- **Verification:** `manage.py test` ran 1460 tests, all OK. The adversarial-tester then added 23 tests in `devices/tests/test_dashboard_deployment_figure_attacks.py` and found no bug against the ticket; all 28 UX-116 tests pass. Only the organization and revoked-PC tests were proven able to fail. Its full run (1503 tests) had one failure in another session's untracked `accounts/tests/test_htmx_sign_in_attacks.py`. The acceptance-verifier passed the totals and labels in the running app on `demo.sqlite3`, where "Monitoring active" could only be 0. Claude then checked above 0 on a throwaway copy of that database (pages rendered by Django's test client, not a browser): both pages read 2, and still 2 after adding a deactivated employee with a collecting PC.
-- **Follow-ups:** None ticketed. The backend permission review found no Blocker or Major; its unused import in `devices/views.py` was removed. The UI consistency audit found nothing. Left as they are: `live_employee_rows` picks the latest PC without the tie-break, and the team and CSV figures do not filter out deactivated employees. This entry was first numbered AL-20261207-31, which UX-111 also used.
 
 ### AL-20261207-29 · UX-71 closed as moot: the Employees table is removed
 - **Date:** 2026-12-07
