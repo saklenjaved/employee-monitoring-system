@@ -52,6 +52,8 @@
   .dep-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; margin: 12px 0 14px; }
   .dep-filters input, .dep-filters select, .dep-filters button { margin: 0; min-width: 0; height: 44px; box-sizing: border-box; }
   @media (max-width: 900px) { .dep-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .dep-filters input { grid-column: 1 / -1; } }
+  /* Phones (UX-142): the Connection select gets its own row, so the chosen filter is not cut off. */
+  @media (max-width: 480px) { .dep-filters select { grid-column: 1 / -1; } }
 </style>
 
 <div class="card dep-top">
