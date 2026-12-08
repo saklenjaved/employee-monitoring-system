@@ -63,6 +63,7 @@
       --c-primary-solid: #4f46e5; /* background of solid primary buttons; white text on it */
       /* Text colors that must stay readable in both themes. */
       --c-warn: #b45309;
+      --c-warn-bg: #fef3c7; /* tint behind --c-warn text: 4.5:1 or more */
       --c-info: #1d4ed8;
       --c-teal: #0e7490;
       --c-success-text: #047857;
@@ -96,6 +97,7 @@
       --shadow: 0 4px 16px rgba(0, 0, 0, .28);
       --shadow-lift: 0 16px 36px rgba(0, 0, 0, .4);
       --c-warn: #fbbf24;
+      --c-warn-bg: #3a2a0c;
       --c-info: #93c5fd;
       --c-teal: #67e8f9;
       --c-success-text: #6ee7b7;
@@ -559,9 +561,8 @@
     .status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .78em; font-weight: 700; white-space: nowrap; }
     .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
     .status.ok { color: var(--c-success-text); background: var(--c-success-bg); }
-    .status.wait { color: #b45309; background: #fef3c7; }
+    .status.wait { color: var(--c-warn); background: var(--c-warn-bg); }
     .status.bad { color: var(--c-danger-text); background: var(--c-danger-bg); }
-    :root[data-theme="dark"] .status.wait { color: #fbbf24; background: #3a2a0c; }
     /* PC connection card */
     .pc-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
     .pc-card-head h2 { margin: 0 0 2px; }

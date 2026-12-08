@@ -15,6 +15,50 @@
 ### Entry template
 
 ```markdown
+### AL-20261208-10 · UX-132 reviewed
+- **Date:** 2026-12-08
+- **Who:** saklen asked to run the reviewers, then commit / Claude did.
+- **Type:** Investigation
+- **Ticket:** UX-132
+- **Why:** to have the contrast fix reviewed before it entered the history.
+- **What:** `backend-permission-reviewer`, `ui-consistency-auditor` and `ui-ux-auditor`. One test gap closed (`background-color` overrides) in `common/tests/test_warning_pill_contrast.py`. The commit takes only the UX-132 lines.
+- **Decision:** None.
+- **Verification:** no Blocker or Major finding. The UI audit passed both themes at 375, 768 and 1440 px on the Admin and Super Admin pages with these pills. The staged UX-132 snapshot alone: 1631 tests, OK. The first commit try was blocked by the gate on a `devices` test that another session's unfinished work breaks. Not checked: forced-colours mode and a screen reader.
+- **Follow-ups:** none new; the Employee page's own pills stay with UX-5 and UX-114.
+
+### AL-20261208-09 · UX-132 checked in the running app
+- **Date:** 2026-12-08
+- **Who:** saklen asked for the acceptance-verifier / Claude ran it.
+- **Type:** Investigation
+- **Ticket:** UX-132
+- **Why:** to confirm the contrast fix on the served pages before it is committed.
+- **What:** the demo Admin dashboard and two pages with the shared `.status.wait` pill, on `demo.sqlite3`. No code changed.
+- **Decision:** None.
+- **Verification:** passes: 4.51:1 light and 8.30:1 dark, calculated from the served CSS and checked against screenshots. Not checked: 375 px, and `.status.wait` on the Super Admin organization pages, the person page and the screenshots list.
+- **Follow-ups:** seen outside this ticket: the Deployment page shows developer wording (build script and setting name) when the installer file is missing.
+
+### AL-20261208-08 · UX-132 adversarial testing: no bugs found
+- **Date:** 2026-12-08
+- **Who:** saklen asked for the adversarial-tester / Claude ran it.
+- **Type:** Investigation
+- **Ticket:** UX-132
+- **Why:** to try to break the contrast fix before it is committed.
+- **What:** 7 tests added in `common/tests/test_warning_pill_contrast_attacks.py` (overriding or fading rules, token definitions, inline colour, the two rendered pill states). No application code changed.
+- **Decision:** None.
+- **Verification:** the tester measured both pills at 4.51:1 light and 8.30:1 dark in headless Edge, and its full backend run was 1745 tests, OK. The 10 pill tests passed again afterwards. Not checked: forced-colours mode and a screen reader.
+- **Follow-ups:** the hard-coded warning colours left on the Employee page pills belong with UX-114. Two sessions numbered entries at the same time: AL-20261208-06 and AL-20261208-07 each name two entries; tell them apart by ticket.
+
+### AL-20261208-07 · UX-132: the "open" count pill is readable in the light theme
+- **Date:** 2026-12-08
+- **Who:** saklen asked / Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-132
+- **Why:** the count that says whether anything needs the Admin was below 4.5:1 contrast in the light theme.
+- **What:** new token `--c-warn-bg` in `templates/base.html` (both themes). The "Needs attention" count pill (`templates/analytics/organization.html`) and the shared `.status.wait` pill use it with `--c-warn`; `.status.wait` looks the same as before. Tests: `common/tests/test_warning_pill_contrast.py`.
+- **Decision:** None.
+- **Verification:** computed colours on the demo Admin dashboard: 4.51:1 light, 8.30:1 dark. The new tests failed with the old tint and with a darker one. `manage.py test`: 1738 tests, OK (an earlier run had 2 failures in `devices` tests while another session was editing those files). The subagent verifier and auditors were not run for this colour-only change.
+- **Follow-ups:** none. `analytics/_employee_admin.html` still hard-codes the same two warning colours (it has other uncommitted work).
+
 ### AL-20261207-40 · UX-71 reviewed and committed
 - **Date:** 2026-12-07
 - **Who:** Irfan asked for the reviewers, then a commit. The agents reviewed; Claude committed.
