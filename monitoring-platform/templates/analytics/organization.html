@@ -72,7 +72,7 @@
   .attn-details:not([open]) > :not(summary) { display: none; }
   .attn-summary { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; list-style: none; }
   .attn-summary::-webkit-details-marker { display: none; }
-  .attn-title { font-weight: 700; font-size: 1.02em; }
+  .attn-title { font-weight: 700; font-size: 1.02em; scroll-margin-top: 80px; } /* clear of the sticky top bar */
   .attn-count { padding: 2px 10px; border-radius: 999px; font-size: .82em; font-weight: 700; background: var(--c-bg); color: var(--c-muted); white-space: nowrap; }
   .attn-count.has { background: var(--c-warn-bg); color: var(--c-warn); }
   .attn-toggle { margin-left: auto; color: var(--c-primary); font-size: .88em; font-weight: 600; white-space: nowrap; }

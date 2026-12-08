@@ -33,6 +33,50 @@
 
 ## Log
 
+### AL-20261209-02 · UX-57 reviewed by four reviewers and committed
+- **Date:** 2026-12-09
+- **Who:** saklen asked to run the reviewers and commit / Claude ran them.
+- **Type:** Release
+- **Ticket:** UX-57
+- **Why:** review before commit.
+- **What:** `backend-permission-reviewer`, `ui-ia-auditor`, `ui-consistency-auditor` and `ui-ux-auditor`: no tenant, role or privacy gap. No code changed. UX-248 moved to the audit findings section.
+- **Decision:** none. UX-254 (P1, the header "Attention" button and the tile link go to the same list) is left for the owner: the ticket asked for the tile link, and the header button is older.
+- **Verification:** UI auditor in the running app: tile counts match their lists (online 9, monitored 4, employees 10), "Show the list" clears the top bar and opens a closed panel, focus survives the live refresh. The commit was built on a clean checkout of HEAD, because another session had uncommitted UX-58 and UX-59 work in the same files; the commit gate ran there.
+- **Follow-ups:** open: UX-248 to UX-255. Not pushed.
+
+### AL-20261208-26 · UX-57 checked in the running app: one failure, fixed
+- **Date:** 2026-12-08
+- **Who:** saklen asked for the acceptance-verifier / it checked, Claude fixed the failure.
+- **Type:** Fix
+- **Ticket:** UX-57
+- **Why:** "Show the list" scrolled the "Needs attention" heading under the top bar, and did not open a collapsed panel.
+- **What:** scroll margin on the heading (`templates/analytics/organization.html`); `static/js/app.js` now opens a closed panel when an in-page link points into it.
+- **Decision:** None.
+- **Verification:** verifier: employees, PCs online and denied access passed; monitored count above zero not verified by it (seen by Claude earlier, 3 and 3, AL-20261208-24). After the fix, in the browser at desktop and 375 px: heading 80 px from the top, below the 60 px bar, and a collapsed panel opens. No automated test for the scroll and the script. Backend suite rerun after the fix; commit gate not run.
+- **Follow-ups:** none new. Two entries carry the ID AL-20261208-25 (UX-57 and UX-59, written by two sessions). Not committed.
+
+### AL-20261208-25 · UX-57 adversarial testing: no bug, one weak test fixed
+- **Date:** 2026-12-08
+- **Who:** saklen asked for the adversarial-tester / it wrote the tests, Claude fixed the weak test.
+- **Type:** Investigation
+- **Ticket:** UX-57
+- **Why:** to try to break the tile links before they are committed.
+- **What:** 26 tests added in `analytics/tests/test_ux57_adversarial.py`. No application code changed. One test in `test_ux57_tile_links.py` used a paused state the agent never reports; it now uses `paused_hours`.
+- **Decision:** None.
+- **Verification:** 39 UX-57 tests OK. The tester broke a scratch copy and its breaks were caught, except removing only one of two tenant filters, which the other covers. The fixed paused test fails when paused is counted as monitored. Full suite: 1882 tests, 1 failure (`test_admin_dashboard_ux56_attacks`, the disconnected row link, which another session was changing). Commit gate not run. Not checked in a browser by the tester.
+- **Follow-ups:** none new. UX-248 stays open. Not committed.
+
+### AL-20261208-24 · UX-57: the Admin dashboard tiles link to their lists
+- **Date:** 2026-12-08
+- **Who:** saklen asked / Claude did it.
+- **Type:** Fix
+- **Ticket:** UX-57
+- **Why:** the Admin could not open the numbers on the four tiles, so could not act on them.
+- **What:** each tile has a link (`templates/analytics/_live.html`). New filters: "PC online" on Deployment (`devices/views.py`) and "Being monitored now" on People (`workforce/views.py`). "Active devices" is renamed "PCs online" and now counts PCs of active employees only, the same PCs its list shows (`analytics/services.py`). 13 tests in `analytics/tests/test_ux57_tile_links.py`.
+- **Decision:** None.
+- **Verification:** commit gate on a temporary index: 1848 tests OK, changed lines 100% (38/38). Four deliberate breaks were each caught. Checked on a throwaway demo database: online PCs 9 and 9 rows, monitored 3 and 3 people, employees 10 and 10, 375 px with no page overflow, dark theme, focus stays on a link across the live refresh. The attention link was checked by test and page read, not clicked. No reviewer or auditor agents were run. Agent tests not run: no agent change.
+- **Follow-ups:** UX-248 (new). UX-126 stays open: the tile links to People, not to the unused `?group=` filter. Not committed.
+
 ### AL-20261208-23 · UX-224 reviewed: four reviewers, one fix, committed
 - **Date:** 2026-12-08
 - **Who:** saklen asked to run the reviewers and commit / Claude ran them.

@@ -6,14 +6,16 @@
       <p class="kpi-label">Total employees</p>
       <p class="kpi-value">{{ live.employee_count }}</p>
       <p class="kpi-context">{{ live.inactive_count }} inactive</p>
+      <a class="kpi-link" id="kpi-employees-link" href="{% url 'person_list' %}?role=employee">Show employees</a>
     </div>
   </article>
   <article class="kpi">
     <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg></span>
     <div>
-      <p class="kpi-label">Active devices</p>
-      <p class="kpi-value">{{ live.agents.online }}</p>
+      <p class="kpi-label">PCs online</p>
+      <p class="kpi-value">{{ live.online_count }}</p>
       <p class="kpi-context">of {{ live.registered_count }} registered PCs</p>
+      <a class="kpi-link" id="kpi-online-link" href="{% url 'deployment' %}?connection=online#employees">Show online PCs</a>
     </div>
   </article>
   <article class="kpi">
@@ -22,6 +24,7 @@
       <p class="kpi-label">Monitoring active</p>
       <p class="kpi-value">{{ live.monitoring_active_count }}</p>
       <p class="kpi-context">of {{ live.active_count }} active employees</p>
+      <a class="kpi-link" id="kpi-monitored-link" href="{% url 'person_list' %}?monitoring=active">Show monitored people</a>
       {% if live.ready_to_start_count %}<a class="kpi-link" id="kpi-ready-link" href="{% url 'deployment' %}?connection=ready_to_start#employees">{{ live.ready_to_start_count }} PC{{ live.ready_to_start_count|pluralize }} waiting to start</a>{% endif %}
     </div>
   </article>
@@ -31,6 +34,7 @@
       <p class="kpi-label">Attention required</p>
       <p class="kpi-value">{{ live.attention_count }}</p>
       <p class="kpi-context">Approvals, devices, sign-ins, monitoring, connections and categories</p>
+      <a class="kpi-link" id="kpi-attention-link" href="#attention-title">Show the list</a>
     </div>
   </article>
 </div>

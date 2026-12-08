@@ -635,7 +635,6 @@ def live_status(viewer):
         "active_count": people.filter(is_active=True).count(),
         "inactive_count": people.filter(is_active=False).count(),
         "not_signed_in_count": people.filter(is_active=True, last_login__isnull=True).count(),
-        "registered_count": agents["total"] - agents["revoked"],
         "pending_approvals": PairingRequest.objects.filter(
             organization=organization, status=PairingRequest.Status.PENDING, expires_at__gt=timezone.now()
         ).count(),
@@ -662,6 +661,9 @@ def live_status(viewer):
     # PCs that wait for the Admin to start monitoring. The same rule as the Deployment filter they link to.
     pcs = list(Device.objects.filter(organization=organization, user__in=people.filter(is_active=True), is_active=True))
     statuses = monitoring_statuses(pcs)
+    # The "PCs online" tile: the same PCs the Deployment page lists under its "PC online" filter.
+    live["registered_count"] = len(pcs)
+    live["online_count"] = sum(1 for pc in pcs if pc.is_online)
     live["ready_to_start_count"] = len(ready_to_start_ids(pcs, statuses))
     # Starts the agent never confirmed. The Admin has to start again, so this is never "All clear".
     live["timed_out_start_count"] = len(timed_out_start_ids(pcs, statuses))
@@ -706,7 +708,7 @@ def monitoring_overview(viewer, now=None):
 
     Each employee's state comes from the real agent state of their latest PC (see devices.start). Any status
     other than "monitoring active" or "monitoring paused" counts as Inactive.
-    Returns {"active_count", "employees": [...], "teams": [...]}.
+    Returns {"active_count", "active_ids", "employees": [...], "teams": [...]}.
     """
     if viewer.role != Role.ADMIN:
         return None
@@ -751,8 +753,8 @@ def monitoring_overview(viewer, now=None):
         )
     teams.sort(key=lambda row: row["name"].lower())
     # Shown "of N active employees", and the same people the Deployment page counts.
-    active_count = sum(1 for e in employees if e.is_active and group_of[e.pk] == "active")
-    return {"active_count": active_count, "employees": people, "teams": teams}
+    active_ids = [e.pk for e in employees if e.is_active and group_of[e.pk] == "active"]
+    return {"active_count": len(active_ids), "active_ids": active_ids, "employees": people, "teams": teams}
 
 
 # --- Unclassified items ------------------------------------------------------------------

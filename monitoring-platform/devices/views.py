@@ -174,6 +174,7 @@ CONNECTION_FILTERS = (
     ("", "All connection states"),
     ("pairing_pending", "Waiting for employee approval"),
     ("connecting", "Connecting"),
+    ("online", "PC online"),
     ("connected", "Device connected"),
     ("offline", "Device offline"),
     ("failed", "Connection failed"),
@@ -386,6 +387,7 @@ def _pc_rows(admin, employees, now):
     rows = []
     for device in devices:
         row = _deployment_row(device.user, device, statuses, set(), sorted(team_names[device.user_id]), now)
+        row["online"] = device.is_online  # also a PC with an agent error: it is still checking in
         row["start_timed_out"] = device.pk in timed_out
         # The person page starts monitoring for the person, not for one PC. While it is on or starting, there is no button.
         not_ready = statuses[device.pk] == "ready_to_start" and device.pk not in ready
@@ -425,12 +427,14 @@ def _error_rows(admin, now):
 
 
 def _matches_connection(row, connection):
-    """The connection filter matches a PC's stage, the PCs ready for Start monitoring, or timed-out starts.
+    """The connection filter matches a PC's stage, the PCs online, ready for Start monitoring, or timed-out starts.
 
     "Not connected now" is on the People list.
     """
     if not connection:
         return True
+    if connection == "online":
+        return row.get("online", False)
     if connection == "ready_to_start":
         return row.get("can_start", False)
     if connection == "start_timed_out":

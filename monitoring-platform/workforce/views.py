@@ -15,7 +15,7 @@ from django.views.decorators.http import require_POST
 from accounts.permissions import role_required
 from accounts.models import Role
 from accounts.services import resend_invite
-from analytics.services import people_monitoring
+from analytics.services import monitoring_overview, people_monitoring
 from common.listing import Column, Filter, build_listing
 from devices.models import Device
 from devices.pairing import open_window_for
@@ -59,6 +59,16 @@ def _filter_status(rows, value):
 
 
 CONNECTION_CHOICES = [("not_connected", "Not connected now")]
+MONITORING_CHOICES = [("active", "Being monitored now")]
+
+
+def _filter_monitored(viewer):
+    """Active Employees whose monitoring is on. The same people the Admin dashboard counts."""
+
+    def apply(rows, value):
+        return rows.filter(pk__in=monitoring_overview(viewer)["active_ids"])
+
+    return apply
 
 
 def _filter_not_connected(organization):
@@ -186,6 +196,7 @@ def person_list(request):
                 lambda rows, value: rows.filter(department_id=value),
             ),
             Filter("connection", "Connection", CONNECTION_CHOICES, _filter_not_connected(request.user.organization)),
+            Filter("monitoring", "Monitoring", MONITORING_CHOICES, _filter_monitored(request.user)),
         ),
         default_sort="name",
     )
