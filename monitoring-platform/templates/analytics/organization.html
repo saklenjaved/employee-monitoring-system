@@ -60,6 +60,7 @@
   .kpi-label { margin: 0; color: var(--c-muted); font-size: .85em; }
   .kpi-value { margin: 2px 0; font-size: 1.6em; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
   .kpi-context { margin: auto 0 0; color: var(--c-muted); font-size: .83em; }
+  .kpi-link { display: inline-block; align-self: flex-start; min-height: 24px; margin-top: 4px; font-size: .83em; }
   .kpi-attn { border-color: #f59e0b; }
   .kpi-attn .kpi-icon { background: color-mix(in srgb, #f59e0b 16%, var(--c-surface)); color: var(--c-warn); }
   @media (max-width: 600px) { .kpi-value { font-size: 1.4em; } }
@@ -223,13 +224,16 @@
       <span class="attn-toggle">Details</span>
     </summary>
   {% with pending=live.pending_approvals not_signed=live.not_signed_in_count offline=command.devices.offline %}
-  {% if pending or not_signed or offline or live.to_connect_count or command.devices.with_errors or live.monitoring_off or live.unclassified_count %}
+  {% if pending or live.ready_to_start_count or not_signed or offline or live.to_connect_count or command.devices.with_errors or live.monitoring_off or live.unclassified_count %}
   <ul class="attn-list">
     {% if live.monitoring_off %}
       <li class="bad"><span>Monitoring is turned off, so nothing is being collected.</span><a class="go" href="{% url 'policy_settings' %}">Open Monitoring settings</a></li>
     {% endif %}
     {% if pending %}
       <li><span>{{ pending }} PC{{ pending|pluralize }} waiting for an employee to approve.</span><a class="go" href="{% url 'deployment' %}?connection=pairing_pending#employees">Show PCs</a></li>
+    {% endif %}
+    {% if live.ready_to_start_count %}
+      <li><span>{{ live.ready_to_start_count }} PC{{ live.ready_to_start_count|pluralize }} installed, waiting for monitoring to start.</span><a class="go" href="{% url 'deployment' %}?connection=ready_to_start#employees">Show PCs</a></li>
     {% endif %}
     {% if not_signed %}
       <li><span>{{ not_signed }} employee{{ not_signed|pluralize }} {{ not_signed|pluralize:"has,have" }} not signed in yet (invitation pending).</span><a class="go" href="{% url 'person_list' %}">Open Employees</a></li>

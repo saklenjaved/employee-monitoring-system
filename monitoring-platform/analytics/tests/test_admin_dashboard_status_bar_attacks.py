@@ -40,7 +40,13 @@ class AttentionAfterTheBarTests(DashboardTestCase):
 
     def online_pc(self, user, name):
         device = make_device(user, name)
-        self.change(device, last_seen_at=timezone.now())
+        self.change(device, last_seen_at=timezone.now(), monitoring_state="active")
+        # Monitored, so the PC is not waiting for a start (UX-140).
+        now = timezone.now()
+        MonitoringStart.objects.create(
+            organization=user.organization, user=user, device=device, status=MonitoringStart.Status.CONFIRMED,
+            expires_at=now, confirmed_at=now, authorized_until=now + timedelta(hours=8),
+        )
         return device
 
     def change(self, device, **fields):

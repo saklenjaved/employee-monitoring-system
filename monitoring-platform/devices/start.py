@@ -55,6 +55,17 @@ def latest_pc_statuses(organization, users, now=None):
     return chosen, statuses
 
 
+def ready_to_start_ids(devices, statuses):
+    """The ids of the PCs that wait for an Admin to click Start monitoring.
+
+    A PC counts when it is ready and the person's other PCs are not monitored or starting: there is then
+    nothing to start. The dashboard count and the Deployment filter both use this, so they cannot disagree.
+    `statuses` comes from monitoring_statuses and must cover every PC of the people in `devices`.
+    """
+    busy = {d.user_id for d in devices if statuses[d.pk] in (STATUS_ACTIVE, STATUS_PAUSED, STATUS_STARTING)}
+    return {d.pk for d in devices if statuses[d.pk] == STATUS_READY and d.user_id not in busy}
+
+
 def _pc_for(user):
     """The employee's most recently seen working device, or None."""
     return (

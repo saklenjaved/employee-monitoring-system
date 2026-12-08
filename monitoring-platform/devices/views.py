@@ -32,7 +32,7 @@ from .pairing import (
     waiting_pcs_for,
 )
 from .models import Device, PairingRequest, SetupWindow
-from .start import give_consent, latest_pc_statuses, monitoring_statuses, request_start
+from .start import give_consent, latest_pc_statuses, monitoring_statuses, ready_to_start_ids, request_start
 from .services import (
     devices_with_errors,
     issue_registration_code,
@@ -177,6 +177,7 @@ CONNECTION_FILTERS = (
     ("connected", "Device connected"),
     ("offline", "Device offline"),
     ("failed", "Connection failed"),
+    ("ready_to_start", "Ready to start"),  # for monitoring; short so the select does not cut it off
 )
 # Connection stages a PC goes through, as (label, what the Admin should know).
 STAGE_LABELS = {
@@ -375,12 +376,12 @@ def _pc_rows(admin, employees, now):
         organization=admin.organization, user__in=employees
     ).values_list("user_id", "team__name"):
         team_names[user_id].append(team_name)
-    busy = {d.user_id for d in devices if statuses[d.pk] in ("monitoring_active", "monitoring_paused", "starting")}
+    ready = ready_to_start_ids(devices, statuses)
     rows = []
     for device in devices:
         row = _deployment_row(device.user, device, statuses, set(), sorted(team_names[device.user_id]), now)
         # The person page starts monitoring for the person, not for one PC. While it is on or starting, there is no button.
-        if statuses[device.pk] == "ready_to_start" and device.user_id in busy:
+        if statuses[device.pk] == "ready_to_start" and device.pk not in ready:
             row["can_start"] = False
             row["next_text"] = "Monitoring is on or starting on this person's other PC."
         rows.append(row)
@@ -415,9 +416,14 @@ def _error_rows(admin, now):
 
 
 def _matches_connection(row, connection):
-    """The connection filter matches a PC's stage. "Not connected now" is on the People list."""
+    """The connection filter matches a PC's stage, or the PCs ready for Start monitoring.
+
+    "Not connected now" is on the People list.
+    """
     if not connection:
         return True
+    if connection == "ready_to_start":
+        return row.get("can_start", False)
     return row["stage"] == connection
 
 

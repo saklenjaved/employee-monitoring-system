@@ -21,7 +21,7 @@ from accounts.services import platform_admins
 from audit.models import AuditLog
 from devices.models import Device, MonitoringStart
 from devices.services import connected_now_user_ids, devices_with_errors, sync_state, sync_status
-from devices.start import STATUS_ACTIVE, STATUS_PAUSED, latest_pc_statuses, monitoring_statuses
+from devices.start import STATUS_ACTIVE, STATUS_PAUSED, latest_pc_statuses, monitoring_statuses, ready_to_start_ids
 from monitoring.models import EventType, MonitoringEvent, MonitoringPolicy
 from monitoring.services import report_zone
 from organizations.models import Organization
@@ -659,6 +659,10 @@ def live_status(viewer):
     live["to_connect_count"] = to_connect["count"] if to_connect else 0
     live["unclassified_count"] = len(unclassified_items(organization, limit=UNCLASSIFIED_COUNT_LIMIT))
     live["attention_count"] += live["to_connect_count"] + live["unclassified_count"]
+    # PCs that wait for the Admin to start monitoring. The same rule as the Deployment filter they link to.
+    pcs = list(Device.objects.filter(organization=organization, user__in=people.filter(is_active=True), is_active=True))
+    live["ready_to_start_count"] = len(ready_to_start_ids(pcs, monitoring_statuses(pcs)))
+    live["attention_count"] += live["ready_to_start_count"]
     live["monitoring_active_count"] = monitoring_overview(viewer)["active_count"]
     live["activity"] = live_activity(viewer)
     return live

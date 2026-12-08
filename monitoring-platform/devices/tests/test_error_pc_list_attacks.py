@@ -112,7 +112,14 @@ class CountAndListAgreeTests(Base):
         owner = self.person("Rex Revoked")
         pc(owner, "DEAD-PC", active=False)
         User.objects.filter(organization=self.org_a).update(last_login=timezone.now())
-        pc(owner, "WORKING-PC", error="")
+        working = pc(owner, "WORKING-PC", error="")
+        # Monitored, so the PC is not waiting for a start (UX-140).
+        now = timezone.now()
+        Device.objects.filter(pk=working.pk).update(monitoring_state="active")
+        MonitoringStart.objects.create(
+            organization=self.org_a, user=owner, device=working, status=MonitoringStart.Status.CONFIRMED,
+            expires_at=now, confirmed_at=now, authorized_until=now + timedelta(hours=8),
+        )
         dashboard = self.dashboard()
         self.assertEqual(self.counted(dashboard), 0)
         self.assertEqual(dashboard.context["live"]["attention_count"], 0)
