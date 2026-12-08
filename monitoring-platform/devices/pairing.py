@@ -32,13 +32,21 @@ class PairingError(Exception):
 
 
 def open_setup_window(actor, employee, now=None):
-    """Open a setup window for `employee`. Returns (window, None) or (None, "another_open")."""
+    """Open a setup window for `employee`. Returns (window, None) or (None, "another_open").
+
+    If this employee's window is already open (the Admin clicked "Resend link"), it is kept and its time starts again.
+    """
     now = now or timezone.now()
     organization = employee.organization
     with transaction.atomic():
         SetupWindow.objects.filter(
             organization=organization, closed_at__isnull=True, expires_at__lte=now
         ).update(closed_at=now)
+        own = SetupWindow.objects.filter(organization=organization, user=employee, closed_at__isnull=True).first()
+        if own is not None:
+            own.expires_at = now + timedelta(minutes=settings.SETUP_WINDOW_MINUTES)
+            own.save(update_fields=["expires_at"])
+            return own, None
         # The employee's install token carries over, so an installed PC keeps its token across setup windows.
         # Only a new download replaces it.
         previous = SetupWindow.objects.filter(user=employee).order_by("-opened_at").first()

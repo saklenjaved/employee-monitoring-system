@@ -225,6 +225,16 @@ class ResendAndScopeTests(TestCase):
     def send(self, person):
         return self.client.post(reverse("monitoring_setup_start", args=[person.pk]), follow=True)
 
+    def test_resend_sends_a_second_email_and_keeps_one_window_with_a_new_time(self):
+        self.send(self.emp)
+        SetupWindow.objects.update(expires_at=timezone.now() + timedelta(seconds=30))
+        response = self.send(self.emp)
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertContains(response, "was emailed a sign-in link")
+        window = SetupWindow.objects.get()
+        self.assertGreater(window.expires_at, timezone.now() + timedelta(minutes=1))
+        self.assertEqual(AuditLog.objects.filter(action="monitoring_setup.started").count(), 2)
+
     def test_another_employee_still_cannot_open_a_second_window(self):
         self.send(self.emp)
         response = self.send(self.second)

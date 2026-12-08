@@ -202,6 +202,21 @@ class ResendEdgeTests(TestCase):
         self.client.force_login(self.admin)
         return self.client.post(reverse("monitoring_setup_start", args=[person.pk]), follow=True)
 
+    def test_resend_restarts_the_full_30_minutes_from_the_resend(self):
+        opened = timezone.now() - timedelta(minutes=29)
+        open_setup_window(self.admin, self.emp, now=opened)
+        again = opened + timedelta(minutes=29)
+        window, error = open_setup_window(self.admin, self.emp, now=again)
+        self.assertIsNone(error)
+        self.assertEqual(SetupWindow.objects.get().expires_at, again + timedelta(minutes=30))
+        self.assertEqual(window.opened_at, opened)
+
+    def test_resend_does_not_break_the_installer_the_employee_already_downloaded(self):
+        window, _ = open_setup_window(self.admin, self.emp)
+        token = issue_install_token(window)
+        self.send(self.emp)
+        self.assertEqual(organization_for_token(token), self.org)
+
     def test_a_stale_resend_after_expiry_is_refused_when_someone_else_now_holds_the_window(self):
         open_setup_window(self.admin, self.emp, now=timezone.now() - timedelta(hours=2))
         self.send(self.second)
