@@ -380,3 +380,13 @@ class ReviewerReportTests(TestCase):
         self.client.post(reverse("admin_monitoring_start", args=[self.emp.pk]))
         texts = [row["text"] for row in recent_activity_feed(self.org)]
         self.assertIn("Ada Admin started monitoring for Rob Report", texts)
+
+    def test_setup_and_monitoring_columns_read_the_same_pc(self):
+        laptop = make_pc(self.emp, "Laptop", state="active")
+        start_and_confirm(self.emp)
+        Device.objects.filter(pk=laptop.pk).update(last_seen_at=timezone.now() - timedelta(seconds=60))
+        desktop = make_pc(self.emp, "Desktop")
+        Device.objects.filter(pk=desktop.pk).update(last_error_code="boom")
+        page = self.client.get(reverse("person_list"))
+        person = next(p for p in page.context["listing"]["page"] if p.pk == self.emp.pk)
+        self.assertEqual(person.setup_state, "Connected")

@@ -13,7 +13,6 @@ from django.core.mail import send_mail
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.db.models import F
 from django.utils import timezone
 
 from accounts.models import Role
@@ -245,18 +244,20 @@ def people_setup_states(organization, people, now=None):
     """Setup state for each active Employee in `people`, as {user id: label}. Shown on the People list.
 
     Labels: "Not set up" (no PC and no open setup link), "Setup link sent" (no PC yet, link open),
-    "Error" (the newest PC reported an error), "Connected" (seen lately), "Offline" (not seen lately).
+    "Error" (the PC the Monitoring column reads reported an error), "Connected" (seen lately), "Offline" (not seen lately).
     Others get no label: Managers have no PC, and setup cannot start for an inactive person.
     """
     now = now or timezone.now()
     employee_ids = [person.pk for person in people if person.role == Role.EMPLOYEE and person.is_active]
     cutoff = now - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)
-    latest = {}
-    devices = Device.objects.filter(organization=organization, user_id__in=employee_ids, is_active=True).order_by(
-        F("last_seen_at").desc(nulls_last=True), "-registered_at"
-    )
+    devices = Device.objects.filter(organization=organization, user_id__in=employee_ids, is_active=True)
+    chosen, several = {}, set()
     for device in devices:
-        latest.setdefault(device.user_id, device)
+        if device.user_id in chosen:
+            several.add(device.user_id)
+        chosen[device.user_id] = device
+    if several:  # Only a person with two PCs needs the shared rule, which costs more queries.
+        chosen.update(latest_pc_statuses(organization, several, now)[0])
     link_open = set(
         SetupWindow.objects.filter(
             organization=organization, user_id__in=employee_ids, closed_at__isnull=True, expires_at__gt=now
@@ -264,7 +265,7 @@ def people_setup_states(organization, people, now=None):
     )
     states = {}
     for user_id in employee_ids:
-        device = latest.get(user_id)
+        device = chosen.get(user_id)
         if device is None:
             states[user_id] = "Setup link sent" if user_id in link_open else "Not set up"
         elif device.last_error_code:
