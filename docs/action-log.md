@@ -15,6 +15,17 @@
 ### Entry template
 
 ```markdown
+### AL-20261209-23 · UX-65: Rules and Unclassified pages use the sidebar names
+- **Date:** 2026-12-09
+- **Who:** Claude, on the owner's request to work on UX-65.
+- **Type:** Fix
+- **Ticket:** UX-65
+- **Why:** Three names for one place, one of them ("Classification rules") banned by the glossary.
+- **What:** `templates/productivity/rule_list.html`: title, breadcrumb and heading are "Rules". `templates/analytics/unclassified.html`: title and heading are "Unclassified"; the breadcrumb parent is "Rules". The one-line purpose under each heading was already there. New test `analytics/tests/test_ux65_page_names.py`; `test_ux59_attention_links_adversarial.py` now expects the heading "Unclassified".
+- **Decision:** None.
+- **Verification:** `manage.py test`: 2139 tests, OK. Not checked in a browser or at 375 px; no layout change.
+- **Follow-ups:** None.
+
 ### AL-YYYYMMDD-NN · <short title>
 - **Date:** YYYY-MM-DD
 - **Who:** <person> / Claude / both. Say who asked and who did the work.

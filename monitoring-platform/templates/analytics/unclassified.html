@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load analytics_extras %}
-{% block title %}Unclassified items{% endblock %}
-{% block crumbs %}<a href="{% url 'rule_list' %}">Classification rules</a><span class="sep">/</span>Unclassified items{% endblock %}
+{% block title %}Unclassified{% endblock %}
+{% block crumbs %}<a href="{% url 'rule_list' %}">Rules</a><span class="sep">/</span>Unclassified{% endblock %}
 {% block content %}
 <style>
-  /* Unclassified items page. Uses the page tokens from base.html and the same card and KPI look as the Admin dashboard. */
+  /* Unclassified page. Uses the page tokens from base.html and the same card and KPI look as the Admin dashboard. */
   .uc-head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
   .uc-head h1 { margin: 0 0 4px; }
   .uc-head p { margin: 0; }
@@ -52,7 +52,7 @@
 
 <header class="uc-head">
   <div>
-    <h1>Unclassified items</h1>
+    <h1>Unclassified</h1>
     <p class="muted">Applications and websites used in the last 30 days with no <a href="{% url 'rule_list' %}">rule</a> for at least one employee who uses them. Busiest first. Up to 1,000 are listed. Totals update when the daily summaries are built.</p>
   </div>
 </header>

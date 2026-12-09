@@ -143,7 +143,7 @@ class EveryLinkTests(EveryRowBase):
         for words, label, title in (
             ("no connected PC", "Show people", "People"),
             ("turned off", "Open Monitoring settings", "Monitoring settings"),
-            ("need", "Show unclassified items", "Unclassified items"),
+            ("need", "Show unclassified items", "Unclassified"),
         ):
             with self.subTest(row=words):
                 _, href, found = row_with(rows, words)
