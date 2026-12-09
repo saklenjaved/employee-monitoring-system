@@ -399,6 +399,7 @@
       .icon-btn, .pw-wrap .pw-toggle, .profile-menu > summary { min-width: 44px; min-height: 44px; }
       .icon-btn, .pw-wrap .pw-toggle { width: 44px; height: 44px; }
       .btn-sm { height: 44px; }
+      nav.sub-nav a { min-height: 44px; } /* UX-90: the tab bar on Rules and Unclassified. The element name makes it win over the base rule below. */
       input:not([type=checkbox]):not([type=radio]), select, button { min-height: 44px; }
       .crumbs a, .help a, .auth-brand, .nav-group > summary, .data-table .monitoring-link { display: inline-flex; align-items: center; min-height: 44px; }
       /* UX-68: sort links, text actions in empty-state sentences, card actions and "Show as table" toggles. */
@@ -544,6 +545,10 @@
     .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 4px 0 18px; }
     .page-header h1 { margin: 0 0 4px; }
     .page-header p { margin: 0; }
+    .sub-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; border-bottom: 1px solid var(--c-border); }
+    .sub-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--c-muted); font-weight: 600; text-decoration: none; }
+    .sub-nav a:hover { color: var(--c-text); }
+    .sub-nav a[aria-current="page"] { color: var(--c-primary); border-bottom-color: var(--c-primary); }
     ul.attention { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
     ul.attention > li { padding: 10px 14px; border: 1px solid var(--c-border); border-radius: 10px; }
     ul.attention ul { margin: 8px 0 0; padding-left: 18px; }
@@ -648,22 +653,16 @@
           <summary><span>Monitoring</span></summary>
           <ul class="nav-links">
             <li><a href="{% url 'screenshot_list' %}"{% if current == 'screenshot_list' or current == 'screenshot_detail' %} aria-current="page"{% endif %} title="Screenshots"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span class="nav-label">Screenshots</span></a></li>
-            <li><a href="{% url 'rule_list' %}"{% if current == 'rule_list' or current == 'rule_change' %} aria-current="page"{% endif %} title="Rules"><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg><span class="nav-label">Rules</span></a></li>
-            <li><a href="{% url 'unclassified_list' %}"{% if current == 'unclassified_list' %} aria-current="page"{% endif %} title="Unclassified"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg><span class="nav-label">Unclassified</span></a></li>
+            <li><a href="{% url 'rule_list' %}"{% if current == 'rule_list' or current == 'rule_change' or current == 'unclassified_list' %} aria-current="page"{% endif %} title="Rules"><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg><span class="nav-label">Rules</span></a></li>
+            <li><a href="{% url 'audit_log_list' %}"{% if current == 'audit_log_list' %} aria-current="page"{% endif %} title="Audit logs"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="nav-label">Audit logs</span></a></li>
           </ul>
         </details>
         <details class="nav-group" open>
-          <summary><span>Setup</span></summary>
+          <summary><span>Settings</span></summary>
           <ul class="nav-links">
-            <li><a href="{% url 'deployment' %}"{% if current == 'deployment' %} aria-current="page"{% endif %} title="Deployment"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span class="nav-label">Deployment</span></a></li>
             <li><a href="{% url 'policy_settings' %}"{% if current == 'policy_settings' %} aria-current="page"{% endif %} title="Monitoring settings"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span class="nav-label">Monitoring settings</span></a></li>
             <li><a href="{% url 'screenshot_settings' %}"{% if current == 'screenshot_settings' or current == 'screenshot_exclusions' %} aria-current="page"{% endif %} title="Screenshot settings"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg><span class="nav-label">Screenshot settings</span></a></li>
-          </ul>
-        </details>
-        <details class="nav-group" open>
-          <summary><span>Compliance</span></summary>
-          <ul class="nav-links">
-            <li><a href="{% url 'audit_log_list' %}"{% if current == 'audit_log_list' %} aria-current="page"{% endif %} title="Audit logs"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span class="nav-label">Audit logs</span></a></li>
+            <li><a href="{% url 'deployment' %}"{% if current == 'deployment' %} aria-current="page"{% endif %} title="Deployment"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span class="nav-label">Deployment</span></a></li>
           </ul>
         </details>
         {% elif user.role == "manager" %}

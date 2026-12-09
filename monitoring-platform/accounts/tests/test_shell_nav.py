@@ -29,7 +29,7 @@ class SidebarActiveTests(TestCase):
             "screenshot_list": ["Screenshots"],
             "screenshot_exclusions": ["Screenshot settings"],
             "rule_list": ["Rules"],
-            "unclassified_list": ["Unclassified"],
+            "unclassified_list": ["Rules"],  # UX-90: Unclassified is reached from Rules
             "deployment": ["Deployment"],
             "policy_settings": ["Monitoring settings"],
             "audit_log_list": ["Audit logs"],

@@ -102,6 +102,7 @@
   <h1>Rules</h1>
   <p class="muted">A team rule wins over a whole-organization rule. A website rule also covers its subdomains. Items with no rule show up under <a href="{% url 'unclassified_list' %}">Unclassified</a>.</p>
 </header>
+{% include "includes/_rules_tabs.html" with active="rules" %}
 
 <section class="rl-stats" aria-label="Rules summary">
   <article class="rl-stat">

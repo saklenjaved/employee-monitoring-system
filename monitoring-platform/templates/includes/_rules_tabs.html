@@ -1,0 +1,5 @@
+{# Two links that join Rules and Unclassified. Pass active="rules" or active="unclassified". #}
+<nav class="sub-nav" aria-label="Rules and Unclassified">
+  <a href="{% url 'rule_list' %}"{% if active == "rules" %} aria-current="page"{% endif %}>Rules</a>
+  <a href="{% url 'unclassified_list' %}"{% if active == "unclassified" %} aria-current="page"{% endif %}>Unclassified</a>
+</nav>

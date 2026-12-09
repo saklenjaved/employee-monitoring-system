@@ -146,6 +146,7 @@ class AfterAChange(SecondPassBase):
 
 class OtherEntryPoints(SecondPassBase):
     def test_dashboard_link_to_unclassified_exists_and_opens_the_page_named_unclassified(self):
+        self.add_usage(1)  # UX-90: the dashboard link is the attention row, shown when items need a category
         links = self.links_to_unclassified("dashboard_organization")
         self.assertTrue(links, "the dashboard has no link to the Unclassified page")
         self.client.force_login(self.admin)
@@ -157,6 +158,7 @@ class OtherEntryPoints(SecondPassBase):
         return re.findall(r'<a [^>]*href="%s"[^>]*>(.*?)</a>' % re.escape(self.uc_url), html, re.S)
 
     def test_every_link_to_unclassified_reads_unclassified_not_unclassified_items(self):
+        self.add_usage(1)  # UX-90: the dashboard link is the attention row, shown when items need a category
         for name in ("dashboard_organization", "rule_list", "unclassified_list"):
             links = self.links_to_unclassified(name)
             if name != "unclassified_list":  # the page itself may have no link to itself
@@ -164,14 +166,20 @@ class OtherEntryPoints(SecondPassBase):
             for text in links:
                 self.assertNotIn("Unclassified items", text, name)
 
-    def test_sidebar_marks_rules_current_on_rules_and_not_on_unclassified(self):
+    def test_sidebar_marks_rules_current_on_both_pages_and_tabs_mark_the_exact_page(self):
+        # UX-90: Unclassified has no sidebar item. The sidebar keeps Rules current on both pages,
+        # and the two tabs say which of the two pages is open.
         rules_html = self.page(self.rules_url)
         uc_html = self.page(self.uc_url)
-        current = r'<a href="%s"[^>]*aria-current="page"'
-        self.assertRegex(rules_html, current % re.escape(self.rules_url))
-        self.assertNotRegex(rules_html, current % re.escape(self.uc_url))
-        self.assertRegex(uc_html, current % re.escape(self.uc_url))
-        self.assertNotRegex(uc_html, current % re.escape(self.rules_url))
+        sidebar = r'<a href="%s"[^>]*aria-current="page"[^>]*title="Rules"'
+        self.assertRegex(rules_html, sidebar % re.escape(self.rules_url))
+        self.assertRegex(uc_html, sidebar % re.escape(self.rules_url))
+        self.assertNotIn('title="Unclassified"', uc_html)
+        tab = r'<a href="%s" aria-current="page">%s</a>'
+        self.assertRegex(rules_html, tab % (re.escape(self.rules_url), "Rules"))
+        self.assertNotRegex(rules_html, tab % (re.escape(self.uc_url), "Unclassified"))
+        self.assertRegex(uc_html, tab % (re.escape(self.uc_url), "Unclassified"))
+        self.assertNotRegex(uc_html, tab % (re.escape(self.rules_url), "Rules"))
 
     def test_sidebar_rules_entry_marked_current_after_invalid_post(self):
         self.client.force_login(self.admin)

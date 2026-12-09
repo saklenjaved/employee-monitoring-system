@@ -134,7 +134,8 @@ class PageNameAttacks(TestCase):
     def test_sidebar_labels_match_page_titles_for_admin(self):
         html = self.get(self.rules_url).content.decode()
         self.assertRegex(html, r'<span class="nav-label">Rules</span>')
-        self.assertRegex(html, r'<span class="nav-label">Unclassified</span>')
+        # UX-90: Unclassified is not a sidebar item. It is reached from the Rules page.
+        self.assertNotRegex(html, r'<span class="nav-label">Unclassified</span>')
         self.assertNotIn('title="Classification rules"', html)
 
     def test_aria_labels_have_no_banned_wording(self):

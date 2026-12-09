@@ -56,6 +56,7 @@
     <p class="muted">Applications and websites used in the last 30 days with no <a href="{% url 'rule_list' %}">rule</a> for at least one employee who uses them. Busiest first. Up to 1,000 are listed. Totals update when the daily summaries are built.</p>
   </div>
 </header>
+{% include "includes/_rules_tabs.html" with active="unclassified" %}
 
 <div id="unclassified-list"
      hx-get="{{ request.get_full_path }}" hx-trigger="refreshList from:body" hx-select="#unclassified-list" hx-swap="outerHTML">
