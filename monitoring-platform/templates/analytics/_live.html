@@ -23,7 +23,7 @@
       <p class="kpi-label">Monitoring active</p>
       <p class="kpi-value">{{ live.monitoring_active_count }}</p>
       <p class="kpi-context">of {{ live.active_count }} active people</p>
-      <a class="kpi-link" id="kpi-monitored-link" href="{% url 'person_list' %}?monitoring=active">Show monitored people</a>
+      <a class="kpi-link" id="kpi-monitored-link" href="{% url 'person_list' %}?monitoring=active">Show Monitoring active</a>
     </div>
   </article>
   <article class="kpi{% if live.attention_count %} kpi-attn{% endif %}">

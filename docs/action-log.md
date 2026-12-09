@@ -15,6 +15,16 @@
 ### Entry template
 
 ```markdown
+### AL-20261209-34 · UX-240, UX-250, UX-261: one state, one name in the Admin dashboard row, its link and its list
+- **Date:** 2026-12-09
+- **Who:** Claude, on the owner's request to work on UX-240, UX-250 and UX-261.
+- **Type:** Fix
+- **Ticket:** UX-240, UX-250, UX-261
+- **Why:** Three states had two or three names each. A lost start read "not confirmed in time" on the dashboard, "Start timed out" in the Deployment filter and "Error" on the pill. A running monitor read "Show monitored people", "Being monitored now" and "Monitoring active". Offline and failed PCs read "disconnected" and "reported an error" in the row, "Show PCs" in the link, and "Device offline" and "Connection failed" in the filter.
+- **What:** `devices/start.py`: new status `start_timed_out` for a start that ran out. The status `error` now means only an agent error (`last_error_code`), so the two cases no longer share one word; `timed_out_start_ids` uses the new status. `devices/views.py`: labels and tones for it. Templates: `_monitoring_badge.html`, `_monitoring_card.html` and `_setup_card.html` give it its own text. `_attention_list.html`: the three PC rows read "n PCs/devices with status <state>" and link "Show <state>". `_live.html`: link "Show Monitoring active". `workforce/views.py`: People filter option "Monitoring active". The word "device" is used in the offline and failed rows, as the glossary says; the pending and ready rows keep "PCs" and "Show PCs" (see follow-ups). `analytics/services.py`: the dashboard group name for the same state is now "Monitoring active" too (the CSV export and the "Showing:" line), found by the adversarial tester. New `devices/tests/test_ux240_250_261_one_name.py` (10 tests) and `test_ux240_250_261_attacks.py` (31 tests); 17 older test files updated to the new words.
+- **Verification:** `manage.py test`: 2422 pass. The 10 first tests fail when `_status` returns the old `error` for a lost start; the tester could not repeat that break for its 31 tests (edits to application code were denied). Not checked in the running app, in both themes or at 375 px; acceptance verifier and UI auditors not run. The agent-error pill still reads "Error" alone (not in these tickets).
+- **Follow-ups:** The pending and ready rows still say "PCs" and "Show PCs" (UX-251). The CSV "Agent status" column writes the raw code `start_timed_out`, as it wrote `error` before. The agent-error pill "Error" breaks the "never the word error alone" rule. Built in the worktree `D:\ems-ux240` on branch `ux-240-250-261`, because another session was editing the same files in the main checkout; this ticket's code is not in that checkout until the branch is merged.
+
 ### AL-20261209-31 · UX-281: Attention tile says its number counts kinds of issue
 - **Date:** 2026-12-09
 - **Who:** Claude, on the owner's request to work on UX-281.

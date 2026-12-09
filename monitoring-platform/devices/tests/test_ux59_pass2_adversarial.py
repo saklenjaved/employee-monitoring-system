@@ -64,7 +64,7 @@ class Pass2Base(Base):
 
     def disconnected(self, user=None):
         for text, _, _ in self.attention_rows(user):
-            match = re.match(r"(\d+) devices? disconnected", text)
+            match = re.match(r"(\d+) devices? with status Device offline", text)
             if match:
                 return int(match.group(1))
         return 0
@@ -104,10 +104,10 @@ class EveryRowOpensTheListItNamesTests(Pass2Base):
         # Hand count: 2 requests waiting; offline = PLAIN, AND-BROKEN, MANAGER; errors = AND-BROKEN, ONLINE-BROKEN.
         expected = {
             "waiting for a person to approve": ["ASKING-1", "ASKING-2"],
-            "disconnected": ["OFF-AND-BROKEN", "OFF-MANAGER", "OFF-PLAIN"],
-            "reported an error": ["OFF-AND-BROKEN", "ONLINE-BROKEN"],
+            "with status Device offline": ["OFF-AND-BROKEN", "OFF-MANAGER", "OFF-PLAIN"],
+            "with status Connection failed": ["OFF-AND-BROKEN", "ONLINE-BROKEN"],
         }
-        pc_rows = [row for row in self.attention_rows() if row[2] == "Show PCs"]
+        pc_rows = [row for row in self.attention_rows() if row[2] in ("Show PCs", "Show Device offline", "Show Connection failed")]
         for words, names in expected.items():
             with self.subTest(row=words):
                 (text, href, _), = [row for row in pc_rows if words in row[0]]

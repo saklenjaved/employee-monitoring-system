@@ -40,7 +40,8 @@ ACTIVE = "Monitoring active"
 PAUSED = "Monitoring paused"
 LOST = "Device offline"
 ERROR = "Error"
-MONITORING_WORDS = {NOT_CONNECTED, PENDING_APPROVAL, AWAITING, STARTING, REQUESTED, ACTIVE, PAUSED, LOST, ERROR}
+START_TIMED_OUT = "Start timed out"
+MONITORING_WORDS = {NOT_CONNECTED, PENDING_APPROVAL, AWAITING, STARTING, REQUESTED, ACTIVE, PAUSED, LOST, ERROR, START_TIMED_OUT}
 ORG_OFF = "Monitoring off for the organization"
 
 
@@ -169,9 +170,9 @@ class EveryMonitoringStatusTests(StateBase):
         self.collecting_pc(seen_minutes_ago=60)
         self.assert_state(LOST)
 
-    def test_start_that_ran_out_unconfirmed_reads_error(self):
+    def test_start_that_ran_out_unconfirmed_reads_start_timed_out(self):
         self.start(self.pc(), MonitoringStart.Status.PENDING, expires_in_hours=-1)
-        self.assert_state(ERROR)
+        self.assert_state(START_TIMED_OUT)
 
     def test_authorization_that_ran_out_never_reads_active(self):
         device = self.pc(monitoring_state="active")

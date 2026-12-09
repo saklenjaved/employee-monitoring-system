@@ -120,18 +120,19 @@ class EveryLinkTests(EveryRowBase):
                 self.assertNotRegex(href, r"\d|@")
 
     def test_each_show_pcs_row_count_equals_the_rows_of_the_list_it_opens(self):
+        # The link names the state the filter is called (UX-240, UX-261); the other two rows keep "Show PCs".
         expected = {
-            "waiting for a person to approve": ["A-WAITING"],
-            "not confirmed in time": ["A-TIMEOUT"],
-            "waiting for monitoring to start": ["A-READY"],
-            "disconnected": ["A-OFF-1", "A-OFF-2"],
-            "reported an error": ["A-BROKEN"],
+            "waiting for a person to approve": (["A-WAITING"], "Show PCs"),
+            "with status Start timed out": (["A-TIMEOUT"], "Show Start timed out"),
+            "waiting for monitoring to start": (["A-READY"], "Show PCs"),
+            "with status Device offline": (["A-OFF-1", "A-OFF-2"], "Show Device offline"),
+            "with status Connection failed": (["A-BROKEN"], "Show Connection failed"),
         }
         rows = self.rows()
-        for words, names in expected.items():
+        for words, (names, link_label) in expected.items():
             with self.subTest(row=words):
                 text, href, label = row_with(rows, words)
-                self.assertEqual(label, "Show PCs")
+                self.assertEqual(label, link_label)
                 self.assertEqual(int(text.split()[0]), len(names))
                 target = self.open(href)
                 self.assertEqual(self.names(target), names)
@@ -249,7 +250,7 @@ class OfflineListAttackTests(Base):
         self.off(self.person("Max Manager", Role.MANAGER), "MGR-PC")
         response = self.dashboard()
         self.assertNotContains(response, "Nothing needs your attention")
-        text, href, label = row_with(attention_rows(response), "disconnected")
-        self.assertEqual(text, "1 device disconnected.")
+        text, href, label = row_with(attention_rows(response), "with status Device offline")
+        self.assertEqual(text, "1 device with status Device offline.")
         self.client.force_login(self.admin_a)
         self.assertEqual(self.names(self.client.get(href)), ["MGR-PC"])

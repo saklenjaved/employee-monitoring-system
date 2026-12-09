@@ -1,4 +1,4 @@
-"""UX-102: every PC the Admin dashboard counts as "reported an error" is on the list its link opens."""
+"""UX-102: every PC the Admin dashboard counts as "with status Connection failed" is on the list its link opens."""
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -45,7 +45,7 @@ class ErrorPcListTests(TestCase):
         self.assertEqual(self.listed(response), ["GONE-PC", "MANAGER-PC", "OLD-LAPTOP"])
         dashboard = self.client.get(reverse("dashboard_organization"))
         self.assertEqual(dashboard.context["command"]["devices"]["with_errors"], 3)
-        self.assertContains(dashboard, "3 devices reported an error")
+        self.assertContains(dashboard, "3 devices with status Connection failed")
         self.assertNotContains(response, "OTHER-ORG-PC")
         self.assertNotContains(response, "Bea Secret")
 

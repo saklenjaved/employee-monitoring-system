@@ -30,4 +30,4 @@ class NoStatusBarTests(DashboardTestCase):
         page = self.page()
         for text in REMOVED:
             self.assertNotContains(page, text)
-        self.assertContains(page, "reported an error on the last check")
+        self.assertContains(page, "with status Connection failed")

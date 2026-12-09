@@ -77,7 +77,7 @@ class World:
             self.person(signed_in=signed_in)
 
     def offline_admin_pcs(self, count):
-        """Disconnected PCs of the Admin, who is not an employee, so only the "disconnected" row opens."""
+        """Disconnected PCs of the Admin, who is not an employee, so only the "with status Device offline" row opens."""
         for number in range(count):
             ready(self.admin, f"AWAY-{number}", seen_ago=HOUR)
 
@@ -113,12 +113,12 @@ class World:
 EVERY_ROW_TEXT = (
     "Monitoring is turned off, so nothing is being collected.",
     "2 PCs waiting for a person to approve.",
-    "3 monitoring starts not confirmed in time.",
+    "3 PCs with status Start timed out.",
     "4 PCs installed, waiting for monitoring to start.",
     "5 people activated their accounts but have never signed in",
     "11 active people with no connected PC.",
-    "6 devices disconnected.",
-    "7 devices reported an error on the last check.",
+    "6 devices with status Device offline.",
+    "7 devices with status Connection failed.",
     "8 unclassified apps or websites need a category.",
 )
 
@@ -216,7 +216,7 @@ class EachRowAloneTests(Ux58Base):
             "ready to start": lambda w: w.ready_pcs(3),
             "not signed in": lambda w: w.not_signed_in(3),
             "no connected PC": lambda w: w.without_pc(3),
-            "disconnected": lambda w: w.offline_admin_pcs(3),
+            "with status Device offline": lambda w: w.offline_admin_pcs(3),
             "device errors": lambda w: w.error_pcs(3),
             "unclassified": lambda w: w.unclassified(3),
             "monitoring off": lambda w: w.monitoring_off(),
@@ -242,7 +242,7 @@ class EachRowAloneTests(Ux58Base):
         manager = world.person(Role.MANAGER)
         pc(manager, "MGR-1")
         pc(manager, "MGR-2")
-        self.assert_figures(world, 2)  # "disconnected" and "reported an error"
+        self.assert_figures(world, 2)  # "with status Device offline" and "with status Connection failed"
 
 
 class NoRowsTests(Ux58Base):

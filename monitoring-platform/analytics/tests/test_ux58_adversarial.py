@@ -36,12 +36,12 @@ class WhichRowIsCountedTests(Ux58Base):
         cases = {
             "Monitoring is turned off": lambda w: w.monitoring_off(),
             "2 PCs waiting for a person to approve.": lambda w: w.pending_approvals(2),
-            "2 monitoring starts not confirmed in time.": lambda w: w.timed_out_starts(2),
+            "2 PCs with status Start timed out.": lambda w: w.timed_out_starts(2),
             "2 PCs installed, waiting for monitoring to start.": lambda w: w.ready_pcs(2),
             "2 people activated their accounts but have never signed in": lambda w: w.not_signed_in(2),
             "2 active people with no connected PC.": lambda w: w.without_pc(2),
-            "2 devices disconnected.": lambda w: w.offline_admin_pcs(2),
-            "2 devices reported an error": lambda w: w.error_pcs(2),
+            "2 devices with status Device offline.": lambda w: w.offline_admin_pcs(2),
+            "2 devices with status Connection failed": lambda w: w.error_pcs(2),
             "2 unclassified apps or websites": lambda w: w.unclassified(2),
         }
         for start_of_text, add in cases.items():
@@ -65,7 +65,7 @@ class OnePcSeveralRowsTests(Ux58Base):
         world = World("Never seen")
         pc(world.admin, "NEW", error="", seen_ago=None)
         self.assert_figures(world, 1)
-        self.assertEqual(row_texts(self.page(world)), ["1 device disconnected."])
+        self.assertEqual(row_texts(self.page(world)), ["1 device with status Device offline."])
 
 
 class OtherOrganizationTests(Ux58Base):

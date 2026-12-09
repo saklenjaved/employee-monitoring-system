@@ -129,14 +129,14 @@ class TenantAttacks(AdminDashboardUx56AttackBase):
         self.client.force_login(admin_b_user)
         control = self.client.get(reverse("dashboard_organization"), RANGE_QUERY).content.decode()
         # The dashboard shows names and counts, not PC names, so the control uses what it does show.
-        for seen in ("Bea ZetaSecret", "ZetaAppB", "1 device disconnected"):
+        for seen in ("Bea ZetaSecret", "ZetaAppB", "1 device with status Device offline"):
             self.assertIn(seen, control)
 
         page = self.page(RANGE_QUERY)
         for secret in ("Bea ZetaSecret", "ZetaPC-B", "ZetaAppB", "TeamZetaB"):
             self.assertNotIn(secret, page)
         # Org B's offline PC must not raise an attention row on org A's page.
-        self.assertNotIn("disconnected", page)
+        self.assertNotIn("with status Device offline", page)
         self.assertIn("All clear", page)
 
     def test_other_organizations_pending_pcs_and_policy_do_not_affect_my_page(self):
@@ -295,7 +295,7 @@ class HtmlStructureAttacks(AdminDashboardUx56AttackBase):
         list_at = section.index('class="attn-list"')
         self.assertLess(details_open, list_at)
         self.assertLess(list_at, details_close)
-        self.assertIn("1 device disconnected.", section)
+        self.assertIn("1 device with status Device offline.", section)
 
     def test_attention_all_clear_text_sits_inside_its_details_panel(self):
         page = self.page()
@@ -346,7 +346,7 @@ class AttentionCorrectnessAttacks(AdminDashboardUx56AttackBase):
         person = make_user("inv@ux56a.test", Role.EMPLOYEE, self.org, "Inv Person")
         self.make_offline_pc(person, "Inv PC")
         page = self.page()
-        self.assertIn('?connection=offline#employees">Show PCs</a>', page)
+        self.assertIn('?connection=offline#employees">Show Device offline</a>', page)
         self.assertEqual(page.count('id="employee-monitoring"'), 1)
 
 

@@ -6,5 +6,6 @@
 {% elif status == "awaiting_consent" %}<span class="status wait" title="The Admin approved monitoring; the employee has not confirmed yet">Approved – Waiting for employee</span>
 {% elif status == "ready_to_start" %}<span class="status wait" title="WinAgent is installed and registered; the Admin has not started monitoring">Not started</span>
 {% elif status == "device_offline" %}<span class="status bad" title="The PC has not checked in lately">Device offline</span>
-{% elif status == "error" %}<span class="status bad" title="The start ran out before the agent confirmed it, or the agent reported an error">Error</span>
+{% elif status == "start_timed_out" %}<span class="status bad" title="The start ran out before the agent confirmed it">Start timed out</span>
+{% elif status == "error" %}<span class="status bad" title="The agent reported an error">Error</span>
 {% else %}<span class="muted">Not connected</span>{% endif %}

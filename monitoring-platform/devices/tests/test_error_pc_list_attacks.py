@@ -1,4 +1,4 @@
-"""UX-102 attacks: the "n devices reported an error" figure and the "Show PCs" list must be the same PCs.
+"""UX-102 attacks: the "n devices with status Connection failed" figure and the "Show PCs" list must be the same PCs.
 
 Expected values are hand-worked from the ticket, ui-ux-standard 0.1 and 0.3, and the tenant and role rules.
 """
@@ -68,7 +68,7 @@ class Base(TestCase):
 
     def counted(self, response):
         """The number the Admin reads in the Needs attention row, or 0 when there is no row."""
-        found = re.search(r"(\d+) devices? reported an error on the last check", response.content.decode())
+        found = re.search(r"(\d+) devices? with status Connection failed", response.content.decode())
         return int(found.group(1)) if found else 0
 
 

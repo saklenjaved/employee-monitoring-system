@@ -25,6 +25,7 @@ from devices.start import (
     STATUS_PAUSED,
     STATUS_READY,
     STATUS_REQUESTED,
+    STATUS_START_TIMED_OUT,
     STATUS_STARTING,
     confirm_start,
     monitoring_status,
@@ -69,11 +70,11 @@ class StatusTests(TestCase):
         confirm_start(device, start.id)
         self.assertEqual(monitoring_status(self.emp_a), STATUS_ACTIVE)
 
-    def test_a_start_the_agent_never_confirmed_shows_error_once_it_expires(self):
+    def test_a_start_the_agent_never_confirmed_shows_start_timed_out_once_it_expires(self):
         make_device(self.emp_a, last_seen=timezone.now())
         request_start(self.emp_a)
         later = timezone.now() + timedelta(seconds=settings.MONITORING_START_TIMEOUT_SECONDS + 1)
-        self.assertEqual(monitoring_status(self.emp_a, now=later), STATUS_ERROR)
+        self.assertEqual(monitoring_status(self.emp_a, now=later), STATUS_START_TIMED_OUT)
 
     def test_an_agent_error_code_shows_error(self):
         device = make_device(self.emp_a, last_seen=timezone.now())

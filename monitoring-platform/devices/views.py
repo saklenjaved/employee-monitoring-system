@@ -202,8 +202,8 @@ MONITORING_LABELS = {
     "monitoring_active": ("Monitoring active", "Monitoring is active."),
     "monitoring_paused": ("Monitoring paused", "Paused by the agent (outside monitoring hours or a remote session). It resumes by itself."),
     "device_offline": ("Device offline", "Waiting for the PC to come online."),
-    # Shown only for a connected PC, where "error" means the start ran out (an agent error reads "Connection failed").
-    "error": ("Error", "The start was not confirmed in time. Start monitoring again from the person's page."),
+    "start_timed_out": ("Start timed out", "The start was not confirmed in time. Start monitoring again from the person's page."),
+    "error": ("Error", "WinAgent reported an error on this PC."),
 }
 
 
@@ -225,6 +225,7 @@ MONITORING_TONE = {
     "monitoring_active": "ok",
     "monitoring_paused": "wait",
     "device_offline": "",
+    "start_timed_out": "bad",
     "error": "bad",
 }
 
@@ -398,7 +399,7 @@ def _pc_rows(admin, employees, now):
         row["start_timed_out"] = device.pk in timed_out
         # The person page starts monitoring for the person, not for one PC. While it is on or starting, there is no button.
         not_ready = statuses[device.pk] == "ready_to_start" and device.pk not in ready
-        old_timeout = statuses[device.pk] == "error" and not device.last_error_code and device.pk not in timed_out
+        old_timeout = statuses[device.pk] == "start_timed_out" and device.pk not in timed_out
         if not_ready or old_timeout:
             row["can_start"] = False
             row["next_text"] = "Monitoring is on or starting on this person's other PC."

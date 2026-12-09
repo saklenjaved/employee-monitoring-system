@@ -64,7 +64,7 @@ class AdminDashboardUx56Tests(TestCase):
         self.assertLessEqual(widgets, 6)
 
     def test_offline_row_links_to_the_offline_pc_list(self):
-        # An offline PC makes the "disconnected" row appear. The Employees table stays on the dashboard.
+        # An offline PC makes the "with status Device offline" row appear. The Employees table stays on the dashboard.
         secret = secrets.token_hex(32)
         employee = make_user("emp@a.test", Role.EMPLOYEE, self.org, "Ena Offline")
         Device.objects.create(
@@ -79,5 +79,5 @@ class AdminDashboardUx56Tests(TestCase):
             is_active=True,
         )
         page = self.page()
-        self.assertIn(f'href="{reverse("deployment")}?connection=offline#employees">Show PCs</a>', page)
+        self.assertIn(f'href="{reverse("deployment")}?connection=offline#employees">Show Device offline</a>', page)
         self.assertIn('id="employee-monitoring"', page)

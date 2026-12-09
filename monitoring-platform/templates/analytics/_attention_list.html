@@ -9,7 +9,7 @@
     <li><span>{{ pending }} PC{{ pending|pluralize }} waiting for a person to approve.</span><a id="attn-go-pending" class="go" href="{% url 'deployment' %}?connection=pairing_pending#employees">Show PCs</a></li>
   {% endif %}
   {% if live.timed_out_start_count %}
-    <li class="bad"><span>{{ live.timed_out_start_count }} monitoring start{{ live.timed_out_start_count|pluralize }} not confirmed in time. Start monitoring again.</span><a id="attn-go-timed-out" class="go" href="{% url 'deployment' %}?connection=start_timed_out#employees">Show PCs</a></li>
+    <li class="bad"><span>{{ live.timed_out_start_count }} PC{{ live.timed_out_start_count|pluralize }} with status Start timed out. Start monitoring again.</span><a id="attn-go-timed-out" class="go" href="{% url 'deployment' %}?connection=start_timed_out#employees">Show Start timed out</a></li>
   {% endif %}
   {% if live.ready_to_start_count %}
     <li><span>{{ live.ready_to_start_count }} PC{{ live.ready_to_start_count|pluralize }} installed, waiting for monitoring to start.</span><a id="attn-go-ready" class="go" href="{% url 'deployment' %}?connection=ready_to_start#employees">Show PCs</a></li>
@@ -24,10 +24,10 @@
     <li class="bad"><span>{{ live.to_connect_count }} active {{ live.to_connect_count|pluralize:"person,people" }} with no connected PC.</span><a id="attn-go-not-connected" class="go" href="{% url 'person_list' %}?connection=not_connected">Show people</a></li>
   {% endif %}
   {% if offline %}
-    <li class="bad"><span>{{ offline }} device{{ offline|pluralize }} disconnected.</span><a id="attn-go-offline" class="go" href="{% url 'deployment' %}?connection=offline#employees">Show PCs</a></li>
+    <li class="bad"><span>{{ offline }} device{{ offline|pluralize }} with status Device offline.</span><a id="attn-go-offline" class="go" href="{% url 'deployment' %}?connection=offline#employees">Show Device offline</a></li>
   {% endif %}
   {% if live.error_count %}
-    <li class="bad"><span>{{ live.error_count }} device{{ live.error_count|pluralize }} reported an error on the last check.</span><a id="attn-go-errors" class="go" href="{% url 'deployment' %}?connection=failed#employees">Show PCs</a></li>
+    <li class="bad"><span>{{ live.error_count }} device{{ live.error_count|pluralize }} with status Connection failed.</span><a id="attn-go-errors" class="go" href="{% url 'deployment' %}?connection=failed#employees">Show Connection failed</a></li>
   {% endif %}
   {% if live.unclassified_count %}
     <li class="info"><span>{{ live.unclassified_count }} unclassified app{{ live.unclassified_count|pluralize }} or website{{ live.unclassified_count|pluralize }} {{ live.unclassified_count|pluralize:"needs,need" }} a category.</span><a id="attn-go-unclassified" class="go" href="{% url 'unclassified_list' %}">Show Unclassified</a></li>

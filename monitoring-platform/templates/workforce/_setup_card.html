@@ -22,8 +22,10 @@
     <p>Start sent. The agent picks it up at its next check-in (about a minute).</p>
   {% elif monitoring == "start_requested" %}
     <p>Start sent, but the PC has not been seen lately. It starts when the PC is back online within 10 minutes; otherwise start again.</p>
+  {% elif monitoring == "start_timed_out" %}
+    <p>The last start ran out before the agent confirmed it. Start again; if it repeats, check the agent log on the PC.</p>
   {% elif monitoring == "error" %}
-    <p>The last start ran out before the agent confirmed it, or the agent reported an error. Start again; if it repeats, check the agent log on the PC.</p>
+    <p>The agent reported an error. Start again; if it repeats, check the agent log on the PC.</p>
   {% else %}
     <p>WinAgent is installed and registered. Click Start monitoring to turn it on.</p>
   {% endif %}

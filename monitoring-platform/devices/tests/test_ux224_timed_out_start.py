@@ -51,7 +51,7 @@ class TimedOutStartTests(Base):
     def test_a_timed_out_start_ends_all_clear_with_a_row_a_link_and_a_badge_count(self):
         timed_out(ready(self.signed_in("Tom Timeout"), "TOM-PC"))
         page = self.dashboard()
-        self.assertContains(page, "1 monitoring start not confirmed in time. Start monitoring again.")
+        self.assertContains(page, "1 PC with status Start timed out. Start monitoring again.")
         self.assertContains(page, reverse("deployment") + LINK, count=1)
         self.assertEqual(page.context["live"]["attention_count"], 1)
         self.assertContains(page, "1 open")
@@ -62,7 +62,7 @@ class TimedOutStartTests(Base):
     def test_two_are_counted_as_two_and_the_words_are_plural(self):
         timed_out(ready(self.signed_in("Tom Timeout"), "ONE"))
         timed_out(ready(self.signed_in("Tara Timeout"), "TWO"))
-        self.assertContains(self.dashboard(), "2 monitoring starts not confirmed in time.")
+        self.assertContains(self.dashboard(), "2 PCs with status Start timed out.")
         self.assertEqual(self.listed(), ["ONE", "TWO"])
         self.assertEqual(self.listed(q="tara"), ["TWO"])
 
@@ -92,15 +92,15 @@ class TimedOutStartTests(Base):
         page = self.dashboard()
         self.assertEqual(page.context["live"]["timed_out_start_count"], 0)
         self.assertEqual(page.context["live"]["attention_count"], 1)
-        self.assertContains(page, "1 device reported an error")
+        self.assertContains(page, "1 device with status Connection failed")
         self.assertEqual(self.listed(), [])
 
     def test_a_pc_that_went_offline_is_left_to_the_disconnected_row(self):
         timed_out(ready(self.signed_in("Olga Offline"), "OFF", seen_ago=timedelta(hours=1)))
         page = self.dashboard()
         self.assertEqual(page.context["live"]["timed_out_start_count"], 0)
-        # The two rows an offline PC already raises: "disconnected" and "no connected PC".
-        self.assertContains(page, "1 device disconnected")
+        # The two rows an offline PC already raises: "with status Device offline" and "no connected PC".
+        self.assertContains(page, "1 device with status Device offline")
         self.assertEqual(page.context["live"]["attention_count"], 2)
         self.assertEqual(self.listed(), [])
 

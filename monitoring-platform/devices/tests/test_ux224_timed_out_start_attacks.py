@@ -1,4 +1,4 @@
-"""UX-224 attacks: break the "monitoring start not confirmed in time" row and the list it links to.
+"""UX-224 attacks: break the "PCs with status Start timed out" row and the list it links to.
 
 Written from the ticket, ui-ux-standard 0.1 and 0.3, architecture 5.4 and the tenant, role and audit rules.
 The clock, the agent heartbeat and the Admin's click are the real ones. Expected values are hand-worked.
@@ -89,15 +89,15 @@ class ClockAndAgentTests(Helpers):
         self.assertNotContains(self.dashboard(), ALL_CLEAR)  # offline: the disconnected row speaks for it
         heartbeat(device)
         page = self.dashboard()
-        self.assertContains(page, "1 monitoring start not confirmed in time.")
-        self.assertNotContains(page, "device disconnected")
+        self.assertContains(page, "1 PC with status Start timed out.")
+        self.assertNotContains(page, "device with status Device offline")
         self.assertEqual(self.listed(), ["OLGA-PC"])
 
     def test_a_pc_that_never_checked_in_with_a_lost_start_is_not_all_clear(self):
         timed_out(ready(self.signed_in("Nina Never"), "NEVER", seen_ago=None))
         page = self.dashboard()
         self.assertNotContains(page, ALL_CLEAR)
-        self.assertContains(page, "1 device disconnected")
+        self.assertContains(page, "1 device with status Device offline")
 
     def test_when_the_agent_error_clears_the_pc_moves_from_the_error_row_to_the_timeout_row(self):
         device = pc(self.signed_in("Erik Error"), "ERIK-PC")
@@ -106,7 +106,7 @@ class ClockAndAgentTests(Helpers):
         heartbeat(device, error="")
         page = self.dashboard()
         self.assertEqual(page.context["live"]["timed_out_start_count"], 1)
-        self.assertNotContains(page, "reported an error on the last check")
+        self.assertNotContains(page, "with status Connection failed")
         self.assertEqual(page.context["live"]["attention_count"], 1)
 
     def test_two_lost_starts_in_a_row_on_one_pc_count_as_one(self):
@@ -133,7 +133,7 @@ class TwoPcTests(Helpers):
         pc(user, "BROKEN", seen_ago=timedelta(minutes=5))
         page = self.dashboard()
         self.assertEqual(page.context["live"]["timed_out_start_count"], 1)
-        self.assertContains(page, "1 device reported an error")
+        self.assertContains(page, "1 device with status Connection failed")
         self.assertEqual(self.listed(), ["OLD"])
 
     def test_another_persons_monitored_pc_does_not_hide_the_lost_start(self):

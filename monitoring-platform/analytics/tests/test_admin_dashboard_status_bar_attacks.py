@@ -78,11 +78,11 @@ class AttentionAfterTheBarTests(DashboardTestCase):
         self.assert_no_bar(page)
         # Erin also has no connected PC, so the "no connected PC" row is open too: the badge counts both rows.
         self.assertIn("2 open", summary_line(page))
-        self.assertIn("1 device disconnected.", attention(page))
-        self.assertNotIn("reported an error", attention(page))
+        self.assertIn("1 device with status Device offline.", attention(page))
+        self.assertNotIn("with status Connection failed", attention(page))
         self.assertNotIn("Nothing needs your attention", attention(page))
         link = reverse("deployment") + "?connection=offline#employees"
-        self.assertIn(f'href="{link}">Show PCs</a>', attention(page))
+        self.assertIn(f'href="{link}">Show Device offline</a>', attention(page))
         table = self.client.get(link).content.decode().split('class="dep-table"')[1].split("</table>")[0]
         erin = table.split("Erin One")[1].split("</tr>")[0]
         self.assertIn("Device offline", erin)
@@ -91,8 +91,8 @@ class AttentionAfterTheBarTests(DashboardTestCase):
         self.report_error(self.e1)
         page = self.page()
         self.assert_no_bar(page)
-        self.assertIn("1 device reported an error on the last check.", attention(page))
-        self.assertNotIn("disconnected", attention(page))
+        self.assertIn("1 device with status Connection failed.", attention(page))
+        self.assertNotIn("with status Device offline", attention(page))
         self.assertNotIn("Nothing needs your attention", attention(page))
         link = reverse("deployment") + "?connection=failed#employees"
         self.assertIn(f'href="{link}"', attention(page))
@@ -113,16 +113,16 @@ class AttentionAfterTheBarTests(DashboardTestCase):
         self.report_error(self.e3)
         page = self.page()
         self.assert_no_bar(page)
-        self.assertIn("2 devices disconnected.", attention(page))
-        self.assertIn("1 device reported an error", attention(page))
+        self.assertIn("2 devices with status Device offline.", attention(page))
+        self.assertIn("1 device with status Connection failed", attention(page))
         self.assertNotIn("All clear", summary_line(page))
 
     def test_offline_and_error_on_the_same_pc_are_both_listed(self):
         self.go_offline(self.e1)
         self.report_error(self.e1)
         page = self.page()
-        self.assertIn("1 device disconnected.", attention(page))
-        self.assertIn("1 device reported an error", attention(page))
+        self.assertIn("1 device with status Device offline.", attention(page))
+        self.assertIn("1 device with status Connection failed", attention(page))
 
     def test_a_revoked_pc_with_an_old_error_raises_nothing(self):
         old = make_device(self.e1, "OLD")
@@ -144,8 +144,8 @@ class AttentionAfterTheBarTests(DashboardTestCase):
         self.report_error(self.e1)
         self.go_offline(self.e1)
         page = self.page()
-        self.assertIn("1 device disconnected.", attention(page))
-        self.assertIn("1 device reported an error", attention(page))
+        self.assertIn("1 device with status Device offline.", attention(page))
+        self.assertIn("1 device with status Connection failed", attention(page))
         target = self.client.get(reverse("deployment"), {"connection": "failed"})
         self.assertNotContains(target, "Bea Secret")
         self.assertNotContains(target, "B-SECRET-PC")
@@ -164,8 +164,8 @@ class AttentionAfterTheBarTests(DashboardTestCase):
             with self.subTest(role=user.role):
                 response = self.get(user, "dashboard_organization", **QUIET)
                 self.assertEqual(response.status_code, 403)
-                self.assertNotContains(response, "disconnected", status_code=403)
-                self.assertNotContains(response, "reported an error", status_code=403)
+                self.assertNotContains(response, "with status Device offline", status_code=403)
+                self.assertNotContains(response, "with status Connection failed", status_code=403)
 
     def test_a_signed_out_visitor_is_sent_to_sign_in(self):
         self.report_error(self.e1)

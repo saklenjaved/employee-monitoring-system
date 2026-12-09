@@ -53,7 +53,7 @@ class DeviceFigureTests(DashboardTestCase):
         offline.last_error_code = "AGENT_FAILED"
         offline.save()
         page = self.page()
-        self.assertContains(page, "1 device reported an error on the last check.")
+        self.assertContains(page, "1 device with status Connection failed.")
         self.assertContains(page, reverse("deployment") + "?connection=failed#employees")
         self.assertNotContains(page, "Nothing needs your attention right now.")
 

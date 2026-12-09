@@ -343,7 +343,7 @@ class MonitoringActiveTileTests(Ux57TestCase):
     def test_filter_choice_is_shown_as_selected(self):
         html = self.page(self.link("kpi-monitored-link"))
 
-        self.assertRegex(html, r'<option value="active" selected>Being monitored now</option>')
+        self.assertRegex(html, r'<option value="active" selected>Monitoring active</option>')
 
     def test_deactivated_status_plus_monitoring_filter_lists_nobody(self):
         pc(self.ann, seen=timezone.now())

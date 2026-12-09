@@ -707,7 +707,7 @@ def _monitoring_group(status):
 
 
 MONITORING_GROUPS = {
-    "active": "Being monitored now",
+    "active": "Monitoring active",
     "paused": "Paused now (outside hours)",
     "inactive": "Not monitored now",
 }

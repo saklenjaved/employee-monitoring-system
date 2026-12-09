@@ -60,7 +60,7 @@ def _filter_status(rows, value):
 
 
 CONNECTION_CHOICES = [("not_connected", "Not connected now")]
-MONITORING_CHOICES = [("active", "Being monitored now")]
+MONITORING_CHOICES = [("active", "Monitoring active")]
 SIGN_IN_CHOICES = [("pending", "Invitation pending"), ("never", "Activated, never signed in")]
 
 

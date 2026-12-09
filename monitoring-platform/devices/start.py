@@ -24,7 +24,8 @@ STATUS_STARTING = "starting"  # a start is waiting and the PC is online; the age
 STATUS_ACTIVE = "monitoring_active"
 STATUS_PAUSED = "monitoring_paused"  # the agent accepted the start but is not collecting (outside hours, remote session)
 STATUS_OFFLINE = "device_offline"
-STATUS_ERROR = "error"
+STATUS_ERROR = "error"  # the agent reported an error
+STATUS_START_TIMED_OUT = "start_timed_out"  # a start ran out before the agent confirmed it
 STATUS_AWAITING = "awaiting_consent"  # an Admin approved; the employee has not confirmed yet
 
 # What the agent reports while it holds a start and collects (only "active"), or holds one but must not collect.
@@ -69,7 +70,7 @@ def ready_to_start_ids(devices, statuses):
 def timed_out_start_ids(devices, statuses):
     """The ids of the PCs whose start ran out before the agent confirmed it, so an Admin must start again.
 
-    A PC with an agent error also reads "error"; it is left out because it is counted as a device error.
+    A PC with an agent error reads "error", not "start_timed_out", so it is counted as a device error only.
     Nothing is asked while the person's other PC is monitored or has a start waiting. Unlike ready_to_start_ids,
     a start waiting for an offline PC counts too, because the person page shows no Start button then.
     The dashboard count and the Deployment filter both use this, so they cannot disagree.
@@ -78,7 +79,7 @@ def timed_out_start_ids(devices, statuses):
     busy = {d.user_id for d in devices if statuses[d.pk] in busy_statuses}
     return {
         d.pk for d in devices
-        if statuses[d.pk] == STATUS_ERROR and not d.last_error_code and d.user_id not in busy
+        if statuses[d.pk] == STATUS_START_TIMED_OUT and d.user_id not in busy
     }
 
 
@@ -279,6 +280,8 @@ def _status(device, pending, running, now, cutoff, awaiting=False):
         return STATUS_PAUSED
     if waiting:
         return STATUS_STARTING
-    if pending or device.last_error_code:
-        return STATUS_ERROR  # the start ran out before the agent confirmed it, or the agent reports an error
+    if device.last_error_code:
+        return STATUS_ERROR
+    if pending:
+        return STATUS_START_TIMED_OUT  # the start ran out before the agent confirmed it
     return STATUS_READY

@@ -1,4 +1,4 @@
-"""UX-59: the "n devices disconnected" figure and the "Show PCs" list must be the same PCs.
+"""UX-59: the "n devices with status Device offline" figure and the "Show PCs" list must be the same PCs.
 
 Expected values are hand-worked from ui-ux-standard 0.1 and 0.3 and the tenant and role rules.
 """
@@ -26,7 +26,7 @@ class OfflineBase(Base):
         return pc(user, name, **fields)
 
     def disconnected(self, response):
-        found = re.search(r"(\d+) devices? disconnected", response.content.decode())
+        found = re.search(r"(\d+) devices? with status Device offline", response.content.decode())
         return int(found.group(1)) if found else 0
 
 
@@ -66,9 +66,9 @@ class CountAndListAgreeTests(OfflineBase):
     def test_the_dashboard_link_opens_that_list_with_the_filter_selected(self):
         self.off(self.person("Lena Link"), "LINK-PC")
         page = self.dashboard().content.decode()
-        row = re.search(r'1 device disconnected\.</span><a [^>]*class="go" href="([^"]+)">([^<]+)</a>', page)
+        row = re.search(r'1 device with status Device offline\.</span><a [^>]*class="go" href="([^"]+)">([^<]+)</a>', page)
         self.assertEqual(row.group(1), reverse("deployment") + "?connection=offline#employees")
-        self.assertEqual(row.group(2), "Show PCs")
+        self.assertEqual(row.group(2), "Show Device offline")
         self.assertNotIn("Investigate", page)
         self.client.force_login(self.admin_a)
         target = self.client.get(row.group(1))

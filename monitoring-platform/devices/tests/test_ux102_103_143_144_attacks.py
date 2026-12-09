@@ -1,7 +1,7 @@
 """Adversarial tests for UX-102, UX-103, UX-143 and UX-144.
 
 Requirements (from docs/todo.md Fix text):
-- UX-102: the dashboard "devices reported an error" count and the Deployment "Connection failed" list hold the
+- UX-102: the dashboard "devices with status Connection failed" count and the Deployment "Connection failed" list hold the
   same PCs (including a person's older second PC and Manager/Admin PCs). Only an Admin may open the list.
 - UX-103: the dashboard "no connected PC" count and the Deployment "Not connected now" list hold the same people,
   per organization only. Inactive people are not counted.
