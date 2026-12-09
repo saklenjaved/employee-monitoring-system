@@ -258,6 +258,10 @@
     .user-box form { margin: 0; }
 
     .content { width: 100%; max-width: var(--content-max); margin: 0 auto; padding: 28px 24px 48px; animation: rise .45s ease-out both; }
+    /* UX-152: a focused control in the page stays clear of the 60 px sticky top bar. A margin on the controls, not a page-wide scroll-padding, so focus in the top bar or sidebar does not move the page (UX-150). */
+    .content :is(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-top: 80px; }
+    /* UX-292, UX-252: the same for a section or card that a #id link jumps to */
+    .content [id]:is(section, div, article, h2, h3) { scroll-margin-top: 80px; }
     @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
     /* Sign-in and password pages: no navigation, one centred card. */

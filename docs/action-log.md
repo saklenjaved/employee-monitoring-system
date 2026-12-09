@@ -33,6 +33,61 @@
 
 ## Log
 
+### AL-20261209-20 · UX-292: jump-target sections clear the top bar
+- **Date:** 2026-12-09
+- **Who:** the user asked, Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-292
+- **Why:** A link to a section or card (`#employee-monitoring`, `#monitoring`, `#employees`) could land with its heading under the 60 px top bar, because the UX-152 rule only covered controls.
+- **What:** `templates/base.html`: `.content [id]:is(section, div, article, h2, h3) { scroll-margin-top: 80px; }`. `templates/devices/deployment.html`: the per-id `#employees` rule is removed (the shared rule covers it). Tests that matched the old per-id rule now check the element's tag against the shared rule: `common/tests/test_ux152_252_attacks.py`, `common/tests/test_ux152_252_round2.py`, `devices/tests/test_ux252_employees_jump.py`. One round-2 entry pointed `#monitoring` at the wrong template (`employee.html`); it lives in `devices/_monitoring_card.html`.
+- **Decision:** None. UX-291 (tokens for the 60 and 80 px, delete the two per-page rules) stays open.
+- **Verification:** Full backend suite 2094 tests OK (with the UX-137 session's files present). `ui-ux-auditor` live as the Northwind Admin and the demo Employee: "Show all employees" landed with the section at 80.1 px and its heading at 114.8 px (1280 by 800); "Show online PCs" at 79.9 and 102.5 px (1280) and 80.3 and 98.9 px (375); `#monitoring` for the Employee at 79.7 and 104.4 px (1280) and 79.9 and 98.6 px (375). Not verified: clicking the Employee "Review and approve" link (needs monitoring in the awaiting-consent state), and the two 375 px Admin checks were loaded by URL, not clicked. The `backend-permission-reviewer` and the UI auditors did not re-run on this step. The same live run also checked the UX-137 heading (another session's change): heading list and accessible name "Needs attention", Enter and Space toggle, focus ring, unchanged look.
+- **Follow-ups:** UX-291.
+
+### AL-20261209-19 · UX-137: "Needs attention" is an h2
+- **Date:** 2026-12-09
+- **Who:** Claude, asked by the owner.
+- **Type:** Fix
+- **Ticket:** UX-137
+- **Why:** The panel title was a `span` inside the `summary`, so heading navigation never reached the most important section of the Admin dashboard.
+- **What:** `templates/analytics/organization.html`: `<span class="attn-title">` became `<h2 class="attn-title">`, with `margin: 0` and `line-height: inherit` so it looks the same. The count pill stays outside the heading. New tests: `analytics/tests/test_ux137_attention_heading.py` (4 tests: h2 exists, comes before "Monitoring overview", sits in the summary with the count outside it, one h1 and one such h2).
+- **Decision:** None.
+- **Verification:** UX-136, UX-254 and the warning-pill contrast tests still pass (28 tests with the new ones). Full `analytics` and `common` run: 852 tests, 1 failure in `common.tests.test_ux152_252_round2` (`#employee-monitoring` has no scroll-margin-top). That failure also occurs without this change; it belongs to the uncommitted UX-152 work. Not checked in a browser at 375 px or in the dark theme.
+- **Follow-ups:** None.
+
+### AL-20261209-18 · UX-152, UX-252: reviews and live check at 1280 by 800 and 375 px
+- **Date:** 2026-12-09
+- **Who:** the user asked, Claude ran the reviewers.
+- **Type:** Fix (verification)
+- **Ticket:** UX-152, UX-252
+- **Why:** AL-20261209-17 left the 1280 by 800 near-edge case and the reviews open.
+- **What:** moved the UX-152 rule in `templates/base.html` next to the `.content` rule (it sat in the auth-page block). No other code change.
+- **Decision:** None.
+- **Verification:** `backend-permission-reviewer`: no Blocker or Major (no tenant, role, audit, privacy or contract impact; no page-wide scroll padding). `ui-ux-auditor` live at 1280 by 800 and 375 px with real Tab and Shift+Tab: Teams-table, People row, two breadcrumb links and a number input landed 78 to 96 px from the top (bar is 60 px); Employees name link 79.9 px in dark; focus moving into the top bar or sidebar did not scroll the page (UX-150); "Show online PCs" and "7 PCs waiting to start" landed with "PCs" at about 78 px and "7 shown" at about 81 px; same at 375 px. `ui-consistency-auditor`: works as intended, found duplication (UX-291) and other jump targets (UX-292). Related tests and 93 tests in common, devices and the UX-150 file pass. Weak or not verified: Employees name in light and the Save button (page too short to stress), the `#employees` card's own border sits about 4 px under the bar, two of four dashboard links at 375 px, 768 px, row-action buttons on People, dark theme only partly. The focus-ring top of the `#emp-scroll` region is under the bar (UX-71).
+- **Follow-ups:** UX-291 (tokens for the 60 and 80 px, drop two dead per-page rules), UX-292 (section jump targets `#employee-monitoring` and `#monitoring`).
+
+### AL-20261209-17 · UX-152, UX-252: adversarial tests and live check
+- **Date:** 2026-12-09
+- **Who:** the user asked, Claude ran the `adversarial-tester` and `acceptance-verifier` agents.
+- **Type:** Fix (verification)
+- **Ticket:** UX-152, UX-252
+- **Why:** AL-20261209-16 tested the CSS text only. The tickets also need a check of the real behaviour.
+- **What:** `common/tests/test_ux152_252_attacks.py` (9 tests) added by the adversarial-tester. No code change.
+- **Decision:** None.
+- **Verification:** Adversarial-tester found no bug. Full backend suite 2079 tests OK. Two deliberate breaks (a page-wide scroll padding, `#employees` set to 40 px) were caught by tests and restored. Acceptance-verifier on the demo database as the Northwind Admin, pane about 800 by 600 (48 px top bar): UX-252 Pass ("Show online PCs" landed with "PCs" and "7 shown" below the bar); focus moving into the top bar or sidebar did not move the page (Pass). Not verified: the other `#employees` links; UX-152 near-edge Shift+Tab case at 1280 by 800 with the 60 px bar (the browser re-centred the far-off link); dark theme; 375 px. The commit gate was not run.
+- **Follow-ups:** a live check of UX-152 at 1280 by 800, and of the other `#employees` links.
+
+### AL-20261209-16 · UX-152, UX-252: focused controls and the #employees jump stay clear of the top bar
+- **Date:** 2026-12-09
+- **Who:** the user asked, Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-152, UX-252
+- **Why:** A focused control, or the target of a `#employees` link, could sit under the 60 px sticky top bar. The Admin could not see which control had focus, or the "PCs" count the tile link points to.
+- **What:** `templates/devices/deployment.html`: `#employees { scroll-margin-top: 80px; }` (UX-252). `templates/base.html`: `.content :is(a, button, input, select, textarea, summary, [tabindex]) { scroll-margin-top: 80px; }` (UX-152). Tests: `devices/tests/test_ux252_employees_jump.py`, `common/tests/test_ux152_focus_clear_of_top_bar.py`.
+- **Decision:** The ticket's fix (page-wide `scroll-padding-top`) was not used. UX-150 found it made the page jump when focus entered the top bar or sidebar, and a test in `test_admin_dashboard_ux150_attacks.py` forbids it. A margin on the controls inside `.content` does the same job and leaves the top bar and sidebar alone. UX-136 uses the same method.
+- **Verification:** Full backend suite 2070 tests OK. Not verified in a running browser: the real scroll position with Shift+Tab, and the `#employees` jump, were not checked live. The tests check the CSS only.
+- **Follow-ups:** a live check of both tickets in the browser (Tab and Shift+Tab at 1280 px, the "Show online PCs" link).
+
 ### AL-20261209-15 · UX-254, UX-282, UX-136: one door to the Needs attention list, and it lands in view with focus
 - **Date:** 2026-12-09
 - **Who:** Claude (asked by the owner)
