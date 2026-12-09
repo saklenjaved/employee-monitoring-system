@@ -3,7 +3,7 @@
 Requirements (from docs/todo.md Fix text):
 - UX-102: the dashboard "devices with status Connection failed" count and the Deployment "Connection failed" list hold the
   same PCs (including a person's older second PC and Manager/Admin PCs). Only an Admin may open the list.
-- UX-103: the dashboard "no connected PC" count and the Deployment "Not connected now" list hold the same people,
+- UX-103: the dashboard "no PC set up" count and the Deployment "Not connected now" list hold the same people,
   per organization only. Inactive people are not counted.
 - UX-143: a failed PC's row names the next step in the Action cell with a link to the Admin installer.
 - UX-144: a PC that reported an error reads "PC reported an error" on the Person page and on Deployment.
@@ -107,7 +107,7 @@ class NotConnectedRoleTests(Base):
     def test_dashboard_count_is_not_visible_to_a_manager(self):
         self.client.force_login(self.manager_a)
         response = self.client.get(reverse("dashboard_organization"))
-        self.assertNotContains(response, "with no connected PC", status_code=response.status_code)
+        self.assertNotContains(response, "with no PC set up", status_code=response.status_code)
 
 
 class ClientOrganizationIdTests(Base):

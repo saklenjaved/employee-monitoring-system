@@ -1,4 +1,4 @@
-"""UX-103: the Admin dashboard's "employees with no connected PC" link must open a list with the same people as the count."""
+"""UX-103: the Admin dashboard's "employees with no PC set up" link must open a list with the same people as the count."""
 import secrets
 from datetime import timedelta
 
@@ -56,7 +56,7 @@ class NotConnectedFilterTests(TestCase):
     def test_the_dashboard_link_opens_the_list_it_counts(self):
         self.client.force_login(self.admin_a)
         response = self.client.get(reverse("dashboard_organization"))
-        self.assertContains(response, reverse("person_list") + "?connection=not_connected")
+        self.assertContains(response, reverse("person_list") + "?connection=no_pc")
 
     def test_the_filter_shows_exactly_the_people_the_count_includes(self):
         result = employees_to_connect(self.admin_a)

@@ -94,4 +94,4 @@ class EmployeesToConnectAttackTests(TestCase):
         self.client.force_login(self.manager)
         response = self.client.get(reverse("dashboard_organization"))
         self.assertNotEqual(response.status_code, 200)
-        self.assertNotContains(response, "with no connected PC", status_code=response.status_code)
+        self.assertNotContains(response, "with no PC set up", status_code=response.status_code)

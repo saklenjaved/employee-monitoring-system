@@ -120,11 +120,11 @@ class EveryLinkTests(EveryRowBase):
                 self.assertNotRegex(href, r"\d|@")
 
     def test_each_show_pcs_row_count_equals_the_rows_of_the_list_it_opens(self):
-        # The link names the state the filter is called (UX-240, UX-261); the other two rows keep "Show PCs".
+        # The link names the set it opens (UX-240, UX-261, UX-260, UX-327): no two links share a name.
         expected = {
-            "waiting for a person to approve": (["A-WAITING"], "Show PCs"),
+            "waiting for a person to approve": (["A-WAITING"], "Show PCs waiting for approval"),
             "with status Start timed out": (["A-TIMEOUT"], "Show Start timed out"),
-            "waiting for monitoring to start": (["A-READY"], "Show PCs"),
+            "waiting for monitoring to start": (["A-READY"], "Show PCs ready to start"),
             "with status Device offline": (["A-OFF-1", "A-OFF-2"], "Show Device offline"),
             "with status Connection failed": (["A-BROKEN"], "Show Connection failed"),
         }
@@ -142,7 +142,7 @@ class EveryLinkTests(EveryRowBase):
     def test_people_and_settings_labels_match_the_heading_of_the_page_they_open(self):
         rows = self.rows()
         for words, label, title in (
-            ("no connected PC", "Show people", "People"),
+            ("no PC set up", "Show people with no PC", "People"),
             ("turned off", "Open Monitoring settings", "Monitoring settings"),
             ("need", "Show Unclassified", "Unclassified"),
         ):

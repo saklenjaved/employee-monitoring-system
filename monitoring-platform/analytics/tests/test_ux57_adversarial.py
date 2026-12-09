@@ -28,7 +28,7 @@ TILE_IDS = {
     "Active people": "kpi-employees-link",
     "PCs online": "kpi-online-link",
     "Monitoring active": "kpi-monitored-link",
-    "Attention required": "kpi-attention-link",
+    "Needs attention": "kpi-attention-link",
 }
 
 
@@ -84,7 +84,7 @@ class TileMarkupTests(Ux57TestCase):
             "Active people": reverse("person_list") + "?role=employee&status=active",
             "PCs online": reverse("deployment") + "?connection=online#employees",
             "Monitoring active": reverse("person_list") + "?monitoring=active",
-            "Attention required": "#attention-title",
+            "Needs attention": "#attention-title",
         }
         for url_name in ("dashboard_organization", "dashboard_live"):
             articles = ARTICLE.findall(self.page(reverse(url_name)))
@@ -133,7 +133,7 @@ class TileMarkupTests(Ux57TestCase):
 
         self.assertEqual(
             self.numbers(admin),
-            {"Active people": 0, "PCs online": 0, "Monitoring active": 0, "Attention required": 0},
+            {"Active people": 0, "PCs online": 0, "Monitoring active": 0, "Needs attention": 0},
         )
         self.assertIn("No people match", self.page(self.link("kpi-employees-link", admin), admin))
         self.assertIn("No people match", self.page(self.link("kpi-monitored-link", admin), admin))

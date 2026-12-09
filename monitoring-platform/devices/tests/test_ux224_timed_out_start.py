@@ -54,7 +54,7 @@ class TimedOutStartTests(Base):
         self.assertContains(page, "1 PC with status Start timed out. Start monitoring again.")
         self.assertContains(page, reverse("deployment") + LINK, count=1)
         self.assertEqual(page.context["live"]["attention_count"], 1)
-        self.assertContains(page, "1 open")
+        self.assertContains(page, '<p class="kpi-context">problem to fix</p>')
         self.assertNotContains(page, "Nothing needs your attention")
         self.assertEqual(self.listed(), ["TOM-PC"])
         self.assertContains(self.deployment(), "Start monitoring again from the person&#x27;s page.")
@@ -99,9 +99,9 @@ class TimedOutStartTests(Base):
         timed_out(ready(self.signed_in("Olga Offline"), "OFF", seen_ago=timedelta(hours=1)))
         page = self.dashboard()
         self.assertEqual(page.context["live"]["timed_out_start_count"], 0)
-        # The two rows an offline PC already raises: "with status Device offline" and "no connected PC".
+        # One row only: the offline row. The person has a PC, so "no PC set up" does not count them (UX-219).
         self.assertContains(page, "1 device with status Device offline")
-        self.assertEqual(page.context["live"]["attention_count"], 2)
+        self.assertEqual(page.context["live"]["attention_count"], 1)
         self.assertEqual(self.listed(), [])
 
     def test_nothing_is_asked_while_the_persons_other_pc_is_monitored_or_waiting(self):

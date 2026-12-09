@@ -72,14 +72,14 @@ class PeopleWordingTests(Base):
         world.without_pc(1, signed_in=False)
         text = text_of(self.get(world.admin, "dashboard_organization"))
         self.assertIn("1 PC waiting for a person to approve.", text)
-        self.assertIn("1 active person with no connected PC.", text)
+        self.assertIn("1 active person with no PC set up.", text)
         self.assertNotRegex(text, r"1 people|1 persons|1 peoples")
 
     def test_attention_rows_with_count_two_use_people(self):
         world = World("P2")
         world.without_pc(2, signed_in=False)
         text = text_of(self.get(world.admin, "dashboard_live"))
-        self.assertIn("2 active people with no connected PC.", text)
+        self.assertIn("2 active people with no PC set up.", text)
         self.assertIn("2 people activated their accounts but have never signed in.", text)
         self.assertNotIn("persons", text)
 

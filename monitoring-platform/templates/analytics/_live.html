@@ -29,10 +29,14 @@
   <article class="kpi{% if live.attention_count %} kpi-attn{% endif %}">
     <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
     <div>
-      <p class="kpi-label">Attention required</p>
+      <p class="kpi-label">Needs attention</p>
       <p class="kpi-value">{{ live.attention_count }}</p>
-      <p class="kpi-context">kind{{ live.attention_count|pluralize }} of issue, not people or PCs</p>
+      {% if live.attention_count %}
+      <p class="kpi-context">problem{{ live.attention_count|pluralize }} to fix</p>
       <a class="kpi-link" id="kpi-attention-link" href="#attention-title">Show the list</a>
+      {% else %}
+      <p class="kpi-context">All clear</p>
+      {% endif %}
     </div>
   </article>
 </div>

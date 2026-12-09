@@ -234,6 +234,12 @@ def connected_now_user_ids(organization, now=None):
     return Device.objects.filter(organization=organization, is_active=True, last_seen_at__gte=cutoff).values("user_id")
 
 
+def users_with_pc_ids(organization):
+    """User ids in `organization` that have at least one active PC, seen lately or not. The people left over are
+    the ones who never set a PC up. One definition for the Admin dashboard row and the People list filter."""
+    return Device.objects.filter(organization=organization, is_active=True).values("user_id")
+
+
 def devices_with_errors(organization):
     """Active PCs in `organization` whose agent reported an error, whoever they belong to. One definition for
     the Admin dashboard counts and the Deployment "Connection failed" list, so a broken PC is never hidden."""

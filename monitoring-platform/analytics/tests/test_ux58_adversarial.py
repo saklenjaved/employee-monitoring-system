@@ -39,7 +39,7 @@ class WhichRowIsCountedTests(Ux58Base):
             "2 PCs with status Start timed out.": lambda w: w.timed_out_starts(2),
             "2 PCs installed, waiting for monitoring to start.": lambda w: w.ready_pcs(2),
             "2 people activated their accounts but have never signed in": lambda w: w.not_signed_in(2),
-            "2 active people with no connected PC.": lambda w: w.without_pc(2),
+            "2 active people with no PC set up.": lambda w: w.without_pc(2),
             "2 devices with status Device offline.": lambda w: w.offline_admin_pcs(2),
             "2 devices with status Connection failed": lambda w: w.error_pcs(2),
             "2 unclassified apps or websites": lambda w: w.unclassified(2),
@@ -56,10 +56,10 @@ class WhichRowIsCountedTests(Ux58Base):
 
 
 class OnePcSeveralRowsTests(Ux58Base):
-    def test_one_broken_offline_pc_of_one_employee_is_three_rows_and_the_figure_is_three(self):
+    def test_one_broken_offline_pc_of_one_employee_is_two_rows_and_the_figure_is_two(self):
         world = World("One bad PC")
         pc(world.person(), "BROKEN", seen_ago=HOUR)
-        self.assert_figures(world, 3)  # no connected PC, disconnected, reported an error
+        self.assert_figures(world, 2)  # disconnected, reported an error. The person has a PC, so not "no PC set up" (UX-219)
 
     def test_a_pc_that_never_checked_in_is_a_counted_and_listed_row(self):
         world = World("Never seen")
@@ -97,7 +97,7 @@ class PageFilterTests(Ux58Base):
             with self.subTest(params=params):
                 page = self.page(world, **params)
                 figures = (len(row_texts(page)), self.open_label(page), self.tile(page))
-                self.assertEqual(figures, (9, "9 open", 9))
+                self.assertEqual(figures, (9, "", 9))
                 self.assertEqual(self.tile(self.live(world, **params)), 9)
         for text in EVERY_ROW_TEXT:
             self.assertIn(text, " ".join(self.page(world, group="active").split()))
@@ -113,7 +113,7 @@ class DeactivatedAdminTests(Ux58Base):
             with self.subTest(name):
                 response = self.client.get(reverse(name))
                 self.assertIn(response.status_code, (302, 403, 404))
-                self.assertNotIn("Attention required", response.content.decode())
+                self.assertNotIn("Needs attention", response.content.decode())
 
 
 class ChangeWhileThePageIsBuiltTests(Ux58Base):
@@ -134,7 +134,7 @@ class ChangeWhileThePageIsBuiltTests(Ux58Base):
 
     def assert_page_agrees_with_itself(self, page):
         rows = len(row_texts(page))
-        expected_label = f"{rows} open" if rows else "All clear"
+        expected_label = "" if rows else "All clear"
         self.assertEqual(
             (self.open_label(page), self.tile(page)),
             (expected_label, rows),

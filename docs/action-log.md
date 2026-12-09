@@ -15,6 +15,26 @@
 ### Entry template
 
 ```markdown
+### AL-20261209-36 · UX-286, UX-317, UX-319: the "Needs attention" tile and bar share one name and one figure, and the tile says All clear at 0
+- **Date:** 2026-12-09
+- **Who:** Claude, on the owner's request to work on UX-286, UX-317 and UX-319 together.
+- **Type:** Fix
+- **Ticket:** UX-286, UX-317, UX-319
+- **Why:** The Admin dashboard drew one count twice ("6" in the tile, "6 open" in the bar) under two names. The tile line said what the number is not ("kinds of issue, not people or PCs"). At 0 the tile still showed a "Show the list" link to an empty panel while the bar said "All clear".
+- **What:** `templates/analytics/_live.html`: the tile is named "Needs attention"; the line reads "problem(s) to fix"; at 0 it reads "All clear" and has no link. `templates/analytics/_attention_count.html`: the bar shows only "All clear" at 0 and no count while rows are open (the count lives in the tile only). Choice made: UX-286 allowed dropping the pill from the bar or the tile, and UX-317 asked for "5 to fix" in the bar pill. Both cannot hold, so the pill was dropped from the bar. The unused `.attn-count.has` style stays in `organization.html` because the contrast tests still read it.
+- **Verification:** `manage.py test` (full backend suite): 2554 pass after updating about 60 old assertions that checked "Attention required", "N open" and "kinds of issue", plus 7 new tests in `analytics/tests/test_ux286_317_319_attention_tile.py`. Not run: agent suite, acceptance verifier, UI reviews and a look at the running page (375 px, both themes), the commit coverage gate (no Python code changed, only templates and tests).
+- **Follow-ups:** Remove the dead `.attn-count.has` rule together with its contrast tests when the owner agrees. The documentation does not name the tile, so the architecture file is unchanged.
+
+### AL-20261209-35 · UX-219, UX-242, UX-246, UX-260, UX-327: Needs attention rows no longer overlap, red rows come first, every link has its own name
+- **Date:** 2026-12-09
+- **Who:** Claude, on the owner's request to work on UX-219, UX-242, UX-246, UX-260 and UX-327.
+- **Type:** Fix
+- **Ticket:** UX-219, UX-242, UX-246, UX-260, UX-327
+- **Why:** An offline PC of an active person was counted in "devices offline" and again in "no connected PC". Red rows sat between plain ones. Five links read "Show PCs" and three "Show people". A start that ran out on an offline PC left no word about it.
+- **What:** `devices/services.py`: `users_with_pc_ids`. `analytics/services.py`: `employees_without_pc_count`; the "no PC set up" row counts active people with no active PC only (the old `employees_to_connect` stays for its other user). `workforce/views.py`: People filter `?connection=no_pc` ("No PC set up"); the person page card gets the ran-out sentence. `devices/start.py`: `ran_out_while_offline_ids`, `START_RAN_OUT_TEXT`; `devices/views.py` shows it on the offline Deployment row. `_attention_list.html`: bad rows first (monitoring off, timed out, no PC, offline, errors), then plain, then info; links "Show PCs waiting for approval", "Show PCs ready to start", "Show people invited", "Show people not signed in", "Show people with no PC". `_setup_card.html`: the sentence. 21 older tests updated to the new wording and counts.
+- **Verification:** `manage.py test analytics devices workforce`: 1698 pass, including 65 new adversarial tests (the tester found no bug in the code; seven deliberate breaks each failed tests). Not run: full backend and agent suites, acceptance verifier, UI reviews, check in the running app at 375 px and in both themes, the commit coverage gate.
+- **Follow-ups:** The dashboard "timed out" count is unchanged by design. Another session was editing `_live.html` and `_attention_count.html` in the same checkout at the same time; those files are not part of this change.
+
 ### AL-20261209-34 · UX-240, UX-250, UX-261: one state, one name in the Admin dashboard row, its link and its list
 - **Date:** 2026-12-09
 - **Who:** Claude, on the owner's request to work on UX-240, UX-250 and UX-261.

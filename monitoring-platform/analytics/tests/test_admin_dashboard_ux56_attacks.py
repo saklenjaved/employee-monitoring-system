@@ -61,7 +61,7 @@ def _attention_section(page):
 
 def _attention_count_text(page):
     match = re.search(r'<span class="attn-count[^"]*">([^<]*)</span>', page)
-    return match.group(1) if match else None
+    return match.group(1) if match else ""  # no bar text while rows are open (UX-286)
 
 
 class AdminDashboardUx56AttackBase(TestCase):
@@ -272,9 +272,9 @@ class WidgetCountAttacks(AdminDashboardUx56AttackBase):
         MonitoringPolicy.objects.create(organization=self.org, enabled=False)
         page = self.page(RANGE_QUERY)
         self.assert_at_most_six_widgets(page)
-        # Three rows (UX-58): monitoring off, 25 PCs offline, 25 people with no connected PC.
+        # Two rows: monitoring off, 25 PCs offline. Every person has a PC, so none is "no PC set up" (UX-219).
         # Unclassified apps are zero here.
-        self.assertEqual(_attention_count_text(page), "3 open")
+        self.assertEqual(_attention_count_text(page), "")
 
 
 class HtmlStructureAttacks(AdminDashboardUx56AttackBase):
@@ -316,11 +316,11 @@ class AttentionCorrectnessAttacks(AdminDashboardUx56AttackBase):
         self.assertEqual(_attention_count_text(page), "All clear")
 
     def test_active_employee_without_a_pc_is_not_reported_as_all_clear(self):
-        # The list has a row for this ("no connected PC"), so the badge must not say "All clear".
+        # The list has a row for this ("no PC set up"), so the badge must not say "All clear".
         make_user("no-pc@ux56a.test", Role.EMPLOYEE, self.org, "No Pc Person")
         self._mark_signed_in(self.org)
         page = self.page()
-        self.assertIn("active person with no connected PC", page)
+        self.assertIn("active person with no PC set up", page)
         self.assertNotEqual(_attention_count_text(page), "All clear")
 
     def test_unclassified_app_is_not_reported_as_all_clear(self):
@@ -340,7 +340,7 @@ class AttentionCorrectnessAttacks(AdminDashboardUx56AttackBase):
         page = self.page()
         section = _attention_section(page)
         self.assertIn("Monitoring is turned off, so nothing is being collected.", section)
-        self.assertEqual(_attention_count_text(page), "1 open")
+        self.assertEqual(_attention_count_text(page), "")
 
     def test_offline_pc_link_points_to_the_offline_pc_list_and_the_employee_table_stays(self):
         person = make_user("inv@ux56a.test", Role.EMPLOYEE, self.org, "Inv Person")

@@ -345,7 +345,7 @@ class CommandCenterTests(TestCase):
     def test_the_page_shows_the_command_center_sections(self):
         self.client.force_login(self.admin_a)
         response = self.client.get(reverse("dashboard_organization"), RANGE)
-        self.assertContains(response, "Attention required")
+        self.assertContains(response, "Needs attention")
         # UX-56: Screenshot activity moved to the Screenshots page.
         self.assertNotContains(response, "Screenshot activity")
         self.assertNotContains(response, "Open Screenshots")

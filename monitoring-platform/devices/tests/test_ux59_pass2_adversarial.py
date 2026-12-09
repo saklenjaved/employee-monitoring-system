@@ -107,7 +107,7 @@ class EveryRowOpensTheListItNamesTests(Pass2Base):
             "with status Device offline": ["OFF-AND-BROKEN", "OFF-MANAGER", "OFF-PLAIN"],
             "with status Connection failed": ["OFF-AND-BROKEN", "ONLINE-BROKEN"],
         }
-        pc_rows = [row for row in self.attention_rows() if row[2] in ("Show PCs", "Show Device offline", "Show Connection failed")]
+        pc_rows = [row for row in self.attention_rows() if row[2] in ("Show PCs waiting for approval", "Show Device offline", "Show Connection failed")]
         for words, names in expected.items():
             with self.subTest(row=words):
                 (text, href, _), = [row for row in pc_rows if words in row[0]]

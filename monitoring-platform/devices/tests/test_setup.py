@@ -96,7 +96,7 @@ class EmployeesToConnectTests(TestCase):
     def test_the_admin_dashboard_lists_the_waiting_employee(self):
         self.client.force_login(self.admin_a)
         response = self.client.get(reverse("dashboard_organization"))
-        self.assertContains(response, "Attention required")
+        self.assertContains(response, "Needs attention")
         self.assertContains(response, "Waiting Person")
         self.assertNotContains(response, "Other Org Person")
 

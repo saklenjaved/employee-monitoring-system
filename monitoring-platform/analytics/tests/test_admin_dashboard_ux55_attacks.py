@@ -133,10 +133,10 @@ class KeptActionsTests(Ux55AttackBase):
 
     def test_needs_attention_not_signed_in_link_is_kept_and_opens_for_admin(self):
         # Owner decision: this one stays. It must still work and show only this organization.
-        # UX-59 renamed it to "Show people" and filtered the list it opens.
+        # UX-59 renamed it, UX-260 named the set ("Show people not signed in"), and filtered the list it opens.
         attention = re.search(r'<ul class="attn-list">.*?</ul>', self.page_html(), flags=re.DOTALL)
         self.assertIsNotNone(attention)
-        href = href_of(attention.group(0), r"Show\s+people")
+        href = href_of(attention.group(0), r"Show\s+people\s+not\s+signed\s+in")
         self.assertEqual(href, reverse("person_list") + "?sign_in=never")
         self.client.force_login(self.admin_a)
         body = self.client.get(href).content.decode()

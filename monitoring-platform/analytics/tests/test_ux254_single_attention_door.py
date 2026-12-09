@@ -27,9 +27,9 @@ class QuietOrganizationTests(Base):
         self.client.force_login(self.admin_a)
         return self.client.get(reverse("dashboard_organization") + query).content.decode()
 
-    def test_all_clear_page_has_one_link_and_one_target(self):
+    def test_all_clear_page_has_no_link_to_an_empty_list_and_one_target(self):
         page = self.page()
-        self.assertEqual(len(links_to_list(page)), 1)
+        self.assertEqual(len(links_to_list(page)), 0)  # UX-319: nothing to show, so no link
         self.assertEqual(page.count('id="attention-title"'), 1)
 
     def test_all_clear_page_has_no_header_badge_in_any_form(self):
@@ -42,7 +42,7 @@ class QuietOrganizationTests(Base):
             with self.subTest(query=query):
                 page = self.page(query)
                 self.assertNotIn("notif", page)
-                self.assertEqual(len(links_to_list(page)), 1)
+                self.assertEqual(len(links_to_list(page)), 0)
 
     def test_header_holds_only_apply_and_refresh(self):
         page = self.page()
@@ -51,11 +51,11 @@ class QuietOrganizationTests(Base):
         self.assertEqual([b.strip() for b in buttons], ["Apply", "Refresh"])
         self.assertNotIn("#attention", header)
 
-    def test_the_tile_link_has_a_readable_name_and_the_count_tile_shows_zero(self):
+    def test_the_count_tile_shows_zero_and_all_clear_without_a_link(self):
         page = self.page()
-        link = re.search(r'<a\b[^>]*id="kpi-attention-link"[^>]*>(.*?)</a>', page, flags=re.DOTALL)
-        self.assertEqual(link.group(1).strip(), "Show the list")
-        self.assertRegex(page, r'Attention required</p>\s*<p class="kpi-value">0</p>')
+        self.assertNotIn('id="kpi-attention-link"', page)
+        self.assertRegex(page, r'Needs attention</p>\s*<p class="kpi-value">0</p>\s*<p class="kpi-context">All clear</p>')
+        self.assertRegex(page, r'Needs attention</p>\s*<p class="kpi-value">0</p>')
 
 
 class BusyOrganizationTests(EveryRowBase):
@@ -73,7 +73,7 @@ class BusyOrganizationTests(EveryRowBase):
 
     def test_tile_number_equals_the_rows_listed(self):
         page = self.page()
-        tile = int(re.search(r'Attention required</p>\s*<p class="kpi-value">(\d+)</p>', page).group(1))
+        tile = int(re.search(r'Needs attention</p>\s*<p class="kpi-value">(\d+)</p>', page).group(1))
         rows = len(re.findall(r'<li[^>]*><span>.*?</span><a [^>]*class="go"', page, flags=re.DOTALL))
         self.assertEqual((tile, rows), (9, 9))
 

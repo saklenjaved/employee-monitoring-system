@@ -83,6 +83,23 @@ def timed_out_start_ids(devices, statuses):
     }
 
 
+def ran_out_while_offline_ids(devices, statuses, now=None):
+    """The ids of offline PCs whose last start ran out before the PC came back (UX-246).
+
+    These PCs read "Device offline", so the Admin needs the extra sentence that the start has to be sent again.
+    The dashboard keeps counting them under offline only. `statuses` comes from monitoring_statuses.
+    """
+    now = now or timezone.now()
+    offline = [d.pk for d in devices if statuses[d.pk] == STATUS_OFFLINE]
+    return set(
+        MonitoringStart.objects.filter(device_id__in=offline, status=MonitoringStart.Status.PENDING, expires_at__lte=now)
+        .values_list("device_id", flat=True)
+    )
+
+
+START_RAN_OUT_TEXT = "The last start ran out. Start again when the PC is online."
+
+
 def _pc_for(user):
     """The employee's most recently seen working device, or None."""
     return (

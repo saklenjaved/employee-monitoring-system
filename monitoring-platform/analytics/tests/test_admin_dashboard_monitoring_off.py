@@ -37,7 +37,7 @@ class MonitoringOffAttentionTests(DashboardTestCase):
         self.set_enabled(organization, False)
         page = self.get(admin, "dashboard_organization")
         self.assertContains(page, MESSAGE)
-        self.assertContains(page, "1 open")
+        self.assertContains(page, '<p class="kpi-context">problem to fix</p>')
         self.assertNotContains(page, "All clear")
         self.assertNotContains(page, "Nothing needs your attention")
 
@@ -74,4 +74,4 @@ class MonitoringOffAttentionTests(DashboardTestCase):
         tiles = self.get(self.admin_a, "dashboard_live")
         self.assertContains(tiles, f'<p class="kpi-value">{self.count()}</p>')
         # The tile's context line now names every kind of row the count includes (UX-56 review, minor 3).
-        self.assertContains(tiles, "kinds of issue")
+        self.assertContains(tiles, "problems to fix")

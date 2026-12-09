@@ -36,7 +36,7 @@ class DashboardWithRowsTests(EveryRowBase):
         summary = self.summary()
         heading = re.search(r"<h2[^>]*>(.*?)</h2>", summary, flags=re.DOTALL).group(1)
         self.assertEqual(heading.strip(), "Needs attention")
-        self.assertRegex(summary, r"</h2>\s*<span id=\"attn-state\">\s*<span class=\"attn-count has\">9 open</span>")
+        self.assertRegex(summary, r"</h2>\s*<span id=\"attn-state\">\s*</span>")  # no count in the bar (UX-286)
 
     def test_the_summary_holds_one_heading_and_no_other_heading(self):
         self.assertEqual(len(re.findall(r"<h[1-6]\b", self.summary())), 1)
@@ -68,7 +68,7 @@ class DashboardWithRowsTests(EveryRowBase):
         self.assertNotIn('id="attention-title"', partial)
         self.assertEqual(partial.count('id="attn-state"'), 1)
         self.assertEqual(partial.count('id="attn-body"'), 1)
-        self.assertIn("9 open", partial)
+        self.assertNotIn("9 open", partial)
 
     def test_repeated_live_refreshes_swap_only_the_count_so_the_heading_cannot_multiply(self):
         self.client.force_login(self.admin_a)
@@ -80,8 +80,8 @@ class DashboardWithRowsTests(EveryRowBase):
 
     def test_the_other_organizations_count_never_reaches_the_heading_area(self):
         # Org B has the same 9 rows; Org A's number must not double.
-        self.assertIn("9 open", self.summary())
-        self.assertNotIn("18 open", self.summary())
+        self.assertNotIn("open", self.summary().split("</h2>")[1])
+        self.assertNotIn("18", self.summary())
 
 
 class AllClearTests(Base):

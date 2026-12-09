@@ -1,2 +1,2 @@
-{% comment %}Shared by the dashboard page and its live refresh (UX-105).{% endcomment %}
-<span class="attn-count{% if live.attention_count %} has{% endif %}">{% if live.attention_count %}{{ live.attention_count }} open{% else %}All clear{% endif %}</span>
+{% comment %}Shared by the dashboard page and its live refresh (UX-105). The count lives only in the "Needs attention" tile (UX-286); this bar says only when all is clear.{% endcomment %}
+{% if not live.attention_count %}<span class="attn-count">All clear</span>{% endif %}

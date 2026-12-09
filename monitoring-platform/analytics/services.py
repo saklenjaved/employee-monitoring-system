@@ -20,7 +20,14 @@ from accounts.models import Role, User
 from accounts.services import platform_admins
 from audit.models import AuditLog
 from devices.models import Device, MonitoringStart
-from devices.services import connected_now_user_ids, devices_with_errors, offline_devices, sync_state, sync_status
+from devices.services import (
+    connected_now_user_ids,
+    devices_with_errors,
+    offline_devices,
+    sync_state,
+    sync_status,
+    users_with_pc_ids,
+)
 from devices.start import STATUS_ACTIVE, STATUS_PAUSED, latest_pc_statuses, monitoring_statuses, ready_to_start_ids, timed_out_start_ids
 from monitoring.models import EventType, MonitoringEvent, MonitoringPolicy
 from monitoring.services import report_zone
@@ -406,6 +413,13 @@ def employees_to_connect(viewer):
     return {"count": waiting.count(), "people": list(waiting[:EMPLOYEES_TO_CONNECT_LIMIT])}
 
 
+def employees_without_pc_count(viewer):
+    """Active employees with no PC set up at all. A person whose PC is only offline is counted by the offline
+    row, not here, so one problem is never two rows (UX-219)."""
+    people = visible_employees(viewer).filter(is_active=True).exclude(pk__in=users_with_pc_ids(viewer.organization))
+    return people.count()
+
+
 RECENT_ACTIVITY_LIMIT = 20  # application samples in the "recent activity" feed on an employee's page
 
 
@@ -647,8 +661,7 @@ def live_status(viewer):
     # With monitoring switched off nothing is collected, so the dashboard must not say "All clear".
     # Read only: no policy row is created, and an organization without one has monitoring on.
     live["monitoring_off"] = MonitoringPolicy.objects.filter(organization=organization, enabled=False).exists()
-    to_connect = employees_to_connect(viewer)
-    live["to_connect_count"] = to_connect["count"] if to_connect else 0
+    live["to_connect_count"] = employees_without_pc_count(viewer)
     live["unclassified_count"] = len(unclassified_items(organization, limit=UNCLASSIFIED_COUNT_LIMIT))
     # PCs that wait for the Admin to start monitoring. The same rule as the Deployment filter they link to.
     pcs = list(Device.objects.filter(organization=organization, user__in=people.filter(is_active=True), is_active=True))

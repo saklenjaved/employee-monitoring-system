@@ -1,6 +1,6 @@
 """UX-58: the Admin dashboard's attention figures count the ROWS of "Needs attention", not the items inside them.
 
-Acceptance: the header "Attention" badge, the "n open" label and the "Attention required" tile (also when the
+Acceptance: the header "Attention" badge, the "n open" label and the "Needs attention" tile (also when the
 live endpoint refreshes it) all show the number of rows. Each row keeps its own item count. With no rows the
 panel says "All clear". Expected values are worked out by hand and read from the HTML the Admin sees.
 """
@@ -98,13 +98,13 @@ class World:
             )
 
     def every_row(self):
-        """All nine rows. The item counts add up to 1+2+3+4+5+11+6+7+8 = 47."""
+        """All nine rows. The item counts add up to 1+2+3+4+5+5+6+7+8 = 41."""
         self.monitoring_off()
         self.pending_approvals(2)
         self.timed_out_starts(3)
         self.ready_pcs(4)
-        self.without_pc(5, signed_in=False)  # not signed in: 5, and these also have no connected PC
-        self.offline_employees(6)            # disconnected: 6; no connected PC: 5 + 6 = 11
+        self.without_pc(5, signed_in=False)  # not signed in: 5, and these also have no PC set up: 5
+        self.offline_employees(6)            # disconnected: 6. They have a PC, so they are not "no PC set up" (UX-219)
         self.error_pcs(7)
         self.unclassified(8)
 
@@ -116,7 +116,7 @@ EVERY_ROW_TEXT = (
     "3 PCs with status Start timed out.",
     "4 PCs installed, waiting for monitoring to start.",
     "5 people activated their accounts but have never signed in",
-    "11 active people with no connected PC.",
+    "5 active people with no PC set up.",
     "6 devices with status Device offline.",
     "7 devices with status Connection failed.",
     "8 unclassified apps or websites need a category.",
@@ -148,10 +148,11 @@ class Ux58Base(TestCase):
         return int(found.group(1)) if found else None
 
     def open_label(self, html):
-        return re.search(r'<span class="attn-count[^"]*">\s*([^<]*?)\s*</span>', html).group(1)
+        found = re.search(r'<span class="attn-count[^"]*">\s*([^<]*?)\s*</span>', html)
+        return found.group(1) if found else ""  # no bar text while rows are open (UX-286)
 
     def tile(self, html):
-        return int(re.search(r'Attention required</p>\s*<p class="kpi-value">\s*(\d+)\s*</p>', html).group(1))
+        return int(re.search(r'Needs attention</p>\s*<p class="kpi-value">\s*(\d+)\s*</p>', html).group(1))
 
     def assert_figures(self, world, expected):
         """All places that show the figure say `expected`, and the list has that many rows."""
@@ -164,7 +165,7 @@ class Ux58Base(TestCase):
         }
         self.assertEqual(shown, {
             "rows in the list": expected,
-            "open label": f"{expected} open",
+            "open label": "",
             "tile on the page": expected,
             "tile from the live refresh": expected,
         })
@@ -190,8 +191,8 @@ class AllNineRowsTests(Ux58Base):
             self.assertNotIn('id="attn-notif"', page)
             self.assertNotIn('class="notif"', page)
 
-    def test_open_label_shows_nine_rows_not_47_items(self):
-        self.assertEqual(self.open_label(self.page(self.world)), "9 open")
+    def test_open_label_shows_nine_rows_not_41_items(self):
+        self.assertEqual(self.open_label(self.page(self.world)), "")
 
     def test_tile_on_the_page_shows_nine_rows_not_47_items(self):
         self.assertEqual(self.tile(self.page(self.world)), 9)
@@ -203,7 +204,7 @@ class AllNineRowsTests(Ux58Base):
         # The refresh sends no date range, so a range on the page must not make the two tiles differ.
         page = self.page(self.world, start="2026-01-05", end="2026-01-05")
         figures = (self.rows(page), self.open_label(page), self.tile(page))
-        self.assertEqual(figures, (9, "9 open", 9))
+        self.assertEqual(figures, (9, "", 9))
 
 
 class EachRowAloneTests(Ux58Base):
@@ -215,7 +216,7 @@ class EachRowAloneTests(Ux58Base):
             "timed-out starts": lambda w: w.timed_out_starts(3),
             "ready to start": lambda w: w.ready_pcs(3),
             "not signed in": lambda w: w.not_signed_in(3),
-            "no connected PC": lambda w: w.without_pc(3),
+            "no PC set up": lambda w: w.without_pc(3),
             "with status Device offline": lambda w: w.offline_admin_pcs(3),
             "device errors": lambda w: w.error_pcs(3),
             "unclassified": lambda w: w.unclassified(3),
@@ -227,11 +228,12 @@ class EachRowAloneTests(Ux58Base):
                 add(world)
                 self.assert_figures(world, 1)
 
-    def test_the_same_four_people_in_two_rows_count_as_two(self):
-        # UX-219 (the overlap itself) is a separate ticket: today the list shows both rows, so both count.
+    def test_four_people_with_an_offline_pc_are_one_row_not_two(self):
+        # UX-219: an offline PC is counted by the offline row only, never also as "no PC set up".
         world = World("Overlap")
         world.offline_employees(4)
-        self.assert_figures(world, 2)
+        self.assert_figures(world, 1)
+        self.assertNotIn("no PC set up", " ".join(self.page(world).split()))
 
     def test_pcs_of_a_deactivated_employee_and_a_manager_count_by_row_only(self):
         world = World("Odd owners")
@@ -317,4 +319,4 @@ class TenantAndRoleTests(Ux58Base):
                         self.client.force_login(user)
                     response = self.client.get(reverse(name))
                     self.assertIn(response.status_code, (302, 403, 404))
-                    self.assertNotIn("Attention required", response.content.decode())
+                    self.assertNotIn("Needs attention", response.content.decode())

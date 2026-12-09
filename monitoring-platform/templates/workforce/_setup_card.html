@@ -26,6 +26,8 @@
     <p>The last start ran out before the agent confirmed it. Start again; if it repeats, check the agent log on the PC.</p>
   {% elif monitoring == "error" %}
     <p>The agent reported an error. Start again; if it repeats, check the agent log on the PC.</p>
+  {% elif monitoring == "device_offline" and start_ran_out_text %}
+    <p id="start-ran-out">{{ start_ran_out_text }}</p>
   {% else %}
     <p>WinAgent is installed and registered. Click Start monitoring to turn it on.</p>
   {% endif %}

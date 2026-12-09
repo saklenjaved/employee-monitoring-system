@@ -1,4 +1,4 @@
-"""UX-103 adversarial tests: the Admin dashboard "no connected PC" count, its "Show people" link and the
+"""UX-103 adversarial tests: the Admin dashboard "no PC set up" count, its "Show people" link and the
 Deployment list it opens must agree, and each Admin must see only their own organization's people.
 
 Hand-worked fixture (online window = DEVICE_ONLINE_SECONDS, 900 s):
@@ -205,7 +205,7 @@ class Ux103TenantIsolationTests(Ux103FixtureMixin, TestCase):
 class Ux103DashboardLinkTests(Ux103FixtureMixin, TestCase):
     def test_the_show_employees_link_opens_the_not_connected_filter(self):
         _, response = self.dashboard_count(self.nw_admin)
-        self.assertContains(response, 'href="' + reverse("person_list") + '?connection=not_connected"')
+        self.assertContains(response, 'href="' + reverse("person_list") + '?connection=no_pc"')
 
     def test_the_old_install_waiting_link_is_gone(self):
         _, response = self.dashboard_count(self.nw_admin)
@@ -216,8 +216,8 @@ class Ux103DashboardLinkTests(Ux103FixtureMixin, TestCase):
         page = response.content.decode()
         box_open = page.index('<details class="attn-details" open>')
         box_close = page.index("</details>", box_open)
-        sentence = page.index("5 active people with no connected PC.")
-        link = page.index('?connection=not_connected">Show people', box_open)  # UX-59: two rows say "Show people"
+        sentence = page.index("2 active people with no PC set up.")
+        link = page.index('?connection=no_pc">Show people with no PC', box_open)
         self.assertLess(box_open, sentence)
         self.assertLess(sentence, link)
         self.assertLess(link, box_close)
@@ -234,8 +234,8 @@ class Ux103DashboardLinkTests(Ux103FixtureMixin, TestCase):
         make_pc(person, seconds_ago(0))
         count, response = self.dashboard_count(solo_admin)
         self.assertEqual(count, 0)
-        self.assertNotContains(response, "?connection=not_connected")  # UX-59: "Show people" is on two rows
-        self.assertNotContains(response, "with no connected PC")
+        self.assertNotContains(response, "?connection=no_pc")
+        self.assertNotContains(response, "with no PC set up")
 
     def test_the_filter_for_an_org_with_nobody_waiting_shows_the_empty_message(self):
         solo_org = make_org("Solo2")

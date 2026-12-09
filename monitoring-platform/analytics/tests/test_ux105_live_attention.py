@@ -66,7 +66,7 @@ def after_refresh(page, live):
 
 class LiveAttentionTests(Ux58Base):
     def assert_all_show(self, html, expected):
-        label = f"{expected} open" if expected else "All clear"
+        label = "" if expected else "All clear"
         self.assertEqual(
             (self.rows(html), self.open_label(html), self.tile(html)),
             (expected, label, expected),

@@ -32,7 +32,7 @@ from .pairing import (
     waiting_pcs_for,
 )
 from .models import Device, PairingRequest, SetupWindow
-from .start import give_consent, latest_pc_statuses, monitoring_statuses, ready_to_start_ids, request_start, timed_out_start_ids
+from .start import give_consent, latest_pc_statuses, monitoring_statuses, ran_out_while_offline_ids, ready_to_start_ids, request_start, START_RAN_OUT_TEXT, timed_out_start_ids
 from .services import (
     devices_with_errors,
     issue_registration_code,
@@ -230,7 +230,7 @@ MONITORING_TONE = {
 }
 
 
-def _deployment_row(person, device, statuses, link_open, teams, now):
+def _deployment_row(person, device, statuses, link_open, teams, now, ran_out=()):
     """One employee's deployment state, from the real device, pairing, setup window and monitoring records."""
     row = {
         "pk": person.pk,
@@ -278,7 +278,7 @@ def _deployment_row(person, device, statuses, link_open, teams, now):
     elif stage == "connecting":
         row["next_text"] = "Wait a minute. WinAgent is connecting to the server."
     elif stage == "offline":
-        row["next_text"] = "Waiting for the PC to come online."
+        row["next_text"] = START_RAN_OUT_TEXT if device.pk in ran_out else "Waiting for the PC to come online."
     else:
         row["next_text"] = "Reinstall WinAgent on this PC, or check the PC with IT."
     row["send_link"] = device is None and person.pk not in link_open
@@ -322,8 +322,9 @@ def _deployment_rows(admin, query="", connection="", now=None):
         "user_id", "team__name"
     ):
         team_names[user_id].append(team_name)
+    ran_out = ran_out_while_offline_ids(list(latest.values()), statuses, now)
     person_rows = [
-        _deployment_row(person, latest.get(person.pk), statuses, link_open, sorted(team_names[person.pk]), now)
+        _deployment_row(person, latest.get(person.pk), statuses, link_open, sorted(team_names[person.pk]), now, ran_out)
         for person in employees
     ]
     summary = _deployment_summary(person_rows)
@@ -392,9 +393,10 @@ def _pc_rows(admin, employees, now):
         team_names[user_id].append(team_name)
     ready = ready_to_start_ids(devices, statuses)
     timed_out = timed_out_start_ids(devices, statuses)  # the same rule as the dashboard count
+    ran_out = ran_out_while_offline_ids(devices, statuses, now)
     rows = []
     for device in devices:
-        row = _deployment_row(device.user, device, statuses, set(), sorted(team_names[device.user_id]), now)
+        row = _deployment_row(device.user, device, statuses, set(), sorted(team_names[device.user_id]), now, ran_out)
         row["online"] = device.is_online  # also a PC with an agent error: it is still checking in
         row["start_timed_out"] = device.pk in timed_out
         # The person page starts monitoring for the person, not for one PC. While it is on or starting, there is no button.
@@ -419,10 +421,11 @@ def _every_owner_rows(admin, found, now):
         team_names[user_id].append(team_name)
     # One query for the people this Admin may open, instead of one lookup per row.
     openable = set(people_for(admin).values_list("pk", flat=True))
+    ran_out = ran_out_while_offline_ids(devices, statuses, now)
     rows = []
     for device in devices:
         person = device.user
-        row = _deployment_row(person, device, statuses, set(), sorted(team_names[person.pk]), now)
+        row = _deployment_row(person, device, statuses, set(), sorted(team_names[person.pk]), now, ran_out)
         if person.role != Role.EMPLOYEE or not person.is_active:
             # Only an Employee has a monitoring page. Other people open on their People page, if they have one.
             row["url"] = row["person_url"] if person.pk in openable else ""

@@ -19,8 +19,8 @@ from analytics.services import monitoring_overview, people_monitoring
 from common.listing import Column, Filter, build_listing
 from devices.models import Device
 from devices.pairing import open_window_for
-from devices.services import connected_now_user_ids, next_setup_step, people_setup_states, setup_steps
-from devices.start import monitoring_status
+from devices.services import connected_now_user_ids, users_with_pc_ids, next_setup_step, people_setup_states, setup_steps
+from devices.start import START_RAN_OUT_TEXT, latest_pc_statuses, ran_out_while_offline_ids
 from monitoring.services import zone_context
 
 from . import services
@@ -59,7 +59,7 @@ def _filter_status(rows, value):
     return rows.filter(has_pending_invite=False, is_active=(value == "active"))
 
 
-CONNECTION_CHOICES = [("not_connected", "Not connected now")]
+CONNECTION_CHOICES = [("not_connected", "Not connected now"), ("no_pc", "No PC set up")]
 MONITORING_CHOICES = [("active", "Monitoring active")]
 SIGN_IN_CHOICES = [("pending", "Invitation pending"), ("never", "Activated, never signed in")]
 
@@ -85,8 +85,12 @@ def _filter_monitored(viewer):
 def _filter_not_connected(organization):
     """Employees with no active PC seen recently. The same people the Admin dashboard counts."""
     connected = connected_now_user_ids(organization)
+    with_pc = users_with_pc_ids(organization)
 
     def apply(rows, value):
+        if value == "no_pc":
+            # Never set a PC up. The people whose PC is only offline are not in this list.
+            return rows.filter(role=Role.EMPLOYEE, is_active=True).exclude(pk__in=with_pc)
         return rows.filter(role=Role.EMPLOYEE, is_active=True).exclude(pk__in=connected)
 
     return apply
@@ -295,9 +299,23 @@ def _setup_context(person):
     steps = setup_steps(person) if person.role == Role.EMPLOYEE else []
     has_pc = Device.objects.filter(organization=person.organization, user=person, is_active=True).exists()
     # The real state: "Monitoring active" only after the agent confirmed a start and reports it is collecting.
-    status = monitoring_status(person) if person.role == Role.EMPLOYEE else None
+    status = None
+    ran_out = False
+    if person.role == Role.EMPLOYEE:
+        chosen, statuses = latest_pc_statuses(person.organization, [person])
+        pc = chosen.get(person.pk)
+        status = statuses[pc.pk] if pc else "not_connected"
+        # An offline PC whose last start ran out: say so, so the Admin knows to start again (UX-246).
+        ran_out = bool(pc) and pc.pk in ran_out_while_offline_ids([pc], statuses)
     link_open = open_window_for(person) is not None
-    return {"setup": steps, "next_setup": next_setup_step(steps), "has_pc": has_pc, "monitoring": status, "link_open": link_open}
+    return {
+        "setup": steps,
+        "next_setup": next_setup_step(steps),
+        "has_pc": has_pc,
+        "monitoring": status,
+        "start_ran_out_text": START_RAN_OUT_TEXT if ran_out else "",
+        "link_open": link_open,
+    }
 
 
 @role_required(Role.ADMIN)

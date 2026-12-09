@@ -127,12 +127,12 @@ class RenderedDashboardPillTests(TestCase):
     def pill(self):
         page = self.client.get(reverse("dashboard_organization")).content.decode()
         found = re.findall(r'<span class="(attn-count[^"]*)">([^<]*)</span>', page)
-        self.assertEqual(len(found), 1)
-        return found[0]
+        self.assertLessEqual(len(found), 1)
+        return found[0] if found else None
 
-    def test_an_open_item_uses_the_checked_amber_class_and_says_how_many(self):
+    def test_an_open_item_shows_no_pill_because_the_count_lives_in_the_tile(self):
         MonitoringPolicy.objects.create(organization=self.organization, enabled=False)
-        self.assertEqual(self.pill(), ("attn-count has", "1 open"))
+        self.assertIsNone(self.pill())  # UX-286
 
     def test_nothing_open_is_not_amber_and_says_all_clear(self):
         self.assertEqual(self.pill(), ("attn-count", "All clear"))

@@ -18,6 +18,8 @@ from monitoring.models import MonitoringPolicy
 
 def badge_text(response):
     html = response.content.decode()
+    if '<span class="attn-count' not in html:
+        return ""  # with open rows the bar holds no count (UX-286)
     return html.split('<span class="attn-count')[1].split(">", 1)[1].split("</span>", 1)[0]
 
 
@@ -33,14 +35,14 @@ class AttentionBadgeExactTests(TestCase):
         return self.client.get(reverse("dashboard_organization"))
 
     def test_one_employee_without_a_pc_is_one_open_row(self):
-        self.assertEqual(badge_text(self.page()), "1 open")
+        self.assertEqual(badge_text(self.page()), "")
 
     def test_plus_one_unclassified_app_today_is_two_open_rows(self):
         ItemUsageDaily.objects.create(
             organization=self.org, user=self.employee, date=timezone.now().date(),
             item_type="app", name="MysteryApp.exe", seconds=300,
         )
-        self.assertEqual(badge_text(self.page()), "2 open")
+        self.assertEqual(badge_text(self.page()), "")
 
     def test_a_second_employee_without_a_pc_adds_no_row(self):
         ItemUsageDaily.objects.create(
@@ -49,7 +51,7 @@ class AttentionBadgeExactTests(TestCase):
         )
         make_user("two@badge.test", Role.EMPLOYEE, self.org, "Nia Two")
         User.objects.filter(organization=self.org).update(last_login=timezone.now())
-        self.assertEqual(badge_text(self.page()), "2 open")
+        self.assertEqual(badge_text(self.page()), "")
 
     def test_plus_monitoring_switched_off_is_three_open_rows(self):
         ItemUsageDaily.objects.create(
@@ -59,7 +61,7 @@ class AttentionBadgeExactTests(TestCase):
         make_user("two@badge.test", Role.EMPLOYEE, self.org, "Nia Two")
         User.objects.filter(organization=self.org).update(last_login=timezone.now())
         MonitoringPolicy.objects.create(organization=self.org, enabled=False)
-        self.assertEqual(badge_text(self.page()), "3 open")
+        self.assertEqual(badge_text(self.page()), "")
 
     def test_the_badge_and_the_list_rows_agree_on_the_count(self):
         ItemUsageDaily.objects.create(
@@ -67,6 +69,6 @@ class AttentionBadgeExactTests(TestCase):
             item_type="app", name="MysteryApp.exe", seconds=300,
         )
         page = self.page().content.decode()
-        self.assertIn("1 active person with no connected PC.", page)
+        self.assertIn("1 active person with no PC set up.", page)
         self.assertIn("1 unclassified app or website needs a category.", page)
-        self.assertIn("2 open", page)
+        self.assertNotIn(" open", page.split('id="attn-state"')[1].split("</summary>")[0])
