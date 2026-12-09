@@ -52,8 +52,8 @@ class EmployeesTileTests(TileLinkTestCase):
     def test_list_has_every_employee_the_tile_counts_and_nobody_else(self):
         names = self.follow("kpi-employees-link", PEOPLE_NAME)
 
-        self.assertEqual(sorted(names), ["Ann One", "Bob Two", "Gil Gone"])
-        self.assertEqual(self.tiles()[0]["Total employees"], 3)
+        self.assertEqual(sorted(names), ["Ann One", "Bob Two"])  # UX-289: Gil is deactivated
+        self.assertEqual(self.tiles()[0]["Total employees"], 2)
 
 
 class PcsOnlineTileTests(TileLinkTestCase):

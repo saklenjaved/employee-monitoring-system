@@ -81,7 +81,7 @@ class Ux57TestCase(TestCase):
 class TileMarkupTests(Ux57TestCase):
     def test_each_tile_holds_its_own_link_and_it_goes_to_the_right_place(self):
         expected = {
-            "Total employees": reverse("person_list") + "?role=employee",
+            "Total employees": reverse("person_list") + "?role=employee&status=active",
             "PCs online": reverse("deployment") + "?connection=online#employees",
             "Monitoring active": reverse("person_list") + "?monitoring=active",
             "Attention required": "#attention-title",
@@ -217,16 +217,16 @@ class EmployeesTileTests(Ux57TestCase):
         self.assertEqual(int(FOOTER_TOTAL.search(self.page(url)).group(1)), expected)
         return url
 
-    def test_pending_and_removed_employees_are_in_both_the_number_and_the_list(self):
+    def test_pending_and_removed_employees_are_in_neither_the_number_nor_the_list(self):
         pending = make_user("pat@a.test", Role.EMPLOYEE, self.org_a, "Pat Pending")
         gone = make_user("rex@a.test", Role.EMPLOYEE, self.org_a, "Rex Removed")
         Membership.objects.filter(user=pending).update(status=MembershipStatus.PENDING)
         Membership.objects.filter(user=gone).update(status=MembershipStatus.ENDED, end_reason=EndReason.REMOVED)
         User.objects.filter(pk__in=[pending.pk, gone.pk]).update(is_active=False)
 
-        url = self.assert_matches(4)
+        url = self.assert_matches(2)
 
-        self.assertEqual(self.people(url), ["Ann One", "Bob Two", "Pat Pending", "Rex Removed"])
+        self.assertEqual(self.people(url), ["Ann One", "Bob Two"])
 
     def test_filter_stays_on_page_two(self):
         for n in range(24):  # 26 employees with Ann and Bob

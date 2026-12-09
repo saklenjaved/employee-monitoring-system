@@ -19,7 +19,7 @@ from workforce.services import set_person_active
 
 TILE = re.compile(r'<span class="tile-value">\s*(\d+)\s*</span>\s*<span class="tile-label">([^<]+)</span>')
 KPI = re.compile(
-    r'<p class="kpi-label">([^<]+)</p>\s*<p class="kpi-value">\s*(\d+)\s*</p>\s*<p class="kpi-context">([^<]*)</p>'
+    r'<p class="kpi-label">([^<]+)</p>\s*<p class="kpi-value">\s*(\d+)\s*</p>(?:\s*<p class="kpi-context">([^<]*)</p>)?'
 )
 
 
@@ -85,7 +85,7 @@ class LabelTests(FigureTestCase):
         self.assertEqual(shared, {"Monitoring active"})
         for label in shared:
             self.assertEqual(cards[label], tiles[label], label)
-        self.assertEqual(cards["Total employees"], 3)
+        self.assertEqual(cards["Total employees"], 2)  # UX-289: active people only
         self.assertEqual(tiles["Active employees"], 2)
         self.assertNotIn("Total employees", tiles)
 
@@ -93,7 +93,7 @@ class LabelTests(FigureTestCase):
         gone = make_user("gone@a.test", Role.EMPLOYEE, self.org_a, "Gil Gone")
         set_person_active(self.admin, gone, False)
         self.assertEqual(self.dashboard_cards()["Monitoring active"][1], "of 2 active employees")
-        self.assertEqual(self.dashboard_cards()["Total employees"], (3, "1 inactive"))
+        self.assertEqual(self.dashboard_cards()["Total employees"], (2, ""))  # UX-289: no "n inactive" line
         self.assertEqual(self.deployment_tiles()["Active employees"], 2)
 
     def test_deactivating_a_monitored_employee_lowers_both_pages(self):
@@ -109,7 +109,7 @@ class LabelTests(FigureTestCase):
         admin = make_user("admin@empty.test", Role.ADMIN, empty)
         cards = self.dashboard_cards(admin=admin)
         tiles = self.deployment_tiles(admin=admin)
-        self.assertEqual(cards["Total employees"], (0, "0 inactive"))
+        self.assertEqual(cards["Total employees"], (0, ""))
         self.assertEqual(cards["Monitoring active"], (0, "of 0 active employees"))
         self.assertEqual((tiles["Active employees"], tiles["Monitoring active"]), (0, 0))
 

@@ -632,7 +632,6 @@ def live_status(viewer):
     live = {
         "employee_count": len(ids),
         "active_count": people.filter(is_active=True).count(),
-        "inactive_count": people.filter(is_active=False).count(),
         "invited_count": invited_employees(viewer).count(),
         "not_signed_in_count": never_signed_in_employees(viewer).count(),
         "pending_approvals": PairingRequest.objects.filter(

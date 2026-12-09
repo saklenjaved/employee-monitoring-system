@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261209-22 · UX-289: "Total employees" counts active people only
+- **Date:** 2026-12-09
+- **Who:** Claude. The owner chose "remove the line".
+- **Type:** Fix
+- **Ticket:** UX-289
+- **Why:** The tile line "n inactive" had no link and supported no decision.
+- **What:** `templates/analytics/_live.html`: removed the "n inactive" line. The tile now shows `live.active_count` (active people), and its link opens People with `?role=employee&status=active`, so the number and the list footer match. `analytics/services.py`: removed the unused `inactive_count`. Updated the tests that expected 3 and "1 inactive" (`test_ux57_adversarial.py`, `test_ux57_tile_links.py`, `devices/tests/test_dashboard_deployment_figure_attacks.py`, whose KPI pattern now allows a tile with no context line). New `analytics/tests/test_ux289_no_inactive_line.py` (6 tests: no "inactive" wording on page or live refresh, deactivated people not counted, link opens exactly the counted people with the same footer total, other organization and Managers never count, reactivation raises the number).
+- **Decision:** Owner: remove the line. Claude: the number now counts active people only, as the ticket's fix says, so it matches the filtered list. Deactivated people stay on the People page under the Status filter.
+- **Verification:** `manage.py test analytics devices`: 1340 tests, OK. Not checked in a browser.
+- **Follow-ups:** None.
+
 ### AL-20261209-21 · UX-288: one door to PCs waiting to start
 - **Date:** 2026-12-09
 - **Who:** Claude, asked by the owner.
