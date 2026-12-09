@@ -30,7 +30,7 @@
     <li class="bad"><span>{{ live.error_count }} device{{ live.error_count|pluralize }} reported an error on the last check.</span><a id="attn-go-errors" class="go" href="{% url 'deployment' %}?connection=failed#employees">Show PCs</a></li>
   {% endif %}
   {% if live.unclassified_count %}
-    <li class="info"><span>{{ live.unclassified_count }} unclassified app{{ live.unclassified_count|pluralize }} or website{{ live.unclassified_count|pluralize }} {{ live.unclassified_count|pluralize:"needs,need" }} a category.</span><a id="attn-go-unclassified" class="go" href="{% url 'unclassified_list' %}">Show unclassified items</a></li>
+    <li class="info"><span>{{ live.unclassified_count }} unclassified app{{ live.unclassified_count|pluralize }} or website{{ live.unclassified_count|pluralize }} {{ live.unclassified_count|pluralize:"needs,need" }} a category.</span><a id="attn-go-unclassified" class="go" href="{% url 'unclassified_list' %}">Show Unclassified</a></li>
   {% endif %}
 </ul>
 {% else %}

@@ -143,12 +143,20 @@ class EveryLinkTests(EveryRowBase):
         for words, label, title in (
             ("no connected PC", "Show people", "People"),
             ("turned off", "Open Monitoring settings", "Monitoring settings"),
-            ("need", "Show unclassified items", "Unclassified"),
+            ("need", "Show Unclassified", "Unclassified"),
         ):
             with self.subTest(row=words):
                 _, href, found = row_with(rows, words)
                 self.assertEqual(found, label)
                 self.assertEqual(heading(self.open(href).content.decode(), "h1"), title)
+
+    def test_unclassified_link_uses_the_page_name_and_no_fourth_name(self):
+        # UX-293: one name per place. The page is called "Unclassified" in the sidebar, title and breadcrumb.
+        dashboard = self.dashboard()
+        _, href, label = row_with(attention_rows(dashboard), "need")
+        page_name = heading(self.open(href).content.decode(), "h1")
+        self.assertEqual(label, "Show " + page_name)
+        self.assertNotIn("unclassified items", dashboard.content.decode().lower())
 
 
 class NotSignedInRowTests(EveryRowBase):

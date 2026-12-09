@@ -78,6 +78,17 @@
 
 ## Log
 
+### AL-20261209-32 · UX-293: the dashboard link to Unclassified uses the page's name
+- **Date:** 2026-12-09
+- **Who:** Claude, on the owner's request to work on UX-293.
+- **Type:** Fix
+- **Ticket:** UX-293
+- **Why:** The Needs attention row on the Admin dashboard linked to the Unclassified page with the text "Show unclassified items", a fourth name for a page that the sidebar, title and breadcrumb call "Unclassified".
+- **What:** `templates/analytics/_attention_list.html`: the link text is now "Show Unclassified". `analytics/tests/test_ux59_attention_links_adversarial.py`: the expected label is updated, and a new test checks that the label is "Show " plus the h1 of the page it opens and that "unclassified items" appears nowhere on the dashboard.
+- **Decision:** The ticket allowed "Show Unclassified (or similar)". Claude chose "Show Unclassified", the same pattern as "Show people" and "Show PCs".
+- **Verification:** Both tests that check the label fail with the old text and pass with the new one. Full backend suite: 2353 tests, OK. In the browser (demo database, Admin): the row reads "4 unclassified apps or websites need a category. Show Unclassified", and the link opens /analytics/unclassified/. Not checked: dark theme and phone width (only the link text changed).
+- **Follow-ups:** None. UX-309, UX-310, UX-311 and A4 are still open.
+
 ### AL-20261209-29 · UX-124: audit log Description shows names, not "User #26"
 - **Date:** 2026-12-09
 - **Who:** Claude, on the owner's request to work on UX-124.
