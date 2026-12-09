@@ -1,6 +1,6 @@
 """UX-140, second set of attacks (adversarial tester).
 
-The ticket: the Admin dashboard must ask for a start on PCs that show "Installed – Not started", the row and
+The ticket: the Admin dashboard must ask for a start on PCs that show "Not started", the row and
 the tile must link to a Deployment list of exactly those PCs, and one figure has one definition
 (ui-ux-standard 0.1 and 0.3). Expected values are worked out by hand.
 """
@@ -53,7 +53,7 @@ class Ux140Base(Base):
 
 class FiguresAgreeTests(Ux140Base):
     def mixed_organization(self):
-        """Three people whose one PC is "Installed – Not started", and four who are in other states."""
+        """Three people whose one PC is "Not started", and four who are in other states."""
         for name, device in (("Rita Ready", "R1"), ("Ravi Ready", "R2"), ("Rosa Ready", "R3")):
             ready(self.signed_in(name), device)
         start(ready(self.signed_in("Ann Active"), "ACTIVE"), MonitoringStart.Status.CONFIRMED, agent_state="active")
@@ -68,7 +68,7 @@ class FiguresAgreeTests(Ux140Base):
 
         # The Employees table is where the ticket saw the stuck PCs.
         table = body.split('id="employee-monitoring"', 1)[1]
-        self.assertEqual(table.count(">Installed – Not started</span>"), 3)
+        self.assertEqual(table.count(">Not started</span>"), 3)
         self.assertEqual(self.row_number(dashboard), 3)
         # UX-288: the tile has no second link, so the row is the one door to the list.
         self.assertIsNone(TILE_LINK.search(body))

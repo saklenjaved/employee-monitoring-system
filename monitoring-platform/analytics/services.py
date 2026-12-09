@@ -684,10 +684,16 @@ def live_status(viewer):
 NOT_CONNECTED_LIVE = {"state": "not_connected", "monitoring": "not_connected", "focus_app": "", "focus_title": "", "queue_depth": 0, "last_seen": None}
 
 
-def monitoring_360_rows(usage_rows, live_rows):
-    """Each employee's usage row with their live agent state added, matched by employee id."""
+def monitoring_360_rows(usage_rows, live_rows, invited_ids=()):
+    """Each employee's usage row with their live agent state added, matched by employee id.
+
+    `invited_ids` are the people who have not activated their account yet. Their row says so ("Pending activation").
+    """
     live = {row["id"]: row for row in live_rows}
-    return [{**row, "live": live.get(row["user"].pk, NOT_CONNECTED_LIVE)} for row in usage_rows]
+    return [
+        {**row, "live": live.get(row["user"].pk, NOT_CONNECTED_LIVE), "not_activated": row["user"].pk in invited_ids}
+        for row in usage_rows
+    ]
 
 
 def _monitoring_group(status):

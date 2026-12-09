@@ -126,21 +126,21 @@ class FarPastTwoHundredTests(TestCase):
     def test_each_monitoring_state_past_the_200th_name_is_the_persons_own(self):
         table = self.table()
         expected = {
-            201: ("Monitoring active", "Online", "first-past.exe"),
-            202: ("Monitoring paused", "Online", "paused.exe"),
-            203: ("Error", "Online", "—"),
-            204: ("Installed – Not started", "Online", "—"),
-            205: ("Starting monitoring", "Online", "—"),
-            206: ("Connection lost", "Offline", "—"),
-            207: ("Not connected", "Not connected", "—"),
-            208: ("Not connected", "Not connected", "—"),
-            401: ("Monitoring active", "Online", "third-page.exe"),
-            450: ("Monitoring active", "Online", "very-last.exe"),
+            201: ("Monitoring active", "first-past.exe"),
+            202: ("Monitoring paused", "paused.exe"),
+            203: ("Error", "—"),
+            204: ("Not started", "—"),
+            205: ("Starting monitoring", "—"),
+            206: ("Device offline", "—"),
+            207: ("Not installed", "—"),
+            208: ("Not installed", "—"),
+            401: ("Monitoring active", "third-page.exe"),
+            450: ("Monitoring active", "very-last.exe"),
         }
-        for position, (monitoring, agent, window) in expected.items():
+        for position, (status, window) in expected.items():
             with self.subTest(position=position):
                 row = table[self.at(position).pk]
-                self.assertEqual((row["Monitoring"], row["Agent"], row["Current window"]), (monitoring, agent, window))
+                self.assertEqual((row["Status"], row["Current window"]), (status, window))
 
     def test_last_seen_past_the_200th_name_is_the_real_time_of_that_pc(self):
         table = self.table()
@@ -159,7 +159,7 @@ class FarPastTwoHundredTests(TestCase):
         self.assertNotIn("rival-own.exe", body)
         self.assertNotIn("Rival 0001", body)
         row = self.table()[self.at(210).pk]
-        self.assertEqual((row["Monitoring"], row["Agent"], row["Last seen"]), ("Not connected", "Not connected", "never"))
+        self.assertEqual((row["Status"], row["Last seen"]), ("Not installed", "never"))
 
     def test_active_group_is_exactly_the_three_collecting_people(self):
         self.assertEqual(set(self.table({"group": "active"})), self.pks(201, 401, 450))
@@ -217,14 +217,14 @@ class FarPastTwoHundredTests(TestCase):
         User.objects.filter(pk__in=self.pks(300, 301)).update(full_name="Person 0300")
         collecting(self.at(301), app="twin.exe")
         table = self.table()
-        self.assertEqual(table[self.at(300).pk]["Monitoring"], "Not connected")
+        self.assertEqual(table[self.at(300).pk]["Status"], "Not installed")
         self.assertEqual(table[self.at(301).pk]["Current window"], "twin.exe")
 
     def test_a_deactivated_employee_ahead_in_name_order_does_not_shift_anyone_out(self):
         User.objects.filter(pk__in=self.pks(1, 2, 3)).update(is_active=False)
         table = self.table()
         self.assertEqual(len(table), TOTAL)
-        self.assertEqual(table[self.at(450).pk]["Monitoring"], "Monitoring active")
+        self.assertEqual(table[self.at(450).pk]["Status"], "Monitoring active")
 
     def test_the_whole_page_takes_no_extra_query_per_extra_employee(self):
         self.get()

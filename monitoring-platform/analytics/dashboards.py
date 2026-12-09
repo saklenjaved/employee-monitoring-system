@@ -22,7 +22,7 @@ from devices.pairing import awaiting_first_contact, open_window_for, waiting_pcs
 from devices.services import connection_state, sync_status
 from devices.start import STATUS_ACTIVE, STATUS_PAUSED, monitoring_status
 from screenshots.services import can_view_screenshots, visible_screenshots
-from workforce.services import is_pending_activation, visible_employees, visible_teams
+from workforce.services import invited_employees, is_pending_activation, visible_employees, visible_teams
 
 from .forms import DateRangeForm
 from .services import (
@@ -260,6 +260,7 @@ def organization_dashboard(request):
                 "monitored": status.get("monitored", 0),
                 "total": status.get("total", row["employee_count"]),
             })
+        invited_ids = set(invited_employees(request.user).values_list("pk", flat=True))
         return {
             "range_choice": choice,
             "report": report,
@@ -267,7 +268,7 @@ def organization_dashboard(request):
             "live": live,
             "to_connect": employees_to_connect(request.user),
             "monitoring_rows": _filtered_rows(
-                monitoring_360_rows(report["employees"], live["employees"]), request.GET.get("group", "")
+                monitoring_360_rows(report["employees"], live["employees"], invited_ids), request.GET.get("group", "")
             ),
             "monitoring_group": request.GET.get("group", "") if request.GET.get("group") in MONITORING_GROUPS else "",
             "monitoring_group_label": MONITORING_GROUPS.get(request.GET.get("group", ""), ""),

@@ -46,9 +46,9 @@ class SingleStatusHomeTests(DashboardTestCase):
             row = r'<td class="team-name"><a [^>]*>%s</a>(?:(?!</tr>).)*?%s' % (team, re.escape(count))
             self.assertEqual(len(re.findall(row, html, re.DOTALL)), 1, team)
 
-    def test_employees_table_still_has_the_monitoring_column_and_state(self):
+    def test_employees_table_still_has_the_status_column_and_state(self):
         html = self.page().content.decode()
-        self.assertIn('<th scope="col">Monitoring</th>', html)
+        self.assertIn('<th scope="col">Status</th>', html)
         self.assertEqual(html.count(">Monitoring active</span>"), 1)  # the status pill, only Erin
 
     def test_group_filter_still_works_without_the_removed_section(self):

@@ -51,8 +51,8 @@ class EmployeePageStateTests(TestCase):
         self.connect()
         state = people_monitoring(self.admin, [self.employee])[self.employee.pk]["monitoring"]
         self.assertEqual(state, "ready_to_start")
-        self.assertIn("Installed – Not started", header(self.get()))
-        self.assertIn("Installed – Not started", self.get("dashboard_employee_live"))
+        self.assertIn("Not started", header(self.get()))
+        self.assertIn("Not started", self.get("dashboard_employee_live"))
 
     def test_the_organization_switch_is_named_as_the_organizations(self):
         MonitoringPolicy.objects.create(organization=self.org, enabled=False)
@@ -83,7 +83,7 @@ class EmployeePageStateTests(TestCase):
         for person in (manager, self.employee):
             UserTeam.objects.create(organization=self.org, team=team, user=person)
         self.connect()
-        self.assertIn("Installed – Not started", header(self.get(viewer=manager)))
+        self.assertIn("Not started", header(self.get(viewer=manager)))
 
     def test_another_organizations_admin_gets_nothing(self):
         other = make_org("Org B")

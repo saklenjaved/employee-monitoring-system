@@ -88,6 +88,28 @@
 
 ## Log
 
+### AL-20261209-34 · UX-72: status words follow People; deactivated people read "Deactivated"
+- **Date:** 2026-12-09
+- **Who:** Claude, after the adversarial-tester pass on UX-72 and the owner's choice "Use People's words".
+- **Type:** Change
+- **Ticket:** UX-72 (corrects the wording noted in AL-20261209-33)
+- **Why:** The tester found the dashboard named three states differently from People and Deployment, and a deactivated person with no PC read "Not installed".
+- **What:** `templates/devices/_monitoring_badge.html`: "Installed – Not started" is now "Not started", and "Connection lost" is now "Device offline" (the Deployment words; People uses this badge too, so all three pages now agree). `templates/analytics/organization.html`: an invited person reads "Pending activation" (People's word, not "Not activated"), and a deactivated person reads "Deactivated". Tests that quoted the old words were updated. New tests: `analytics/tests/test_ux72_status_column_attacks.py` (15, written by the adversarial-tester).
+- **Decision:** Owner chose People's words over the ticket's example words.
+- **Verification:** Full backend suite: 2380 tests, OK. The acceptance-verifier (demo database, light and dark) then found that an invited person, who is stored as inactive, read "Deactivated". The template now checks the invitation first, as People does; a test covers it. Reviewers: backend-permission-reviewer no Blocker or Major (one extra query per render, accepted); ui-consistency-auditor added UX-320 to UX-323 (all P2). Not verified: the "no PC" and "Deactivated" rows (no such person in the demo data), 1440 px and 375 px (the browser pane is narrower).
+- **Follow-ups:** None.
+
+### AL-20261209-33 · UX-72: one Status column in the Admin dashboard Employees table
+- **Date:** 2026-12-09
+- **Who:** Claude, on the owner's request to work on UX-55 and UX-72.
+- **Type:** Change
+- **Ticket:** UX-72 (UX-55 was already done in AL-20261207-19; nothing to change)
+- **Why:** The Employees table had a Monitoring and an Agent column that described one PC in different words ("Installed – Not started" beside "Online"). A person who had not activated their account read "Not connected" twice, while People calls that "Pending activation".
+- **What:** `templates/analytics/organization.html`: the two columns are one "Status" column. It uses the same pills as People and Deployment (`devices/_monitoring_badge.html`), and splits the old "Not connected" into "Not activated" (invitation pending) and "Not installed" (no PC yet). The column count, the empty-row colspan and the Last seen wrap rule moved with it. `analytics/services.py` (`monitoring_360_rows`) and `analytics/dashboards.py`: each row says whether the person is not activated, from one query for the whole table. Existing table tests updated to the new headings; new tests in `test_admin_dashboard_ux150_attacks.py` (`SingleStatusColumnTests`).
+- **Decision:** Claude kept the existing status words instead of the ticket's example list ("Monitoring", "Waiting for approval"), so all three pages stay identical. The online/uploading dot is gone with the Agent column; Last seen and the "Connection lost" pill cover it. The CSV export keeps its columns.
+- **Verification:** Full backend suite: 2365 tests, OK. Not checked: the page in a browser (both themes, 375 px), the acceptance-verifier and the review agents.
+- **Follow-ups:** Run the browser check on the Admin dashboard before closing the review.
+
 ### AL-20261209-32 · UX-293: the dashboard link to Unclassified uses the page's name
 - **Date:** 2026-12-09
 - **Who:** Claude, on the owner's request to work on UX-293.

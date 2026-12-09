@@ -13,7 +13,7 @@ from accounts.tests.factories import make_user
 from analytics.tests.helpers import make_device
 from analytics.tests.test_dashboards import RANGE, DashboardTestCase
 
-COLUMN_COUNT = 8
+COLUMN_COUNT = 7
 OWN_NAMES = ("Erin One", "Eli Two", "Eve Three", "Ed Four")
 
 
@@ -196,7 +196,7 @@ class RowContentTests(ScrollBoxTestCase):
             self.assertEqual(row.count('class="live-name"'), 1)
             self.assertTrue(row.strip().startswith('<td class="live-name">'))
         uploading_row = next(row for row in rows if "Eli Two" in row)
-        self.assertIn("Uploading", uploading_row)
+        self.assertIn("Not started", uploading_row)
         self.assertNotIn("4321", uploading_row)
 
     def test_queue_count_cut_from_the_table_is_still_on_the_person_page(self):

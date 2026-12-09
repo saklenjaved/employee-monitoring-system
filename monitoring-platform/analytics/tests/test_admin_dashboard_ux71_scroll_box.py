@@ -52,7 +52,7 @@ class EmployeeScrollBoxTests(DashboardTestCase):
         headers = re.findall(r"<th [^>]*>(.*?)</th>", table)
         self.assertEqual(
             headers,
-            ["Employee", "Monitoring", "Agent", "Current window", "Last seen",
+            ["Employee", "Status", "Current window", "Last seen",
              "Application time", "Productive", "Activity"],
         )
         body = table[table.index("<tbody>"):]
@@ -66,4 +66,4 @@ class EmployeeScrollBoxTests(DashboardTestCase):
         page = self.get(admin, "dashboard_organization")
         table = self.table(page.content.decode())
         self.assertIn("No employees yet.", table)
-        self.assertIn('<td colspan="8"', table)
+        self.assertIn('<td colspan="7"', table)

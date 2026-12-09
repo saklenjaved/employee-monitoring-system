@@ -18,8 +18,8 @@ from accounts.tests.factories import make_org, make_user
 from analytics.tests.helpers import make_device
 from analytics.tests.test_dashboards import RANGE, DashboardTestCase
 
-# Hand-written from the screen: the name cell is the row's heading, the other seven need a label.
-LABELS = [None, "Monitoring", "Agent", "Current window", "Last seen", "Application time", "Productive", "Activity"]
+# Hand-written from the screen: the name cell is the row's heading, the other six need a label.
+LABELS = [None, "Status", "Current window", "Last seen", "Application time", "Productive", "Activity"]
 HEADERS = ["Employee"] + LABELS[1:]
 
 
@@ -130,7 +130,7 @@ class StackedRowLabelTests(LayoutTestCase):
         erin = next(row for row in rows if row[0][1] == "Erin One")
         values = {attrs.get("data-label"): text for attrs, text in erin[1:]}
 
-        self.assertEqual(values["Agent"], "Online")
+        self.assertEqual(values["Status"], "Not started")  # a PC is connected, monitoring is not started yet
         self.assertEqual(values["Current window"], "winword.exe")
         # Erin: 60 s productive and 60 s unproductive, 90 s active and 30 s idle.
         self.assertEqual(values["Application time"], "2m 00s")
@@ -142,8 +142,8 @@ class StackedRowLabelTests(LayoutTestCase):
         ed = next(row for row in rows if row[0][1] == "Ed Four")
 
         self.assert_every_cell_is_labelled([ed])
-        self.assertEqual(ed[2][1], "Not connected")
-        self.assertEqual(ed[4][1], "never")
+        self.assertEqual(ed[1][1], "Not installed")
+        self.assertEqual(ed[3][1], "never")
 
     def test_the_30_second_refresh_returns_the_labels_too(self):
         self.add_every_pc_state()
@@ -164,7 +164,7 @@ class StackedRowLabelTests(LayoutTestCase):
             rows = EmployeesTable(html).body
             self.assertEqual(len(rows), 1)
             (attrs, _), = rows[0]
-            self.assertEqual(attrs.get("colspan"), "8")
+            self.assertEqual(attrs.get("colspan"), "7")
             self.assertNotIn("data-label", attrs)
 
 
@@ -172,7 +172,7 @@ class NarrowBoxStyleTests(LayoutTestCase):
     def test_last_seen_may_wrap_so_a_long_date_does_not_widen_the_table(self):
         # Kept on one line, "28 May, 20:00" and a long program name made the table 3 px wider than its box.
         css = without_comments(self.html())
-        self.assertIn("white-space: normal", declarations(css, ".live-table td:nth-child(5)"))
+        self.assertIn("white-space: normal", declarations(css, ".live-table td:nth-child(4)"))
 
     def test_the_table_has_no_fixed_minimum_width_that_forces_sideways_scrolling(self):
         css = without_comments(self.html())
@@ -209,7 +209,7 @@ class NarrowBoxStyleTests(LayoutTestCase):
 class AcceptanceFailureTests(LayoutTestCase):
     def empty_row(self, **query):
         html = self.html(**query)
-        return re.search(r'<td colspan="8"[^>]*>(.*?)</td>', html, re.S).group(1)
+        return re.search(r'<td colspan="7"[^>]*>(.*?)</td>', html, re.S).group(1)
 
     def test_an_empty_group_does_not_claim_there_are_no_employees(self):
         # Nobody has a PC here, so no one is being monitored or paused.
@@ -243,3 +243,55 @@ class AcceptanceFailureTests(LayoutTestCase):
         self.assertGreaterEqual(int(margin.group(1)), 60)
         # A page-wide padding made the page jump when focus entered the top bar or the sidebar.
         self.assertNotIn("scroll-padding", css)
+
+
+class SingleStatusColumnTests(LayoutTestCase):
+    """UX-72: one Status column, one set of words, instead of Monitoring beside Agent."""
+
+    def rows_by_name(self, **query):
+        return {row[0][1]: row for row in EmployeesTable(self.html(**query)).body}
+
+    def test_there_is_one_status_column_and_no_agent_column(self):
+        headers = EmployeesTable(self.html()).headers
+        self.assertEqual(headers.count("Status"), 1)
+        self.assertNotIn("Agent", headers)
+        self.assertNotIn("Monitoring", headers)
+
+    def test_a_person_who_has_not_activated_reads_not_activated_not_not_connected(self):
+        from accounts.models import Membership, MembershipStatus
+
+        Membership.objects.update_or_create(
+            user=self.e4,
+            defaults={"organization": self.org_a, "status": MembershipStatus.PENDING, "role": Role.EMPLOYEE},
+        )
+        status = self.rows_by_name()["Ed Four"][1][1]
+        self.assertEqual(status, "Pending activation")
+        self.assertNotIn("Not connected", self.html())
+
+    def test_a_connected_pc_never_reads_installed_and_pending_approval_in_two_columns(self):
+        self.add_every_pc_state()
+        html = self.html()
+        self.assertNotIn("Pending approval", html)
+        self.assertNotIn(">Online<", html)
+
+    def test_another_organizations_pending_invite_does_not_change_my_rows(self):
+        from accounts.models import Membership, MembershipStatus
+
+        other = make_org("Other Org")
+        Membership.objects.update_or_create(
+            user=self.e4,
+            defaults={"organization": other, "status": MembershipStatus.PENDING, "role": Role.EMPLOYEE},
+        )
+        self.assertEqual(self.rows_by_name()["Ed Four"][1][1], "Not installed")
+
+    def test_an_invited_person_is_stored_inactive_but_still_reads_pending_activation(self):
+        # People checks the invitation first: an invited person has is_active False until they activate.
+        from accounts.models import Membership, MembershipStatus
+
+        Membership.objects.update_or_create(
+            user=self.e4,
+            defaults={"organization": self.org_a, "status": MembershipStatus.PENDING, "role": Role.EMPLOYEE},
+        )
+        self.e4.is_active = False
+        self.e4.save()
+        self.assertEqual(self.rows_by_name()["Ed Four"][1][1], "Pending activation")

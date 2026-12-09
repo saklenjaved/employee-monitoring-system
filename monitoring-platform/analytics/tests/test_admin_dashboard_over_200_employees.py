@@ -79,18 +79,18 @@ class OverTwoHundredEmployeesTests(TestCase):
         for person in (self.at_limit, self.past_limit):
             with self.subTest(person=person.full_name):
                 row = rows[person.full_name]
-                self.assertNotIn("Not connected", row)
-                self.assertIn("Online", row)
+                self.assertNotIn("Not installed", row)
+                self.assertIn("Monitoring active", row)
                 self.assertIn(f"app-of-{person.pk}.exe", row)
 
     def test_an_offline_pc_past_the_200th_name_is_shown_as_offline_with_a_last_seen_time(self):
         row = self.rows()[self.last.full_name]
-        self.assertIn("Offline", row)
-        self.assertNotIn("Not connected", row)
+        self.assertIn("Device offline", row)
+        self.assertNotIn("Not installed", row)
         self.assertNotIn(">never<", row)
 
     def test_an_employee_with_no_pc_still_shows_not_connected(self):
-        self.assertIn("Not connected", self.rows()[self.people[0].full_name])
+        self.assertIn("Not installed", self.rows()[self.people[0].full_name])
 
     def test_the_active_group_filter_keeps_monitored_people_past_the_200th_name(self):
         self.assertEqual(
@@ -105,7 +105,7 @@ class OverTwoHundredEmployeesTests(TestCase):
     def test_a_second_offline_pc_does_not_hide_a_collecting_one_past_the_200th_name(self):
         make_device(self.past_limit, last_seen=None)
         row = self.rows()[self.past_limit.full_name]
-        self.assertIn("Online", row)
+        self.assertIn("Monitoring active", row)
         self.assertIn(f"app-of-{self.past_limit.pk}.exe", row)
 
     def test_the_state_of_every_row_takes_no_extra_query_per_employee(self):
