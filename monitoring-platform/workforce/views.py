@@ -24,6 +24,7 @@ from devices.start import monitoring_status
 from monitoring.services import zone_context
 
 from . import services
+from .services import INVITED_EMPLOYEES, NEVER_SIGNED_IN_EMPLOYEES
 from .forms import DepartmentForm, PersonCreateForm, PersonEditForm, TeamForm
 from .models import EmployeeProfile
 
@@ -60,12 +61,16 @@ def _filter_status(rows, value):
 
 CONNECTION_CHOICES = [("not_connected", "Not connected now")]
 MONITORING_CHOICES = [("active", "Being monitored now")]
-SIGN_IN_CHOICES = [("never", "Not signed in yet")]
+SIGN_IN_CHOICES = [("pending", "Invitation pending"), ("never", "Activated, never signed in")]
 
 
-def _filter_never_signed_in(rows, value):
-    """Active Employees who have never signed in. The same people the Admin dashboard counts."""
-    return rows.filter(role=Role.EMPLOYEE, is_active=True, last_login__isnull=True)
+def _filter_sign_in(rows, value):
+    """The same people the two Admin dashboard rows count (see workforce.services)."""
+    if value == "pending":
+        return rows.filter(**INVITED_EMPLOYEES)
+    if value == "never":
+        return rows.filter(**NEVER_SIGNED_IN_EMPLOYEES)
+    return rows
 
 
 def _filter_monitored(viewer):
@@ -203,7 +208,7 @@ def person_list(request):
             ),
             Filter("connection", "Connection", CONNECTION_CHOICES, _filter_not_connected(request.user.organization)),
             Filter("monitoring", "Monitoring", MONITORING_CHOICES, _filter_monitored(request.user)),
-            Filter("sign_in", "Sign-in", SIGN_IN_CHOICES, _filter_never_signed_in),
+            Filter("sign_in", "Sign-in", SIGN_IN_CHOICES, _filter_sign_in),
         ),
         default_sort="name",
     )

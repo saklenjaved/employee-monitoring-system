@@ -30,11 +30,11 @@ class NotSignedInFilterTests(Base):
         self.assertEqual(names, ["Nina Never", "Noah Never"])
 
     def test_the_list_matches_the_figure_on_the_dashboard_row(self):
-        self.assertContains(self.dashboard(), "2 employees have not signed in yet")
+        self.assertContains(self.dashboard(), "2 employees activated their accounts but have never signed in")
 
     def test_the_filter_is_shown_as_selected_so_the_admin_can_see_and_clear_it(self):
         response, _ = self.listed()
-        self.assertContains(response, '<option value="never" selected>Not signed in yet</option>', html=True)
+        self.assertContains(response, '<option value="never" selected>Activated, never signed in</option>', html=True)
 
     def test_search_and_other_filters_only_narrow_the_list(self):
         self.assertEqual(self.listed(q="Noah")[1], ["Noah Never"])
@@ -60,3 +60,17 @@ class NotSignedInFilterTests(Base):
                 self.client.force_login(User.objects.get(full_name=name))
                 response = self.client.get(reverse("person_list"), {"sign_in": "never"})
                 self.assertIn(response.status_code, (403, 404))
+
+
+class SignInFilterFunctionTests(Base):
+    """The filter function itself must never narrow or widen the rows for a value it does not know."""
+
+    def test_an_unknown_value_returns_the_rows_unchanged(self):
+        from workforce.services import people_for
+        from workforce.views import _filter_sign_in
+
+        self.person("Nina Never")
+        rows = people_for(self.admin_a)
+        self.assertEqual(list(_filter_sign_in(rows, "whatever")), list(rows))
+        self.assertEqual(_filter_sign_in(rows, "pending").count(), 0)
+        self.assertEqual(_filter_sign_in(rows, "never").count(), 1)

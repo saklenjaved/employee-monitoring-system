@@ -33,6 +33,50 @@
 
 ## Log
 
+### AL-20261209-12 · UX-94 closed: the Device status card no longer exists
+- **Date:** 2026-12-09
+- **Who:** Claude (asked by the owner to work on UX-94)
+- **Type:** Investigation
+- **Ticket:** UX-94 (closed, not needed)
+- **Why:** UX-94 asked for links on the Device status legend counts. UX-56 already removed that card from the Admin dashboard, so the ticket was out of date.
+- **What:** Checked the templates and tests. No "Device status" card remains. The Deployment page already has a `connection` filter, and `_live.html` and `_attention_list.html` link to it for online, offline, pending, ready, timed-out and error counts. Marked UX-94 closed in `docs/todo.md`. No code changed, so no new tests.
+- **Decision:** None.
+
+---
+
+### AL-20261209-11 · UX-63: the Admin dashboard chart shows the selected dates
+- **Date:** 2026-12-09
+- **Who:** saklen asked / Claude did the work.
+- **Type:** Fix
+- **Ticket:** UX-63
+- **Why:** "Today" charted 14 days, so the Admin could read two weeks as one day.
+- **What:** `analytics/dashboards.py` `organization_trend` now calls `_trend_response(..., widen=False)`, so the organization chart covers exactly the selected range. Team and own charts still widen to 14 days. `analytics/tests/test_live_and_trends.py`: the old two-week test is now for the team chart; new tests for one day (yesterday's hours not included) and for seven days.
+- **Decision:** I kept the change small: the chart shows one bar for "Today". An hourly chart for "Today" is not built.
+- **Verification:** `manage.py test analytics`, 674 tests OK. Acceptance verifier, reviewers and commit gate not run. Nothing committed.
+- **Follow-ups:** UX-63 stays open for the hourly "Today" chart; the same 14-day widening on the team and own charts is not changed.
+
+### AL-20261209-11 · A23 verified, reviewed and committed
+- **Date:** 2026-12-09
+- **Who:** Claude, for the owner. The owner asked for the reviewers, then the commit.
+- **Type:** Fix
+- **Ticket:** A23 (corrects the Verification line of AL-20261209-10)
+- **Why:** AL-20261209-10 said the tester, the verifier and the reviewer had not run. They have now.
+- **What:** `adversarial-tester` added `analytics/tests/test_a23_adversarial.py` (32 tests, no bugs found). `acceptance-verifier` passed every Acceptance line on the demo database (1 invited, 9 activated never signed in, links and live refresh agree). `backend-permission-reviewer` found no Blocker or Major and two Minor: the People filter fell through to "never signed in" for an unknown value, and the two rules were written twice. Both fixed: `workforce/services.py` holds `INVITED_EMPLOYEES` and `NEVER_SIGNED_IN_EMPLOYEES`, used by the dashboard and the People filter, and `_filter_sign_in` returns the rows unchanged for an unknown value.
+- **Decision:** none.
+- **Verification:** full backend suite, 2020 tests OK. Commit gate runs on the commit. Browser rendering checked only through the verifier's accessibility-tree read.
+- **Follow-ups:** none.
+
+### AL-20261209-10 · A23: "Invitation pending" and "Activated, never signed in" are two rows
+- **Date:** 2026-12-09
+- **Who:** Claude, for the owner (side session of the dashboard work).
+- **Type:** Fix
+- **Ticket:** A23
+- **Why:** the dashboard row said "have not signed in yet (invitation pending)" but counted active people who never signed in, and its link listed them as Active. The Admin chased the wrong people.
+- **What:** `workforce/services.py` has two shared queries, `invited_employees` (pending invitation, inactive account) and `never_signed_in_employees` (active, never signed in, no pending invitation). `analytics/services.py` `live_status` uses them (`invited_count`, `not_signed_in_count`) and `row_figures` has an entry for each. `_attention_list.html` has two rows: "n employees invited but not activated yet (invitation pending)" (`attn-go-invited`, `?sign_in=pending`) and "n employees activated their accounts but have never signed in" (`attn-go-not-signed-in`, `?sign_in=never`). The People "Sign-in" filter in `workforce/views.py` has both choices and uses the same rules. New `analytics/tests/test_a23_invitation_pending.py`; older tests updated to the new wording.
+- **Decision:** none. "Memberships with is_active=False" was read as invited accounts (pending membership, inactive user), employees only, as the dashboard counts employees.
+- **Verification:** full backend suite, 1970 tests OK. Commit gate not run on staged files (nothing committed). Acceptance verifier and reviewers not run.
+- **Follow-ups:** none.
+
 ### AL-20261209-09 · UX-58, UX-59, UX-105 reviewed by four reviewers and committed
 - **Date:** 2026-12-09
 - **Who:** saklen asked to run the reviewers and commit / Claude ran them.

@@ -29,7 +29,7 @@ from organizations.services import INVITATION_STALE_DAYS, attention_reasons
 from productivity.models import UNCLASSIFIED, Category, ItemType
 from productivity.services import Classifier, create_rule
 from workforce.models import EmployeeProfile, UserTeam
-from workforce.services import visible_employees, visible_teams
+from workforce.services import invited_employees, never_signed_in_employees, visible_employees, visible_teams
 
 from .models import ActivityDaily, ItemUsageDaily
 
@@ -633,7 +633,8 @@ def live_status(viewer):
         "employee_count": len(ids),
         "active_count": people.filter(is_active=True).count(),
         "inactive_count": people.filter(is_active=False).count(),
-        "not_signed_in_count": people.filter(is_active=True, last_login__isnull=True).count(),
+        "invited_count": invited_employees(viewer).count(),
+        "not_signed_in_count": never_signed_in_employees(viewer).count(),
         "pending_approvals": PairingRequest.objects.filter(
             organization=organization, status=PairingRequest.Status.PENDING, expires_at__gt=timezone.now()
         ).count(),
@@ -668,6 +669,7 @@ def live_status(viewer):
         live["pending_approvals"],
         live["timed_out_start_count"],
         live["ready_to_start_count"],
+        live["invited_count"],
         live["not_signed_in_count"],
         live["to_connect_count"],
         agents["offline"],

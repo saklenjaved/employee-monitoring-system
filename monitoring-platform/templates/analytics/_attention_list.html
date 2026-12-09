@@ -14,8 +14,11 @@
   {% if live.ready_to_start_count %}
     <li><span>{{ live.ready_to_start_count }} PC{{ live.ready_to_start_count|pluralize }} installed, waiting for monitoring to start.</span><a id="attn-go-ready" class="go" href="{% url 'deployment' %}?connection=ready_to_start#employees">Show PCs</a></li>
   {% endif %}
+  {% if live.invited_count %}
+    <li><span>{{ live.invited_count }} employee{{ live.invited_count|pluralize }} invited but not activated yet (invitation pending).</span><a id="attn-go-invited" class="go" href="{% url 'person_list' %}?sign_in=pending">Show people</a></li>
+  {% endif %}
   {% if not_signed %}
-    <li><span>{{ not_signed }} employee{{ not_signed|pluralize }} {{ not_signed|pluralize:"has,have" }} not signed in yet (invitation pending).</span><a id="attn-go-not-signed-in" class="go" href="{% url 'person_list' %}?sign_in=never">Show people</a></li>
+    <li><span>{{ not_signed }} employee{{ not_signed|pluralize }} activated {{ not_signed|pluralize:"the account,their accounts" }} but {{ not_signed|pluralize:"has,have" }} never signed in.</span><a id="attn-go-not-signed-in" class="go" href="{% url 'person_list' %}?sign_in=never">Show people</a></li>
   {% endif %}
   {% if live.to_connect_count %}
     <li class="bad"><span>{{ live.to_connect_count }} active employee{{ live.to_connect_count|pluralize }} with no connected PC.</span><a id="attn-go-not-connected" class="go" href="{% url 'person_list' %}?connection=not_connected">Show people</a></li>

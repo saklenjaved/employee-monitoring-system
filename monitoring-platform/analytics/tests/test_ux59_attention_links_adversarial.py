@@ -152,10 +152,10 @@ class EveryLinkTests(EveryRowBase):
 
 
 class NotSignedInRowTests(EveryRowBase):
-    """The row "n employees have not signed in yet" names a list of those employees."""
+    """The row "n employees activated ... but have never signed in" names a list of those employees."""
 
     def link(self):
-        return row_with(self.rows(), "not signed in yet")
+        return row_with(self.rows(), "never signed in")
 
     def test_the_label_names_the_page_it_opens(self):
         text, href, label = self.link()

@@ -115,7 +115,7 @@ EVERY_ROW_TEXT = (
     "2 PCs waiting for an employee to approve.",
     "3 monitoring starts not confirmed in time.",
     "4 PCs installed, waiting for monitoring to start.",
-    "5 employees have not signed in yet",
+    "5 employees activated their accounts but have never signed in",
     "11 active employees with no connected PC.",
     "6 devices disconnected.",
     "7 devices reported an error on the last check.",

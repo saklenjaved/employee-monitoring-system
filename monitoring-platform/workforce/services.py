@@ -56,6 +56,21 @@ def people_for(viewer):
     )
 
 
+# The one definition of the two sign-in groups. The Admin dashboard counts them and the People list filters on them.
+INVITED_EMPLOYEES = {"role": Role.EMPLOYEE, "has_pending_invite": True}
+NEVER_SIGNED_IN_EMPLOYEES = {"role": Role.EMPLOYEE, "is_active": True, "has_pending_invite": False, "last_login__isnull": True}
+
+
+def invited_employees(viewer):
+    """Employees with an invitation they have not activated yet (their account is still inactive)."""
+    return people_for(viewer).filter(**INVITED_EMPLOYEES)
+
+
+def never_signed_in_employees(viewer):
+    """Employees who activated their account but have never signed in. Invited people are not in it."""
+    return people_for(viewer).filter(**NEVER_SIGNED_IN_EMPLOYEES)
+
+
 def is_pending_activation(organization, user):
     """True while this person has an invitation here that they have not accepted yet."""
     return Membership.objects.filter(
