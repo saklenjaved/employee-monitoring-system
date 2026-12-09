@@ -1,9 +1,9 @@
 """UX-58 attacks: the attention figure and the "Needs attention" rows must never disagree.
 
 Added beside test_ux58_attention_rows.py, for what it does not reach: which row is counted, another
-organization's items inside rows that are already open, one PC that opens three rows, the spoken name of the
-badge, page filters, and a PC whose state changes while the page is being built. Expected values are worked out
-by hand. The clock and the agent's heartbeat are the only things moved.
+organization's items inside rows that are already open, one PC that opens three rows, the tile figure, page filters, and a PC whose state changes while the page
+is being built. Expected values are worked out by hand. The clock and the agent's heartbeat are the only
+things moved.
 """
 import re
 from datetime import timedelta
@@ -52,7 +52,7 @@ class WhichRowIsCountedTests(Ux58Base):
                 texts = row_texts(page)
                 self.assertEqual(len(texts), 1, texts)
                 self.assertTrue(texts[0].startswith(start_of_text), texts[0])
-                self.assertEqual((self.header_badge(page), self.tile(page)), (1, 1))
+                self.assertEqual(self.tile(page), 1)
 
 
 class OnePcSeveralRowsTests(Ux58Base):
@@ -88,22 +88,6 @@ class OtherOrganizationTests(Ux58Base):
         self.assert_figures(mine, 9)
 
 
-class SpokenNameTests(Ux58Base):
-    def spoken(self, world):
-        return re.search(r'<a class="notif"[^>]*aria-label="([^"]*)"', self.page(world)).group(1)
-
-    def test_one_row_of_many_items_is_spoken_in_the_singular(self):
-        world = World("One")
-        world.pending_approvals(5)
-        self.assertEqual(self.spoken(world), "Attention: 1 item in the Needs attention list")
-
-    def test_two_rows_are_spoken_in_the_plural(self):
-        world = World("Two")
-        world.pending_approvals(5)
-        world.error_pcs(5)
-        self.assertEqual(self.spoken(world), "Attention: 2 items in the Needs attention list")
-
-
 class PageFilterTests(Ux58Base):
     def test_filters_and_presets_on_the_page_change_neither_rows_nor_figures(self):
         world = World("Filtered")
@@ -112,8 +96,8 @@ class PageFilterTests(Ux58Base):
                        {"start": "not-a-date", "end": ""}):
             with self.subTest(params=params):
                 page = self.page(world, **params)
-                figures = (len(row_texts(page)), self.header_badge(page), self.open_label(page), self.tile(page))
-                self.assertEqual(figures, (9, 9, "9 open", 9))
+                figures = (len(row_texts(page)), self.open_label(page), self.tile(page))
+                self.assertEqual(figures, (9, "9 open", 9))
                 self.assertEqual(self.tile(self.live(world, **params)), 9)
         for text in EVERY_ROW_TEXT:
             self.assertIn(text, " ".join(self.page(world, group="active").split()))
@@ -152,8 +136,8 @@ class ChangeWhileThePageIsBuiltTests(Ux58Base):
         rows = len(row_texts(page))
         expected_label = f"{rows} open" if rows else "All clear"
         self.assertEqual(
-            (self.header_badge(page), self.open_label(page), self.tile(page)),
-            (rows or None, expected_label, rows),
+            (self.open_label(page), self.tile(page)),
+            (expected_label, rows),
             f"the list shows {row_texts(page)}",
         )
 

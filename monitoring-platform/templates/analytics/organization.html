@@ -15,12 +15,8 @@
   .range-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
   .range-bar select, .range-bar input[type=date] { width: auto; min-width: 0; height: 38px; box-sizing: border-box; padding: 0 12px; font-size: .92em; }
   .range-custom { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  /* Header buttons share one size: Apply, Refresh and the Attention link. */
-  .dash-head .range-bar > button, .dash-head .range-bar .notif, .dash-head .range-apply { min-width: 104px; height: 38px; box-sizing: border-box; padding: 0 16px; font-size: .92em; line-height: 1; display: inline-flex; align-items: center; justify-content: center; margin: 0; }
-  .notif-slot { display: contents; } /* the badge sits in the bar as if the slot were not there */
-  .notif { gap: 8px; border: 1px solid #f59e0b; border-radius: 8px; color: var(--c-text); text-decoration: none; background: var(--c-surface); }
-  .notif:hover, .notif:focus-visible { border-color: var(--c-primary); }
-  .notif-count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; background: #f59e0b; color: #fff; font-size: .8em; font-weight: 700; }
+  /* Header buttons share one size: Apply and Refresh. */
+  .dash-head .range-bar > button, .dash-head .range-apply { min-width: 104px; height: 38px; box-sizing: border-box; padding: 0 16px; font-size: .92em; line-height: 1; display: inline-flex; align-items: center; justify-content: center; margin: 0; }
 
   /* Sections and rows. Cards in one row stretch to the same height. */
   .section { margin-top: 24px; }
@@ -210,7 +206,6 @@
       </span>
       <button type="submit" class="secondary range-apply">Apply</button>
     </form>
-    <span id="attn-badge" class="notif-slot">{% include "analytics/_attention_badge.html" %}</span>
     <button type="button" class="secondary" onclick="location.reload()">Refresh</button>
   </div>
 </header>

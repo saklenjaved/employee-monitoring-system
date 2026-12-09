@@ -1,4 +1,4 @@
-"""UX-105: the 10 second refresh updates the badge, "n open" and the list along with the tiles.
+"""UX-105: the 10 second refresh updates "n open" and the list along with the tiles.
 
 htmx replaces the inside of each element that carries hx-swap-oob, matched by id. These tests apply that to the
 page the Admin first opened and check what the Admin would then see.
@@ -11,7 +11,7 @@ from monitoring.models import MonitoringPolicy
 
 from .test_ux58_attention_rows import Ux58Base, World
 
-SLOTS = ("attn-badge", "attn-state", "attn-body")
+SLOTS = ("attn-state", "attn-body")
 VOID = {"br", "hr", "img", "input", "link", "meta", "source", "wbr", "path", "circle", "line", "rect", "polyline"}
 
 
@@ -58,7 +58,7 @@ def squash(html):
 def after_refresh(page, live):
     """The page as the browser shows it once the live response has been swapped in."""
     for element_id in ("live-panel",) + SLOTS:
-        new = _Inner(live).inner(element_id) if element_id != "live-panel" else live.split('<span id="attn-badge"')[0]
+        new = _Inner(live).inner(element_id) if element_id != "live-panel" else live.split('<span id="attn-state"')[0]
         old_start, old_end = _Inner(page).found[element_id]
         page = page[:old_start] + new + page[old_end:]
     return page
@@ -68,8 +68,8 @@ class LiveAttentionTests(Ux58Base):
     def assert_all_show(self, html, expected):
         label = f"{expected} open" if expected else "All clear"
         self.assertEqual(
-            (self.rows(html), self.header_badge(html), self.open_label(html), self.tile(html)),
-            (expected, expected or None, label, expected),
+            (self.rows(html), self.open_label(html), self.tile(html)),
+            (expected, label, expected),
         )
 
     def refresh_matches_a_reload(self, world, page_before, expected):
@@ -124,10 +124,10 @@ class LiveAttentionTests(Ux58Base):
         world = World("Focus")
         world.every_row()
         live = self.live(world)
-        links = re.findall(r"<a\b[^>]*>", live.split('<span id="attn-badge"')[1])
+        links = re.findall(r"<a\b[^>]*>", live.split('<span id="attn-state"')[1])
         ids = [re.search(r'\bid="([^"]+)"', link).group(1) for link in links]
-        self.assertEqual(len(links), 10)  # the header badge and nine rows
-        self.assertEqual(len(set(ids)), 10)
+        self.assertEqual(len(links), 9)  # the nine rows
+        self.assertEqual(len(set(ids)), 9)
         self.assertEqual(sorted(ids), sorted(set(_Inner(self.page(world)).ids) & set(ids)))
 
     def test_the_refresh_holds_only_the_viewers_organization(self):

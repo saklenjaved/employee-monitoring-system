@@ -158,14 +158,12 @@ class Ux58Base(TestCase):
         page = self.page(world)
         shown = {
             "rows in the list": self.rows(page),
-            "header badge": self.header_badge(page),
             "open label": self.open_label(page),
             "tile on the page": self.tile(page),
             "tile from the live refresh": self.tile(self.live(world)),
         }
         self.assertEqual(shown, {
             "rows in the list": expected,
-            "header badge": expected,
             "open label": f"{expected} open",
             "tile on the page": expected,
             "tile from the live refresh": expected,
@@ -185,12 +183,12 @@ class AllNineRowsTests(Ux58Base):
                 self.assertIn(text, page)
         self.assertEqual(self.rows(self.page(self.world)), 9)
 
-    def test_header_badge_shows_nine_rows_not_47_items(self):
-        self.assertEqual(self.header_badge(self.page(self.world)), 9)
-
-    def test_header_badge_spoken_name_gives_the_row_count_too(self):
-        label = re.search(r'<a class="notif"[^>]*aria-label="([^"]*)"', self.page(self.world)).group(1)
-        self.assertEqual(re.findall(r"\d+", label), ["9"])
+    def test_the_header_has_no_second_attention_link_UX_254(self):
+        # The tile's "Show the list" link is the one door to the list. The header "Attention" button is gone.
+        for page in (self.page(self.world), self.live(self.world)):
+            self.assertIsNone(self.header_badge(page))
+            self.assertNotIn('id="attn-notif"', page)
+            self.assertNotIn('class="notif"', page)
 
     def test_open_label_shows_nine_rows_not_47_items(self):
         self.assertEqual(self.open_label(self.page(self.world)), "9 open")
@@ -204,8 +202,8 @@ class AllNineRowsTests(Ux58Base):
     def test_a_date_range_without_data_does_not_change_the_figures(self):
         # The refresh sends no date range, so a range on the page must not make the two tiles differ.
         page = self.page(self.world, start="2026-01-05", end="2026-01-05")
-        figures = (self.rows(page), self.header_badge(page), self.open_label(page), self.tile(page))
-        self.assertEqual(figures, (9, 9, "9 open", 9))
+        figures = (self.rows(page), self.open_label(page), self.tile(page))
+        self.assertEqual(figures, (9, "9 open", 9))
 
 
 class EachRowAloneTests(Ux58Base):
@@ -252,7 +250,6 @@ class NoRowsTests(Ux58Base):
         page = self.page(world)
         live = self.live(world)
         self.assertEqual(self.rows(page), 0)
-        self.assertIsNone(self.header_badge(page))
         self.assertEqual(self.open_label(page), "All clear")
         self.assertIn("Nothing needs your attention right now.", page)
         self.assertEqual((self.tile(page), self.tile(live)), (0, 0))
@@ -297,7 +294,7 @@ class TenantAndRoleTests(Ux58Base):
 
     def test_another_organizations_rows_are_not_counted(self):
         page = self.page(self.quiet)
-        self.assertEqual((self.rows(page), self.header_badge(page), self.open_label(page)), (0, None, "All clear"))
+        self.assertEqual((self.rows(page), self.open_label(page)), (0, "All clear"))
         self.assertEqual((self.tile(page), self.tile(self.live(self.quiet))), (0, 0))
 
     def test_an_organization_id_in_the_query_is_ignored(self):
