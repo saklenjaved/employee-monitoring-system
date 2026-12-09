@@ -103,7 +103,7 @@ class EveryRowOpensTheListItNamesTests(Pass2Base):
     def test_every_show_pcs_row_opens_the_pcs_card_with_as_many_rows_as_it_counts(self):
         # Hand count: 2 requests waiting; offline = PLAIN, AND-BROKEN, MANAGER; errors = AND-BROKEN, ONLINE-BROKEN.
         expected = {
-            "waiting for an employee to approve": ["ASKING-1", "ASKING-2"],
+            "waiting for a person to approve": ["ASKING-1", "ASKING-2"],
             "disconnected": ["OFF-AND-BROKEN", "OFF-MANAGER", "OFF-PLAIN"],
             "reported an error": ["OFF-AND-BROKEN", "ONLINE-BROKEN"],
         }
@@ -194,7 +194,7 @@ class OfflineCountMatchesListTests(Pass2Base):
         off_pc(self.person("Eve Employee"), "EMP-OFF")
         self.assertEqual(self.names(self.open_list(query_string="")), ["EMP-OFF"])
         self.assertEqual(self.names(self.open_list(query_string="connection=connected")), [])
-        self.assertEqual(self.names(self.open_list(query_string="connection=online")), [])
+        self.assertEqual(self.names(self.open_list(query_string="connection=online")), ["ADMIN-ON"])
         self.assertEqual(self.names(self.open_list(query_string="connection=offline")), ["EMP-OFF", "MGR-OFF"])
 
 

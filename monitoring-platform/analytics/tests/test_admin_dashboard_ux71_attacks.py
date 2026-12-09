@@ -91,7 +91,7 @@ class BoxNameAndFocusTests(ScrollBoxTestCase):
     def test_box_name_points_at_exactly_one_heading_that_says_employees(self):
         html = self.html()
         self.assertEqual(html.count('id="employees-title"'), 1)
-        self.assertRegex(html, r'<h2 id="employees-title">Employees</h2>')
+        self.assertRegex(html, r'<h2 id="employees-title">People</h2>')
         self.assertEqual(html.count('id="emp-scroll"'), 1)
 
     def test_the_whole_table_is_inside_the_focusable_box(self):

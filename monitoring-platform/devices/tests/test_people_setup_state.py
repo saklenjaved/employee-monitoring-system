@@ -147,7 +147,7 @@ class WaitingPcRowTests(TestCase):
         make_request(self.org, "One")
         make_request(self.org, "Two")
         dashboard = self.client.get(reverse("dashboard_organization"), secure=True)
-        self.assertContains(dashboard, "2 PCs waiting for an employee to approve.")
+        self.assertContains(dashboard, "2 PCs waiting for a person to approve.")
         self.assertEqual(len(self.waiting_names()), 2)
 
 

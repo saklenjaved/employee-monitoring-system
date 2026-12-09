@@ -47,11 +47,11 @@ class InvitationRowTests(Base):
 
     def test_invitation_pending_counts_only_inactive_invited_employees_of_this_organization(self):
         text, _ = self.row("attn-go-invited")
-        self.assertTrue(text.startswith("2 employees invited"), text)
+        self.assertTrue(text.startswith("2 people invited"), text)
 
     def test_activated_never_signed_in_is_a_separate_row_and_leaves_out_invited_people(self):
         text, _ = self.row("attn-go-not-signed-in")
-        self.assertTrue(text.startswith("1 employee activated"), text)
+        self.assertTrue(text.startswith("1 person activated"), text)
         self.assertNotIn("invitation pending", text)
 
     def test_the_pending_link_lists_exactly_the_people_it_counts(self):
@@ -73,8 +73,8 @@ class InvitationRowTests(Base):
         from accounts.models import Membership, MembershipStatus
 
         Membership.objects.filter(user__full_name="Ina Invited").update(status=MembershipStatus.ACTIVE)
-        self.assertTrue(self.row("attn-go-invited")[0].startswith("1 employee invited"))
-        self.assertTrue(self.row("attn-go-not-signed-in")[0].startswith("2 employees activated"))
+        self.assertTrue(self.row("attn-go-invited")[0].startswith("1 person invited"))
+        self.assertTrue(self.row("attn-go-not-signed-in")[0].startswith("2 people activated"))
 
     def test_the_rows_vanish_when_nobody_is_invited_or_unsigned(self):
         User.objects.exclude(pk__in=[self.admin_a.pk, self.admin_b.pk]).update(last_login=timezone.now())

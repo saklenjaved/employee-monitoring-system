@@ -1,7 +1,7 @@
 """UX-103 follow-up: the closed "Needs attention" list must not draw over the cards below it.
 
 A closed <details> must hide everything except its summary. The list used to render outside the box and
-cover the page, so the "Show employees" link could not be clicked. These tests check the page ships the rule
+cover the page, so the "Show people" link could not be clicked. These tests check the page ships the rule
 that hides the closed content, for both the list and the "All clear" message.
 """
 from django.test import TestCase

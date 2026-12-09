@@ -25,7 +25,7 @@ PEOPLE_ROW = re.compile(r'<td data-label="Name"><a href="[^"]+">([^<]+)</a>.*?</
 PC_ROW = re.compile(r'<td data-label="Employee">(?:<a href="[^"]+">)?([^<]+)')
 FOOTER_TOTAL = re.compile(r"Showing \d+ to \d+ of (\d+)\.")
 TILE_IDS = {
-    "Total employees": "kpi-employees-link",
+    "Active people": "kpi-employees-link",
     "PCs online": "kpi-online-link",
     "Monitoring active": "kpi-monitored-link",
     "Attention required": "kpi-attention-link",
@@ -81,7 +81,7 @@ class Ux57TestCase(TestCase):
 class TileMarkupTests(Ux57TestCase):
     def test_each_tile_holds_its_own_link_and_it_goes_to_the_right_place(self):
         expected = {
-            "Total employees": reverse("person_list") + "?role=employee&status=active",
+            "Active people": reverse("person_list") + "?role=employee&status=active",
             "PCs online": reverse("deployment") + "?connection=online#employees",
             "Monitoring active": reverse("person_list") + "?monitoring=active",
             "Attention required": "#attention-title",
@@ -133,7 +133,7 @@ class TileMarkupTests(Ux57TestCase):
 
         self.assertEqual(
             self.numbers(admin),
-            {"Total employees": 0, "PCs online": 0, "Monitoring active": 0, "Attention required": 0},
+            {"Active people": 0, "PCs online": 0, "Monitoring active": 0, "Attention required": 0},
         )
         self.assertIn("No people match", self.page(self.link("kpi-employees-link", admin), admin))
         self.assertIn("No people match", self.page(self.link("kpi-monitored-link", admin), admin))
@@ -171,11 +171,11 @@ class TenantAndRoleTests(Ux57TestCase):
             self.assertNotIn("Eve Elsewhere", html)
             self.assertNotIn("eve@b.test", html)
 
-    def test_pc_left_in_the_old_organization_is_counted_by_neither_side(self):
-        # A transferred person whose old PC was (wrongly) never revoked.
+    def test_pc_left_in_the_old_organization_is_counted_by_the_pc_organization_only(self):
+        # A transferred person whose old PC was (wrongly) never revoked. The PC belongs to its own organization.
         User.objects.filter(pk=self.ann.pk).update(organization=self.org_b)
 
-        for admin, owners in ((self.admin, []), (self.admin_b, ["Eve Elsewhere", "Eve Elsewhere"])):
+        for admin, owners in ((self.admin, ["Ann One"]), (self.admin_b, ["Eve Elsewhere", "Eve Elsewhere"])):
             self.assertEqual(self.numbers(admin)["PCs online"], len(owners))
             self.assertEqual(self.pc_owners(self.link("kpi-online-link", admin), admin), owners)
         self.assertEqual(self.people(self.link("kpi-monitored-link")), [])
@@ -213,7 +213,7 @@ class TenantAndRoleTests(Ux57TestCase):
 class EmployeesTileTests(Ux57TestCase):
     def assert_matches(self, expected):
         url = self.link("kpi-employees-link")
-        self.assertEqual(self.numbers()["Total employees"], expected)
+        self.assertEqual(self.numbers()["Active people"], expected)
         self.assertEqual(int(FOOTER_TOTAL.search(self.page(url)).group(1)), expected)
         return url
 
@@ -253,7 +253,7 @@ class PcsOnlineTileTests(Ux57TestCase):
         make_device(self.bob, last_seen=now - timedelta(seconds=901))
 
         with mock.patch("django.utils.timezone.now", return_value=now):
-            self.assert_online(["Ann One"])
+            self.assert_online(["Ann One", "Bob Two"])  # exactly 900 s still counts as online everywhere
 
     def test_pc_waiting_for_approval_is_not_online(self):
         PairingRequest.objects.create(

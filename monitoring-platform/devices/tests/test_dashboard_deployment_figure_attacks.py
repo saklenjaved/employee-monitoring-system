@@ -85,15 +85,15 @@ class LabelTests(FigureTestCase):
         self.assertEqual(shared, {"Monitoring active"})
         for label in shared:
             self.assertEqual(cards[label], tiles[label], label)
-        self.assertEqual(cards["Total employees"], 2)  # UX-289: active people only
+        self.assertEqual(cards["Active people"], 2)  # UX-289: active people only
         self.assertEqual(tiles["Active employees"], 2)
-        self.assertNotIn("Total employees", tiles)
+        self.assertNotIn("Active people", tiles)
 
     def test_deployment_total_is_the_dashboards_of_n_active_employees(self):
         gone = make_user("gone@a.test", Role.EMPLOYEE, self.org_a, "Gil Gone")
         set_person_active(self.admin, gone, False)
-        self.assertEqual(self.dashboard_cards()["Monitoring active"][1], "of 2 active employees")
-        self.assertEqual(self.dashboard_cards()["Total employees"], (2, ""))  # UX-289: no "n inactive" line
+        self.assertEqual(self.dashboard_cards()["Monitoring active"][1], "of 2 active people")
+        self.assertEqual(self.dashboard_cards()["Active people"], (2, ""))  # UX-289: no "n inactive" line
         self.assertEqual(self.deployment_tiles()["Active employees"], 2)
 
     def test_deactivating_a_monitored_employee_lowers_both_pages(self):
@@ -109,13 +109,13 @@ class LabelTests(FigureTestCase):
         admin = make_user("admin@empty.test", Role.ADMIN, empty)
         cards = self.dashboard_cards(admin=admin)
         tiles = self.deployment_tiles(admin=admin)
-        self.assertEqual(cards["Total employees"], (0, ""))
-        self.assertEqual(cards["Monitoring active"], (0, "of 0 active employees"))
+        self.assertEqual(cards["Active people"], (0, ""))
+        self.assertEqual(cards["Monitoring active"], (0, "of 0 active people"))
         self.assertEqual((tiles["Active employees"], tiles["Monitoring active"]), (0, 0))
 
     def test_live_refresh_gives_the_same_figure_as_the_deployment_tile(self):
         pc(self.ann, seen=timezone.now())
-        self.assertEqual(self.dashboard_cards("dashboard_live")["Monitoring active"], (1, "of 2 active employees"))
+        self.assertEqual(self.dashboard_cards("dashboard_live")["Monitoring active"], (1, "of 2 active people"))
         self.assertEqual(self.deployment_tiles()["Monitoring active"], 1)
 
     def test_setup_progress_step_repeats_the_same_numbers(self):
@@ -207,7 +207,7 @@ class ScopeTests(FigureTestCase):
         self.assert_monitoring_active(1)
         self.assertEqual(self.deployment_tiles()["Active employees"], 2)
         self.assertEqual(self.deployment_tiles(admin=self.admin_b)["Monitoring active"], 3)
-        self.assertEqual(self.dashboard_cards(admin=self.admin_b)["Monitoring active"], (3, "of 3 active employees"))
+        self.assertEqual(self.dashboard_cards(admin=self.admin_b)["Monitoring active"], (3, "of 3 active people"))
 
     def test_organization_id_in_the_query_is_ignored(self):
         other = make_user("e@b.test", Role.EMPLOYEE, self.org_b, "Bea Other")

@@ -6,7 +6,7 @@
     <li class="bad"><span>Monitoring is turned off, so nothing is being collected.</span><a id="attn-go-monitoring-off" class="go" href="{% url 'policy_settings' %}">Open Monitoring settings</a></li>
   {% endif %}
   {% if pending %}
-    <li><span>{{ pending }} PC{{ pending|pluralize }} waiting for an employee to approve.</span><a id="attn-go-pending" class="go" href="{% url 'deployment' %}?connection=pairing_pending#employees">Show PCs</a></li>
+    <li><span>{{ pending }} PC{{ pending|pluralize }} waiting for a person to approve.</span><a id="attn-go-pending" class="go" href="{% url 'deployment' %}?connection=pairing_pending#employees">Show PCs</a></li>
   {% endif %}
   {% if live.timed_out_start_count %}
     <li class="bad"><span>{{ live.timed_out_start_count }} monitoring start{{ live.timed_out_start_count|pluralize }} not confirmed in time. Start monitoring again.</span><a id="attn-go-timed-out" class="go" href="{% url 'deployment' %}?connection=start_timed_out#employees">Show PCs</a></li>
@@ -15,13 +15,13 @@
     <li><span>{{ live.ready_to_start_count }} PC{{ live.ready_to_start_count|pluralize }} installed, waiting for monitoring to start.</span><a id="attn-go-ready" class="go" href="{% url 'deployment' %}?connection=ready_to_start#employees">Show PCs</a></li>
   {% endif %}
   {% if live.invited_count %}
-    <li><span>{{ live.invited_count }} employee{{ live.invited_count|pluralize }} invited but not activated yet (invitation pending).</span><a id="attn-go-invited" class="go" href="{% url 'person_list' %}?sign_in=pending">Show people</a></li>
+    <li><span>{{ live.invited_count }} {{ live.invited_count|pluralize:"person,people" }} invited but not activated yet (invitation pending).</span><a id="attn-go-invited" class="go" href="{% url 'person_list' %}?sign_in=pending">Show people</a></li>
   {% endif %}
   {% if not_signed %}
-    <li><span>{{ not_signed }} employee{{ not_signed|pluralize }} activated {{ not_signed|pluralize:"the account,their accounts" }} but {{ not_signed|pluralize:"has,have" }} never signed in.</span><a id="attn-go-not-signed-in" class="go" href="{% url 'person_list' %}?sign_in=never">Show people</a></li>
+    <li><span>{{ not_signed }} {{ not_signed|pluralize:"person,people" }} activated {{ not_signed|pluralize:"the account,their accounts" }} but {{ not_signed|pluralize:"has,have" }} never signed in.</span><a id="attn-go-not-signed-in" class="go" href="{% url 'person_list' %}?sign_in=never">Show people</a></li>
   {% endif %}
   {% if live.to_connect_count %}
-    <li class="bad"><span>{{ live.to_connect_count }} active employee{{ live.to_connect_count|pluralize }} with no connected PC.</span><a id="attn-go-not-connected" class="go" href="{% url 'person_list' %}?connection=not_connected">Show people</a></li>
+    <li class="bad"><span>{{ live.to_connect_count }} active {{ live.to_connect_count|pluralize:"person,people" }} with no connected PC.</span><a id="attn-go-not-connected" class="go" href="{% url 'person_list' %}?connection=not_connected">Show people</a></li>
   {% endif %}
   {% if offline %}
     <li class="bad"><span>{{ offline }} device{{ offline|pluralize }} disconnected.</span><a id="attn-go-offline" class="go" href="{% url 'deployment' %}?connection=offline#employees">Show PCs</a></li>

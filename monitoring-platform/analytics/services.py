@@ -653,9 +653,10 @@ def live_status(viewer):
     # PCs that wait for the Admin to start monitoring. The same rule as the Deployment filter they link to.
     pcs = list(Device.objects.filter(organization=organization, user__in=people.filter(is_active=True), is_active=True))
     statuses = monitoring_statuses(pcs)
-    # The "PCs online" tile: the same PCs the Deployment page lists under its "PC online" filter.
-    live["registered_count"] = len(pcs)
-    live["online_count"] = sum(1 for pc in pcs if pc.is_online)
+    # The "PCs online" tile and the "disconnected" row split the same set: every active PC of the organization,
+    # as the Deployment page lists them under "PC online" and "Device offline".
+    live["online_count"] = agents["online"]
+    live["registered_count"] = agents["online"] + agents["offline"]
     live["ready_to_start_count"] = len(ready_to_start_ids(pcs, statuses))
     # Starts the agent never confirmed. The Admin has to start again, so this is never "All clear".
     live["timed_out_start_count"] = len(timed_out_start_ids(pcs, statuses))

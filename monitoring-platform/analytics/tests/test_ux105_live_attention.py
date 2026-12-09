@@ -86,7 +86,7 @@ class LiveAttentionTests(Ux58Base):
         self.assert_all_show(page, 0)
         world.pending_approvals(2)
         shown = self.refresh_matches_a_reload(world, page, 1)
-        self.assertIn("2 PCs waiting for an employee to approve.", shown)
+        self.assertIn("2 PCs waiting for a person to approve.", shown)
         self.assertNotIn("Nothing needs your attention", shown)
 
     def test_the_last_problem_disappears_everywhere_without_a_reload(self):
@@ -97,7 +97,7 @@ class LiveAttentionTests(Ux58Base):
         PairingRequest.objects.all().delete()
         shown = self.refresh_matches_a_reload(world, page, 0)
         self.assertIn("Nothing needs your attention right now.", shown)
-        self.assertNotIn("waiting for an employee to approve", shown)
+        self.assertNotIn("waiting for a person to approve", shown)
 
     def test_a_new_row_joins_the_open_ones_and_a_second_refresh_still_works(self):
         world = World("Growing")
@@ -135,4 +135,4 @@ class LiveAttentionTests(Ux58Base):
         page = self.page(quiet)
         noisy.every_row()
         shown = self.refresh_matches_a_reload(quiet, page, 0)
-        self.assertNotIn("waiting for an employee to approve", shown)
+        self.assertNotIn("waiting for a person to approve", shown)

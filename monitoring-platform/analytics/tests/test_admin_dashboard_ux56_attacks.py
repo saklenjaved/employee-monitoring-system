@@ -320,7 +320,7 @@ class AttentionCorrectnessAttacks(AdminDashboardUx56AttackBase):
         make_user("no-pc@ux56a.test", Role.EMPLOYEE, self.org, "No Pc Person")
         self._mark_signed_in(self.org)
         page = self.page()
-        self.assertIn("active employee with no connected PC", page)
+        self.assertIn("active person with no connected PC", page)
         self.assertNotEqual(_attention_count_text(page), "All clear")
 
     def test_unclassified_app_is_not_reported_as_all_clear(self):

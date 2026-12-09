@@ -67,6 +67,6 @@ class AttentionBadgeExactTests(TestCase):
             item_type="app", name="MysteryApp.exe", seconds=300,
         )
         page = self.page().content.decode()
-        self.assertIn("1 active employee with no connected PC.", page)
+        self.assertIn("1 active person with no connected PC.", page)
         self.assertIn("1 unclassified app or website needs a category.", page)
         self.assertIn("2 open", page)

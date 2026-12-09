@@ -33,7 +33,7 @@ class NoRepeatLinksTests(DashboardTestCase):
 
     def test_add_employee_stays_as_the_primary_action(self):
         page = self.page()
-        self.assertContains(page, '<a class="primary" href="%s">Add employee</a>' % reverse("person_create"))
+        self.assertContains(page, '<a class="primary" href="%s">Add person</a>' % reverse("person_create"))
 
     def test_export_csv_link_stays_and_the_employee_index_link_is_gone(self):
         # UX-88: "View an employee's monitoring" was removed with the employee index.

@@ -74,7 +74,7 @@ class SameFiguresTests(TestCase):
         self.assertEqual((live["employee_count"], live["active_count"]), (3, 2))
         self.assertEqual(deployment.context["summary"]["employees"], live["active_count"])
         self.assertContains(deployment, '<span class="tile-label">Active employees</span>', html=True)
-        self.assertNotContains(deployment, "Total employees")
+        self.assertNotContains(deployment, "Active people")
 
     def test_the_total_does_not_move_when_the_table_is_searched(self):
         response = self.client.get(reverse("deployment"), {"q": "ona"})

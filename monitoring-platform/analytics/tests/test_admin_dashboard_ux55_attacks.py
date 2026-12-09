@@ -86,16 +86,16 @@ class RemovedButtonsAreGoneTests(Ux55AttackBase):
 class KeptActionsTests(Ux55AttackBase):
     def test_add_employee_is_still_the_primary_link_to_person_create(self):
         html = self.page_html()
-        self.assertEqual(href_of(html, r"Add\s+employee"), reverse("person_create"))
+        self.assertEqual(href_of(html, r"Add\s+person"), reverse("person_create"))
 
     def test_add_employee_link_carries_no_query_string_from_the_page(self):
         # The organization is decided by the server. The link must not carry an organization_id.
-        href = href_of(self.page_html(), r"Add\s+employee")
+        href = href_of(self.page_html(), r"Add\s+person")
         self.assertNotIn("?", href)
         self.assertNotIn("organization", href)
 
     def test_add_employee_target_opens_for_the_admin_of_that_organization(self):
-        href = href_of(self.page_html(), r"Add\s+employee")
+        href = href_of(self.page_html(), r"Add\s+person")
         self.client.force_login(self.admin_a)
         self.assertEqual(self.client.get(href).status_code, 200)
 

@@ -247,6 +247,13 @@ def offline_devices(organization):
     return Device.objects.filter(organization=organization, is_active=True).exclude(last_seen_at__gte=cutoff)
 
 
+def online_devices(organization):
+    """Active PCs in `organization` seen lately, whoever they belong to. With `offline_devices` it splits every
+    active PC in two, so the Admin dashboard tile, its row and the Deployment lists always add up."""
+    cutoff = timezone.now() - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)
+    return Device.objects.filter(organization=organization, is_active=True, last_seen_at__gte=cutoff)
+
+
 def people_setup_states(organization, people, now=None):
     """Setup state for each active Employee in `people`, as {user id: label}. Shown on the People list.
 

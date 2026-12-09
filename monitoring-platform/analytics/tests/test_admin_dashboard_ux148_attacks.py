@@ -179,7 +179,7 @@ class FarPastTwoHundredTests(TestCase):
 
     def test_the_monitoring_active_tile_matches_the_active_group(self):
         panel = text_of(self.get(url="dashboard_live"))
-        self.assertIn("Monitoring active 3 of 450 active employees", panel)
+        self.assertIn("Monitoring active 3 of 450 active people", panel)
         self.assertEqual(len(self.table({"group": "active"})), 3)
 
     def test_the_export_agrees_with_the_table_past_the_200th_name_and_audits_the_count_only(self):

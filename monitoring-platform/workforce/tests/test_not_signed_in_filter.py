@@ -30,7 +30,7 @@ class NotSignedInFilterTests(Base):
         self.assertEqual(names, ["Nina Never", "Noah Never"])
 
     def test_the_list_matches_the_figure_on_the_dashboard_row(self):
-        self.assertContains(self.dashboard(), "2 employees activated their accounts but have never signed in")
+        self.assertContains(self.dashboard(), "2 people activated their accounts but have never signed in")
 
     def test_the_filter_is_shown_as_selected_so_the_admin_can_see_and_clear_it(self):
         response, _ = self.listed()

@@ -79,6 +79,6 @@ class SingleStatusHomeTests(DashboardTestCase):
         admin = make_user("admin@empty.test", Role.ADMIN, org)
         page = self.get(admin, "dashboard_organization")
         self.assertEqual(page.status_code, 200)
-        self.assertContains(page, "No employees yet")
+        self.assertContains(page, "No people yet")
         self.assertContains(page, "No teams yet")
         self.assertNotContains(page, "Monitoring status")

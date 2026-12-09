@@ -271,7 +271,7 @@ class NotConnectedPagingTests(TestCase):
         make_pc(make_user("online@page.test", Role.EMPLOYEE, org))
         self.client.force_login(admin)
         dashboard = self.client.get(reverse("dashboard_organization"), secure=True)
-        self.assertContains(dashboard, "27 active employees with no connected PC.")
+        self.assertContains(dashboard, "27 active people with no connected PC.")
 
         first = self.client.get(reverse("person_list"), {"connection": "not_connected"})
         listing = first.context["listing"]

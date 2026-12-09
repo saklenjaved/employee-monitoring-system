@@ -35,11 +35,11 @@ class WhichRowIsCountedTests(Ux58Base):
     def test_the_one_counted_row_is_the_kind_that_was_added(self):
         cases = {
             "Monitoring is turned off": lambda w: w.monitoring_off(),
-            "2 PCs waiting for an employee to approve.": lambda w: w.pending_approvals(2),
+            "2 PCs waiting for a person to approve.": lambda w: w.pending_approvals(2),
             "2 monitoring starts not confirmed in time.": lambda w: w.timed_out_starts(2),
             "2 PCs installed, waiting for monitoring to start.": lambda w: w.ready_pcs(2),
-            "2 employees activated their accounts but have never signed in": lambda w: w.not_signed_in(2),
-            "2 active employees with no connected PC.": lambda w: w.without_pc(2),
+            "2 people activated their accounts but have never signed in": lambda w: w.not_signed_in(2),
+            "2 active people with no connected PC.": lambda w: w.without_pc(2),
             "2 devices disconnected.": lambda w: w.offline_admin_pcs(2),
             "2 devices reported an error": lambda w: w.error_pcs(2),
             "2 unclassified apps or websites": lambda w: w.unclassified(2),

@@ -49,7 +49,8 @@ class Device(models.Model):
     def is_online(self):
         if self.last_seen_at is None:
             return False
-        return (timezone.now() - self.last_seen_at).total_seconds() < settings.DEVICE_ONLINE_SECONDS
+        # Keep in step with the last_seen_at__gte cutoff in devices.services (online_devices, offline_devices).
+        return (timezone.now() - self.last_seen_at).total_seconds() <= settings.DEVICE_ONLINE_SECONDS
 
     def __str__(self):
         return self.name

@@ -37,6 +37,7 @@ from .services import (
     devices_with_errors,
     issue_registration_code,
     offline_devices,
+    online_devices,
     revoke_device,
     send_setup_invitation,
 )
@@ -329,11 +330,13 @@ def _deployment_rows(admin, query="", connection="", now=None):
     all_pcs = list(Device.objects.filter(organization=admin.organization, user__in=employees, is_active=True))
     summary["timed_out"] = len(timed_out_start_ids(all_pcs, statuses))
     # The table lists PCs. A person with no PC yet is on the People list, with their setup state.
-    # "failed" and "offline" are what the dashboard counts, so they list every such PC.
+    # "failed", "offline" and "online" are what the dashboard counts, so they list every such PC.
     if connection == "failed":
         rows = _every_owner_rows(admin, devices_with_errors(admin.organization), now)
     elif connection == "offline":
         rows = _every_owner_rows(admin, offline_devices(admin.organization), now)
+    elif connection == "online":
+        rows = _every_owner_rows(admin, online_devices(admin.organization), now)
     else:
         rows = _pc_rows(admin, employees, now) + _waiting_pc_rows(admin, now)
     needle = query.strip().lower()
@@ -433,10 +436,8 @@ def _matches_connection(row, connection):
 
     "Not connected now" is on the People list.
     """
-    if not connection or connection == "offline":  # the offline rows are already chosen; some show an error stage
+    if not connection or connection in ("offline", "online"):  # these rows are already chosen; some show an error stage
         return True
-    if connection == "online":
-        return row.get("online", False)
     if connection == "ready_to_start":
         return row.get("can_start", False)
     if connection == "start_timed_out":

@@ -1,4 +1,4 @@
-"""UX-103 adversarial tests: the Admin dashboard "no connected PC" count, its "Show employees" link and the
+"""UX-103 adversarial tests: the Admin dashboard "no connected PC" count, its "Show people" link and the
 Deployment list it opens must agree, and each Admin must see only their own organization's people.
 
 Hand-worked fixture (online window = DEVICE_ONLINE_SECONDS, 900 s):
@@ -216,7 +216,7 @@ class Ux103DashboardLinkTests(Ux103FixtureMixin, TestCase):
         page = response.content.decode()
         box_open = page.index('<details class="attn-details" open>')
         box_close = page.index("</details>", box_open)
-        sentence = page.index("5 active employees with no connected PC.")
+        sentence = page.index("5 active people with no connected PC.")
         link = page.index('?connection=not_connected">Show people', box_open)  # UX-59: two rows say "Show people"
         self.assertLess(box_open, sentence)
         self.assertLess(sentence, link)

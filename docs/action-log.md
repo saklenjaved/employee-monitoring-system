@@ -88,6 +88,17 @@
 
 ## Log
 
+### AL-20261209-35 · UX-248, UX-251: "PCs online" counts one set of PCs everywhere
+- **Date:** 2026-12-09
+- **Who:** Claude
+- **Type:** Change
+- **Ticket:** UX-248, UX-251
+- **Why:** The Admin tile counted PCs of active employees only, while the "disconnected" row, the attention count and the Super Admin figures counted every active PC of the organization. The numbers could not add up.
+- **What:** One set: every active PC of the organization. `analytics/services.py` `live_status`: the tile reads `agents["online"]` and "of N registered" is online plus offline. `devices/services.py`: new `online_devices`, the partner of `offline_devices`. `devices/views.py`: the Deployment "PC online" filter lists those PCs (a Manager's or deactivated person's PC now shows). `devices/models.py` `Device.is_online` now treats a PC seen exactly 900 s ago as online, as every query already did. The Super Admin dashboard and Organizations list already used this set, so UX-251 needed no template change.
+- **Decision:** Chose the wide set (not the "Employee PCs online" label) because the offline and error lists already use it so no broken PC is hidden.
+- **Verification:** Tests updated for the old narrow rule and added (tile and row split the same PCs). Full backend suite run; see below.
+- **Follow-ups:** UX-249 (merge "PC online" and "Device connected") and UX-261 are still open.
+
 ### AL-20261209-34 · UX-72: status words follow People; deactivated people read "Deactivated"
 - **Date:** 2026-12-09
 - **Who:** Claude, after the adversarial-tester pass on UX-72 and the owner's choice "Use People's words".

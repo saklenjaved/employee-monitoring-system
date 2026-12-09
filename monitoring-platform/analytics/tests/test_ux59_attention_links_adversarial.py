@@ -121,7 +121,7 @@ class EveryLinkTests(EveryRowBase):
 
     def test_each_show_pcs_row_count_equals_the_rows_of_the_list_it_opens(self):
         expected = {
-            "waiting for an employee to approve": ["A-WAITING"],
+            "waiting for a person to approve": ["A-WAITING"],
             "not confirmed in time": ["A-TIMEOUT"],
             "waiting for monitoring to start": ["A-READY"],
             "disconnected": ["A-OFF-1", "A-OFF-2"],

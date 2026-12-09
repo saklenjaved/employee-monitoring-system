@@ -20,7 +20,7 @@ from analytics.tests.test_dashboards import RANGE, DashboardTestCase
 
 # Hand-written from the screen: the name cell is the row's heading, the other six need a label.
 LABELS = [None, "Status", "Current window", "Last seen", "Application time", "Productive", "Activity"]
-HEADERS = ["Employee"] + LABELS[1:]
+HEADERS = ["Person"] + LABELS[1:]
 
 
 class EmployeesTable(HTMLParser):
@@ -216,17 +216,17 @@ class AcceptanceFailureTests(LayoutTestCase):
         for group in ("active", "paused"):
             with self.subTest(group=group):
                 row = self.empty_row(group=group)
-                self.assertIn("No employees are in this group right now.", row)
+                self.assertIn("No people are in this group right now.", row)
                 # The link back is in the "Showing" line above; a second one would repeat it.
-                self.assertNotIn("Show all employees", row)
-                self.assertEqual(self.html(group=group).count("Show all employees"), 1)
-                self.assertNotIn("No employees yet", row)
-                self.assertNotIn("Add an employee", row)
+                self.assertNotIn("Show all people", row)
+                self.assertEqual(self.html(group=group).count("Show all people"), 1)
+                self.assertNotIn("No people yet", row)
+                self.assertNotIn("Add a person", row)
 
     def test_an_organization_with_no_employees_still_says_so_even_with_an_unknown_group(self):
         admin = make_user("admin@empty.test", Role.ADMIN, make_org("Empty Org"))
         row = self.empty_row(user=admin, group="not-a-group")
-        self.assertIn("No employees yet.", row)
+        self.assertIn("No people yet.", row)
 
     def test_the_program_name_is_shown_in_full(self):
         device = make_device(self.e1)

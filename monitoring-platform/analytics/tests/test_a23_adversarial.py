@@ -52,15 +52,15 @@ class TenantAndRoleTests(A23Base):
     def test_each_admin_counts_and_lists_only_their_own_organization(self):
         text_a, href_a = self.row("attn-go-invited", self.admin_a)
         text_b, href_b = self.row("attn-go-invited", self.admin_b)
-        self.assertTrue(text_a.startswith("1 employee invited"), text_a)
-        self.assertTrue(text_b.startswith("2 employees invited"), text_b)
+        self.assertTrue(text_a.startswith("1 person invited"), text_a)
+        self.assertTrue(text_b.startswith("2 people invited"), text_b)
         self.assertEqual(self.listed(href_a, self.admin_a), ["Ann Alpha"])
         self.assertEqual(self.listed(href_b, self.admin_b), ["Bea Beta", "Bo Beta"])
 
     def test_other_organizations_never_signed_in_person_is_not_counted_for_a(self):
         self.assertIsNone(self.row("attn-go-not-signed-in", self.admin_a))
         text_b, _ = self.row("attn-go-not-signed-in", self.admin_b)
-        self.assertTrue(text_b.startswith("1 employee activated"), text_b)
+        self.assertTrue(text_b.startswith("1 person activated"), text_b)
 
     def test_organization_id_in_the_query_is_ignored_by_the_people_list(self):
         names = self.listed(reverse("person_list") + f"?sign_in=pending&organization_id={self.org_b.pk}&organization={self.org_b.pk}")
@@ -130,7 +130,7 @@ class WhoIsCountedTests(A23Base):
     def test_an_invited_person_with_a_login_time_is_still_pending_and_not_never(self):
         invited = self.invite("Lou Login")
         User.objects.filter(pk=invited.pk).update(last_login=timezone.now())
-        self.assertTrue(self.row("attn-go-invited")[0].startswith("1 employee invited"))
+        self.assertTrue(self.row("attn-go-invited")[0].startswith("1 person invited"))
         self.assertIsNone(self.row("attn-go-not-signed-in"))
 
     def test_a_pending_invite_on_an_active_account_is_in_exactly_one_row(self):
@@ -139,7 +139,7 @@ class WhoIsCountedTests(A23Base):
         User.objects.filter(pk=invited.pk).update(is_active=True)
         pending = self.row("attn-go-invited")
         never = self.row("attn-go-not-signed-in")
-        self.assertTrue(pending and pending[0].startswith("1 employee"))
+        self.assertTrue(pending and pending[0].startswith("1 person"))
         self.assertIsNone(never)
 
     def test_a_transferred_person_is_not_counted_in_the_organization_they_left(self):
@@ -162,18 +162,18 @@ class WhoIsCountedTests(A23Base):
         for number in range(30):
             self.invite(f"Pat Pending{number:02d}")
         text, href = self.row("attn-go-invited")
-        self.assertTrue(text.startswith("30 employees invited"), text)
+        self.assertTrue(text.startswith("30 people invited"), text)
         self.assertEqual(len(self.listed(href)), 30)
 
     def test_singular_and_plural_wording(self):
         self.invite("One Only")
-        self.assertTrue(self.row("attn-go-invited")[0].startswith("1 employee invited"))
+        self.assertTrue(self.row("attn-go-invited")[0].startswith("1 person invited"))
         self.invite("Two Only")
-        self.assertTrue(self.row("attn-go-invited")[0].startswith("2 employees invited"))
+        self.assertTrue(self.row("attn-go-invited")[0].startswith("2 people invited"))
         self.person("Solo Never")
-        self.assertIn("1 employee activated the account but has never signed in", self.row("attn-go-not-signed-in")[0])
+        self.assertIn("1 person activated the account but has never signed in", self.row("attn-go-not-signed-in")[0])
         self.person("Duo Never")
-        self.assertIn("2 employees activated their accounts but have never signed in", self.row("attn-go-not-signed-in")[0])
+        self.assertIn("2 people activated their accounts but have never signed in", self.row("attn-go-not-signed-in")[0])
 
 
 class LinkAndFilterTests(A23Base):
@@ -253,7 +253,7 @@ class LiveRefreshTests(A23Base):
     def test_live_refresh_follows_a_new_invitation_and_a_removal(self):
         self.assertIsNone(self.row("attn-go-invited", live=True))
         invited = self.invite("Late Invite")
-        self.assertTrue(self.row("attn-go-invited", live=True)[0].startswith("1 employee invited"))
+        self.assertTrue(self.row("attn-go-invited", live=True)[0].startswith("1 person invited"))
         Membership.objects.filter(user=invited).update(status=MembershipStatus.ENDED, end_reason="removed")
         self.assertIsNone(self.row("attn-go-invited", live=True))
 
@@ -285,4 +285,4 @@ class LiveRefreshTests(A23Base):
         User.objects.filter(pk=invited.pk).update(is_active=True)
         Membership.objects.filter(user=invited).update(status=MembershipStatus.ACTIVE)
         self.assertIsNone(self.row("attn-go-invited", live=True))
-        self.assertTrue(self.row("attn-go-not-signed-in", live=True)[0].startswith("1 employee activated"))
+        self.assertTrue(self.row("attn-go-not-signed-in", live=True)[0].startswith("1 person activated"))

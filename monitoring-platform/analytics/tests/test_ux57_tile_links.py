@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from accounts.models import Role, User
 from accounts.tests.factories import make_org, make_user
+from analytics.services import live_status
 from devices.models import Device
 from devices.tests.test_dashboard_deployment_figure_attacks import KPI, pc
 from devices.tests.test_not_connected_filter import make_device
@@ -53,7 +54,7 @@ class EmployeesTileTests(TileLinkTestCase):
         names = self.follow("kpi-employees-link", PEOPLE_NAME)
 
         self.assertEqual(sorted(names), ["Ann One", "Bob Two"])  # UX-289: Gil is deactivated
-        self.assertEqual(self.tiles()[0]["Total employees"], 2)
+        self.assertEqual(self.tiles()[0]["Active people"], 2)
 
 
 class PcsOnlineTileTests(TileLinkTestCase):
@@ -71,11 +72,25 @@ class PcsOnlineTileTests(TileLinkTestCase):
 
         self.assert_online(["Ann One"])
 
-    def test_pcs_of_a_manager_and_of_a_deactivated_employee_do_not_split_tile_and_list(self):
+    def test_pcs_of_a_manager_and_of_a_deactivated_employee_are_in_tile_and_list(self):
+        # UX-248: one set of PCs (every active PC of the organization) for the tile, the row and the lists.
         make_device(self.manager, last_seen=timezone.now())
         make_device(self.gil, last_seen=timezone.now())
 
-        self.assert_online([])
+        self.assert_online(["Gil Gone", "Mia Manager"])
+
+    def test_tile_and_disconnected_row_split_the_same_pcs(self):
+        # UX-248: a Manager's offline PC must show in "of N registered" and in the disconnected row alike.
+        now = timezone.now()
+        make_device(self.ann, last_seen=now)
+        make_device(self.manager, last_seen=now - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS + 60))
+        make_device(self.bob, last_seen=None)
+
+        live = live_status(self.admin)
+
+        self.assertEqual(live["online_count"], 1)
+        self.assertEqual(live["registered_count"], 3)
+        self.assertEqual(live["agents"]["offline"], live["registered_count"] - live["online_count"])
 
     def test_online_pc_with_an_agent_error_is_counted_and_listed(self):
         device = make_device(self.ann, last_seen=timezone.now())

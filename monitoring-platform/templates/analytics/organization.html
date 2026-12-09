@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load analytics_extras tz %}
-{% block title %}Organization dashboard{% endblock %}
+{% block title %}Dashboard{% endblock %}
 {% block content %}
 {% timezone zone %}
 <style>
@@ -190,8 +190,8 @@
 
 <header class="dash-head">
   <div>
-    <h1>Welcome back, {{ user.full_name|default:user.email }}</h1>
-    <p class="muted">{{ user.organization.name }} · {% if start == end %}{{ start|date:"j M Y" }}{% else %}{{ start|date:"j M Y" }} to {{ end|date:"j M Y" }}{% endif %}</p>
+    <h1>Dashboard</h1>
+    <p class="muted">Welcome back, {{ user.full_name|default:user.email }}. {{ user.organization.name }} · {% if start == end %}{{ start|date:"j M Y" }}{% else %}{{ start|date:"j M Y" }} to {{ end|date:"j M Y" }}{% endif %}</p>
   </div>
   <div class="range-bar">
     <form method="get" class="range-bar" data-range-form aria-label="Date range">
@@ -243,7 +243,7 @@
     </div>
     <div class="card">
       <div class="card-head">
-        <div><h2>Team performance</h2><p>Productive share and monitored employees</p></div>
+        <div><h2>Team performance</h2><p>Productive share and monitored people</p></div>
       </div>
       <div class="card-body scroll-y">
         {% if team_performance %}
@@ -267,7 +267,7 @@
             </tbody>
           </table>
         {% else %}
-          <p class="muted">No teams yet. <a href="{% url 'team_create' %}">Create a team</a> to group employees.</p>
+          <p class="muted">No teams yet. <a href="{% url 'team_create' %}">Create a team</a> to group people.</p>
         {% endif %}
       </div>
     </div>
@@ -283,7 +283,7 @@
           <li class="rank-row">
             <span class="rank-num">{{ forloop.counter }}</span>
             <span class="rank-icon" aria-hidden="true">{{ item.name|slice:":1" }}</span>
-            <span class="rank-name">{{ item.name }}<span class="rank-meta">{{ item.employees }} employee{{ item.employees|pluralize }}</span></span>
+            <span class="rank-name">{{ item.name }}<span class="rank-meta">{{ item.employees }} {{ item.employees|pluralize:"person,people" }}</span></span>
             <span class="rank-value">{{ item.seconds|duration }}</span>
             <div class="rank-bar" aria-hidden="true"><span style="width: {{ item.seconds|share:report.apps.0.seconds }}%"></span></div>
           </li>
@@ -298,19 +298,19 @@
 <section class="section" id="employee-monitoring" aria-labelledby="employees-title" hx-get="{% url 'dashboard_organization' %}?{{ request.GET.urlencode }}" hx-trigger="every 30s" hx-select="#employee-monitoring" hx-swap="outerHTML">
   <div class="card">
     <div class="card-head">
-      <div><h2 id="employees-title">Employees</h2><p>Status now and usage for the selected range. Click a name for the full view.</p></div>
+      <div><h2 id="employees-title">People</h2><p>Status now and usage for the selected range. Click a name for the full view.</p></div>
       <div class="card-actions">
-        <a class="primary" href="{% url 'person_create' %}">Add employee</a>
+        <a class="primary" href="{% url 'person_create' %}">Add person</a>
         <a href="{% url 'dashboard_organization_export' %}">Export CSV</a>
       </div>
     </div>
     {% if monitoring_group %}
-      <p class="muted">Showing: <strong>{{ monitoring_group_label }}</strong>. <a href="{{ request.path }}#employee-monitoring">Show all employees</a></p>
+      <p class="muted">Showing: <strong>{{ monitoring_group_label }}</strong>. <a href="{{ request.path }}#employee-monitoring">Show all people</a></p>
     {% endif %}
     <div class="table-wrap emp-scroll" id="emp-scroll" tabindex="0" role="region" aria-labelledby="employees-title">
       <table class="live-table">
         <thead>
-          <tr><th scope="col">Employee</th><th scope="col">Status</th><th scope="col">Current window</th><th scope="col">Last seen</th><th scope="col" class="live-num">Application time</th><th scope="col" class="live-num">Productive</th><th scope="col" class="live-num">Activity</th></tr>
+          <tr><th scope="col">Person</th><th scope="col">Status</th><th scope="col">Current window</th><th scope="col">Last seen</th><th scope="col" class="live-num">Application time</th><th scope="col" class="live-num">Productive</th><th scope="col" class="live-num">Activity</th></tr>
         </thead>
         <tbody>
         {% for row in monitoring_rows %}
@@ -324,7 +324,7 @@
             <td class="live-num" data-label="Activity">{{ row.activity_percent|percent }}</td>
           </tr>
         {% empty %}
-          <tr><td colspan="7" class="muted">{% if monitoring_group %}No employees are in this group right now.{% else %}No employees yet. <a href="{% url 'person_create' %}">Add an employee</a> to start.{% endif %}</td></tr>
+          <tr><td colspan="7" class="muted">{% if monitoring_group %}No people are in this group right now.{% else %}No people yet. <a href="{% url 'person_create' %}">Add a person</a> to start.{% endif %}</td></tr>
         {% endfor %}
         </tbody>
       </table>

@@ -112,11 +112,11 @@ class World:
 # The text each row must keep showing after the change, for the World.every_row() inputs.
 EVERY_ROW_TEXT = (
     "Monitoring is turned off, so nothing is being collected.",
-    "2 PCs waiting for an employee to approve.",
+    "2 PCs waiting for a person to approve.",
     "3 monitoring starts not confirmed in time.",
     "4 PCs installed, waiting for monitoring to start.",
-    "5 employees activated their accounts but have never signed in",
-    "11 active employees with no connected PC.",
+    "5 people activated their accounts but have never signed in",
+    "11 active people with no connected PC.",
     "6 devices disconnected.",
     "7 devices reported an error on the last check.",
     "8 unclassified apps or websites need a category.",
