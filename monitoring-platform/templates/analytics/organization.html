@@ -86,6 +86,12 @@
   .attn-list li.bad { border-left-color: var(--c-danger); }
   .attn-list li.info { border-left-color: var(--c-info); }
   .attn-list a.go { flex: none; white-space: nowrap; font-weight: 600; }
+  /* UX-133: on a phone the link goes below its sentence, so the sentence keeps the full row width.
+     UX-274: the link is a touch target at least 44 px high. */
+  @media (max-width: 600px) {
+    .attn-list li { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .attn-list a.go { white-space: normal; display: inline-flex; align-items: center; min-height: 44px; }
+  }
   .allclear { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--c-surface); border: 1px solid var(--c-border); border-left: 3px solid var(--color-online); font-size: .93em; }
 
   /* Lists */

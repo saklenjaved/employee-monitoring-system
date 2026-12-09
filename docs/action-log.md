@@ -33,6 +33,28 @@
 
 ## Log
 
+### AL-20261209-14 · UX-274 closed with UX-133: the stacked attention links are 44 px high
+- **Date:** 2026-12-09
+- **Who:** Claude (asked by the owner to add it after the adversarial test of UX-133)
+- **Type:** Feature (style only)
+- **Ticket:** UX-274 (closed), UX-133
+- **Why:** After UX-133 the links sat below their sentences but were 23 px high. That is under the 24 px minimum and far under the 44 px touch target (ui-ux-standard §6).
+- **What:** In `templates/analytics/organization.html`, the phone rule (under 600 px) now gives `.attn-list a.go` `display: inline-flex`, `align-items: center` and `min-height: 44px`. Desktop is unchanged. New `analytics/tests/test_ux274_attention_link_target.py` (3 tests: the height, that it stays inside the phone rule, the centring). The adversarial tester for UX-133 found no bug and added `test_ux133_adversarial.py` (23 tests). The whole analytics suite passes (751 tests). Measured in the running app at 375 px (throwaway demo copy, dark theme): all six links are 44 px high and the page does not scroll sideways. A helper in `test_ux133_attention_rows_on_phone.py` (`phone_rule_body`) captures text from an earlier one-line 600 px rule, so tests must read the last link rule. The commit gate has not run. The acceptance-verifier could not check phone widths (its tools cannot resize the window), so the owner asked for the checks to be repeated here: at 375 px in the light theme all six rows are stacked, every link is 44 px high and the page does not scroll sideways. At 768 px and 1440 px, with the phone rule off, every row stays in a row with the link beside the sentence and the link is 23 px high, as before.
+- **Decision:** None.
+
+---
+
+### AL-20261209-13 · UX-133: on a phone, each Needs attention link sits below its sentence
+- **Date:** 2026-12-09
+- **Who:** Claude (asked by the owner to work on UX-133)
+- **Type:** Feature (style only)
+- **Ticket:** UX-133
+- **Why:** At 375 px the link "Open Monitoring settings" did not wrap and took 174 px, so the "Monitoring is turned off" sentence was squeezed into 99 px over five lines.
+- **What:** In `templates/analytics/organization.html`, a `max-width: 600px` rule stacks each `.attn-list li` in a column (sentence first, link below) and lets the link wrap. Wider screens are unchanged. New `analytics/tests/test_ux133_attention_rows_on_phone.py` checks the served page for the phone rule and the unchanged desktop rule. The tests ran green together with the UX-59 tests. The tests cannot draw the layout. Checked in the running app on a throwaway copy of the demo database (Northwind Analytics Admin, monitoring turned off): at 375 px, light and dark, all six rows show the sentence on top and the link below, the sentence is 287 px wide (was 99 px), and the page does not scroll sideways. At 768 px and 1440 px the link stays beside the sentence. Found, not part of this ticket: the stacked links are 23 px high, one pixel under the 24 px minimum target (ui-ux-standard §6).
+- **Decision:** None.
+
+---
+
 ### AL-20261209-12 · UX-94 closed: the Device status card no longer exists
 - **Date:** 2026-12-09
 - **Who:** Claude (asked by the owner to work on UX-94)
