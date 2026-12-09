@@ -401,7 +401,14 @@
       .btn-sm { height: 44px; }
       input:not([type=checkbox]):not([type=radio]), select, button { min-height: 44px; }
       .crumbs a, .help a, .auth-brand, .nav-group > summary, .data-table .monitoring-link { display: inline-flex; align-items: center; min-height: 44px; }
-      .data-table thead { display: none; }
+      /* UX-68: sort links, text actions in empty-state sentences, card actions and "Show as table" toggles. */
+      .data-table th a, .rl-table th a, .muted a, .empty a, .card-actions a, .data-table td > a, .list-bar a { display: inline-flex; align-items: center; min-height: 44px; }
+      .chart-table summary { display: list-item; min-height: 44px; padding-top: 10px; box-sizing: border-box; }
+      /* The header cells are hidden, but sort links stay so a list can still be re-ordered (UX-68). */
+      .data-table thead { display: block; }
+      .data-table thead tr { display: flex; flex-wrap: wrap; border: 0; padding: 0; }
+      .data-table th { display: none; width: auto; }
+      .data-table th:has(a) { display: block; }
       .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; }
       .data-table td { border-bottom: 0; padding: 6px 14px; }
       .data-table tr { border-bottom: 1px solid var(--c-border); padding: 8px 0; }
