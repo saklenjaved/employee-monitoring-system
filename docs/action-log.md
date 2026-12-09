@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261209-15 · UX-254, UX-282, UX-136: one door to the Needs attention list, and it lands in view with focus
+- **Date:** 2026-12-09
+- **Who:** Claude (asked by the owner)
+- **Type:** Fix
+- **Ticket:** UX-254, UX-282, UX-136 (done); UX-86 (closed, not needed)
+- **Why:** The header "Attention n" button and the tile's "Show the list" link showed one count and went to one place. The jump left the "Needs attention" title under the 60 px top bar and left keyboard focus on the page.
+- **What:** Removed the header "Attention" button (`templates/analytics/_attention_badge.html` deleted, its slot removed from `organization.html` and `_live_refresh.html`, its CSS removed). Moved `id="attention-title"` from a `<span>` to the `<summary>`, which a browser focuses on a fragment jump, and gave the summary `scroll-margin-top: 80px`. UX-282 (38 px header link) and UX-86 (contrast of its count) no longer apply because the element is gone.
+- **Decision:** None. The ticket gave the fix. Rows 1 to 9 and the tile are the only entry points.
+- **Verification:** Full backend suite 2051 tests OK. New tests: `test_ux136_attention_jump.py` (4) and `test_ux254_single_attention_door.py` (15, written by the adversarial-tester, which found no bugs; two deliberate breaks made them fail). Updated the UX-58 and UX-105 tests to expect no header badge. Acceptance check in the running app (Admin, Northwind demo): all lines passed except 375 px, which the verifier could not emulate. UI/UX audit (375, 768, 1440 px, both themes, keyboard): no Blocker or Major finding. Reviews: backend-permission-reviewer found nothing; ui-ia-auditor and ui-consistency-auditor found no new Blocker.
+- **Follow-ups:** UX-284 (Refresh wraps alone at 375 px), UX-286 (tile and bar show the same count under two names), UX-287 (unused CSS in `organization.html`) are new. UX-285 (the link lands on a closed panel) was closed as not a bug, by code read only: `app.js:314` opens the panel.
+
 ### AL-20261209-14 · UX-274 closed with UX-133: the stacked attention links are 44 px high
 - **Date:** 2026-12-09
 - **Who:** Claude (asked by the owner to add it after the adversarial test of UX-133)
