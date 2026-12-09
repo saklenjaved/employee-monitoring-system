@@ -320,8 +320,8 @@ def platform_dashboard(request):
 
 
 def _trend_response(request, employee_ids, widen=True):
-    """JSON for a trend chart. Uses the same date range as the page. Team and organization charts widen it
-    to two weeks for context; an employee's chart shows exactly the dates selected on its page."""
+    """JSON for a trend chart. Uses the same date range as the page. Own and team charts widen it
+    to two weeks for context; the organization and employee charts show exactly the dates selected on their page."""
     organization = request.user.organization
     start, end, _ = _date_range(request, organization)
     if widen:
@@ -397,7 +397,8 @@ def team_trend(request, pk):
 
 @role_required(Role.ADMIN)
 def organization_trend(request):
-    return _trend_response(request, visible_employees(request.user).values_list("pk", flat=True))
+    # Exactly the selected dates (UX-63): "Today" must not chart two weeks.
+    return _trend_response(request, visible_employees(request.user).values_list("pk", flat=True), widen=False)
 
 
 @role_required(Role.ADMIN)

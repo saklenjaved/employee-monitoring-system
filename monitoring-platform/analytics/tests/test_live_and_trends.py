@@ -59,16 +59,30 @@ class TrendTests(TestCase):
 
     # --- Values ---------------------------------------------------------------------------
 
-    def test_trend_covers_two_weeks_and_sums_hours_per_category(self):
-        data = self.get(self.admin_a, "trend_organization").json()
+    def test_team_trend_covers_two_weeks_and_sums_hours_per_category(self):
+        data = self.get(self.admin_a, "trend_team", self.team.pk).json()
         self.assertEqual(len(data["labels"]), services.TREND_MIN_DAYS)
         self.assertEqual(data["labels"][-1], "2026-11-02")
         self.assertEqual(data["series"]["productive"][-1], 2.0)
         self.assertEqual(data["series"]["productive"][-2], 1.0)
         self.assertEqual(data["series"]["unproductive"][-1], 0.5)
-        self.assertEqual(data["series"]["unclassified"][-1], 1.0)
         self.assertEqual(data["activity_percent"][-1], 75.0)
         self.assertIsNone(data["activity_percent"][0])
+
+    def test_organization_trend_for_one_day_is_one_day_with_that_days_hours(self):
+        # UX-63: "Today" must chart the selected day only, not two weeks.
+        data = self.get(self.admin_a, "trend_organization").json()
+        self.assertEqual(data["labels"], ["2026-11-02"])
+        self.assertEqual(data["series"]["productive"], [2.0])  # yesterday's 1 h is not included
+        self.assertEqual(data["series"]["unproductive"], [0.5])
+        self.assertEqual(data["series"]["unclassified"], [1.0])
+        self.assertEqual(data["activity_percent"], [75.0])
+
+    def test_organization_trend_for_seven_days_is_seven_days(self):
+        self.client.force_login(self.admin_a)
+        data = self.client.get(reverse("trend_organization"), {"start": "2026-10-27", "end": "2026-11-02"}).json()
+        self.assertEqual(len(data["labels"]), 7)
+        self.assertEqual(data["labels"][0], "2026-10-27")
 
     def test_a_longer_range_is_kept_as_chosen(self):
         self.client.force_login(self.admin_a)
