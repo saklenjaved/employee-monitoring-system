@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
+from django.db.models import Case, CharField, F, Q, Value, When
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render
 from django.utils import timezone
@@ -88,8 +89,24 @@ def action_label(action):
     return words[:1].upper() + words[1:]
 
 
-def _show(entry):
+FORMER_USER = "Former user"
+
+
+_GONE = Q(actor__isnull=True) & ~Q(actor_email="")  # entries whose account was deleted
+
+
+def who_label(entry, viewer):
+    """The User column text. An Admin sees a Super Admin's name only, never their email (UX-70)."""
+    if viewer.role != Role.SUPER_ADMIN and not entry.actor_id and entry.actor_email:
+        return FORMER_USER  # the account is gone, so its role is unknown and the email stays hidden
+    if entry.actor_id and entry.actor.role == Role.SUPER_ADMIN and viewer.role != Role.SUPER_ADMIN:
+        return entry.actor.full_name.strip() or "Platform administrator"
+    return entry.actor_email or "System"
+
+
+def _show(entry, viewer):
     """Adds the display values to one entry. The conversion to the display time zone happens only here."""
+    entry.who = who_label(entry, viewer)
     local = entry.created_at.astimezone(DISPLAY_ZONE)
     entry.local_date = f"{local.day} {local:%b %Y}"  # 19 Nov 2026
     entry.local_time = local.strftime("%I:%M %p")  # 02:45 PM
@@ -106,7 +123,27 @@ def _build_listing(request, viewer):
     """
     visible = entries_for(viewer)
     start, end, date_error = _date_range(request)
-    entries = visible.select_related("organization")
+    entries = visible.select_related("organization", "actor")
+    search_fields = ("action", "actor_email", "target_id", "detail")
+    if viewer.role != Role.SUPER_ADMIN:
+        # An Admin must not find a Super Admin by email, so those emails are blanked for the search.
+        entries = entries.annotate(
+            searchable_email=Case(
+                When(Q(actor__role=Role.SUPER_ADMIN) | _GONE, then=Value("")),
+                default=F("actor_email"),
+                output_field=CharField(),
+            )
+        )
+        search_fields = ("action", "searchable_email", "target_id", "detail", "actor__full_name")
+        # Sort by what the Admin sees (the name for a Super Admin), so the order does not leak the email.
+        entries = entries.annotate(
+            who_sort=Case(
+                When(_GONE, then=Value(FORMER_USER)),
+                When(actor__role=Role.SUPER_ADMIN, then=F("actor__full_name")),
+                default=F("actor_email"),
+                output_field=CharField(),
+            )
+        )
     if start:
         entries = entries.filter(created_at__gte=start)
     if end:
@@ -116,7 +153,7 @@ def _build_listing(request, viewer):
     filters = [
         Filter("action", "Action", actions, lambda rows, value: rows.filter(action=value)),
     ]
-    columns = ADMIN_COLUMNS
+    columns = tuple(Column("Who", "who", "who_sort", True) if c.key == "who" else c for c in ADMIN_COLUMNS)
     if viewer.role == Role.SUPER_ADMIN:
         columns = SUPER_ADMIN_COLUMNS
         organizations = [(str(org.pk), org.name) for org in Organization.objects.order_by("name")]
@@ -127,7 +164,7 @@ def _build_listing(request, viewer):
         request,
         entries,
         columns,
-        search_fields=("action", "actor_email", "target_id", "detail"),
+        search_fields=search_fields,
         filters=filters,
         default_sort="when",
         default_descending=True,
@@ -140,7 +177,7 @@ def audit_log_list(request):
     viewer = request.user
     listing, visible, date_error = _build_listing(request, viewer)
     page = listing["page"]
-    page.object_list = [_show(entry) for entry in page.object_list]
+    page.object_list = [_show(entry, viewer) for entry in page.object_list]
     # The pager keeps the date range too, so the next page shows the same dates.
     dates = {key: value for key, value in (("from", request.GET.get("from", "")), ("to", request.GET.get("to", ""))) if value and not date_error}
     if dates:
@@ -184,9 +221,9 @@ def _export_header(with_organization, zone_label):
     return names + ["Action", "Record", "Detail"]
 
 
-def _export_row(entry, with_organization):
+def _export_row(entry, with_organization, viewer):
     when = entry.created_at.astimezone(DISPLAY_ZONE).strftime("%Y-%m-%d %H:%M")
-    cells = [when, entry.actor_email or "System"]
+    cells = [when, who_label(entry, viewer)]
     if with_organization:
         cells.append(entry.organization.name if entry.organization else "Platform")
     target = f"{entry.target_type.split('.')[-1]} #{entry.target_id}" if entry.target_type else ""
@@ -215,7 +252,7 @@ def audit_log_export(request):
     writer = csv.writer(response)
     writer.writerow(_export_header(with_organization, zone_label))
     for entry in entries:
-        writer.writerow(_export_row(entry, with_organization))
+        writer.writerow(_export_row(entry, with_organization, viewer))
     record_event(
         viewer,
         "audit_log.exported",

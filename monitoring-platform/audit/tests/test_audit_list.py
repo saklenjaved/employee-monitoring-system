@@ -108,7 +108,7 @@ class AuditTimeAndFilterTests(TestCase):
         from audit.views import _show
 
         entry = AuditLog(action="monitoring.started", created_at=datetime(2026, 11, 19, 9, 15, tzinfo=timezone.utc))
-        shown = _show(entry)
+        shown = _show(entry, self.admin)
         self.assertEqual(shown.local_date, "19 Nov 2026")
         self.assertEqual(shown.local_time, "02:45 PM")  # 09:15 UTC is 14:45 in India
         self.assertEqual(entry.created_at.hour, 9)  # the stored value is not changed

@@ -67,6 +67,19 @@
 
 ## Log
 
+### AL-20261209-27 · UX-70: the Admin's audit log shows a Super Admin's name, not their email
+- **Date:** 2026-12-09
+- **Who:** Claude, on the owner's request to start UX-70 (owner chose option A on 2026-12-07).
+- **Type:** Fix
+- **Ticket:** UX-70
+- **Why:** An Admin could read the Super Admin's email in the User column, which the audit rule treats as personal detail beyond the record ID.
+- **What:** `audit/views.py`: new `who_label` shows the actor's full name (or "Platform administrator" if empty) when the actor is a Super Admin and the viewer is not; used on the page and in the CSV. For Admins the search blanks Super Admin emails (so an email cannot be found by searching) and also matches the actor's name. `templates/audit/log_list.html` uses the new label for the text and tooltip. The entry still stores the actor ID and email; the Super Admin still sees emails.
+- **Decision:** None new (owner decision 2026-12-07).
+- **Also:** the adversarial-tester found that sorting by User followed the hidden email; the Admin's sort now uses what is shown. Owner decision 2026-12-09: an entry whose account was deleted shows "Former user" to an Admin (page, CSV, search, sort), because its role is unknown. The Super Admin still sees the stored email. This also hides the email of deleted non-Super-Admin users from Admins.
+- **Review:** the backend-permission-reviewer found the Admin dashboard Recent activity feed (`analytics/services.py` `_who`) still showed a nameless Super Admin's email. Fixed: a Super Admin shows by name or "Platform administrator"; test `analytics/tests/test_ux70_feed_super_admin_email.py`. Choice to note: "Former user" also covers deleted accounts from the Admin's own organization. Searching "Former user" finds nothing (low impact, left).
+- **Verification:** acceptance-verifier on the demo database: all lines passed except "Former user" (no such demo entry; unit tests only). `audit/tests/test_ux70_super_admin_email_hidden.py` and the tester's `test_ux70_adversarial.py`. `manage.py test audit`: 125 OK. Browser check, reviewer and coverage gate not run.
+- **Follow-ups:** None.
+
 ### AL-20261209-22 · UX-289: "Total employees" counts active people only
 - **Date:** 2026-12-09
 - **Who:** Claude. The owner chose "remove the line".

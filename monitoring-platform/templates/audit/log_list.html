@@ -106,7 +106,7 @@
               <span class="al-when-time">{{ row.local_time }} · {{ row.ago }} ago</span>
             </td>
             <td data-label="User">
-              <span class="al-user" title="{{ row.actor_email|default:'System' }}">{{ row.actor_email|default:"System" }}</span>
+              <span class="al-user" title="{{ row.who }}">{{ row.who }}</span>
               {% if user.role == "super_admin" %}<span class="al-org">{{ row.organization.name|default:"Platform" }}</span>{% endif %}
             </td>
             <td data-label="Action">{{ row.action_label }}</td>

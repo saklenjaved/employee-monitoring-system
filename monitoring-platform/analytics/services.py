@@ -834,8 +834,13 @@ RECENT_ACTIVITY_PER_PAGE = 5
 DISPLAY_ZONE = report_zone()
 
 
-def _who(actor):
-    return (actor.full_name or actor.email) if actor else "System"
+def _who(actor, actor_email=""):
+    """The name shown in the feed. A Super Admin is shown by name only, never by email (UX-70)."""
+    if not actor:
+        return "Former user" if actor_email else "System"  # the account was deleted
+    if actor.role == Role.SUPER_ADMIN:
+        return actor.full_name.strip() or "Platform administrator"
+    return actor.full_name or actor.email
 
 
 def recent_activity_feed(organization, page=1, per_page=RECENT_ACTIVITY_PER_PAGE):
@@ -857,9 +862,9 @@ def _feed_rows(entries):
         icon, status, template = ACTIVITY_FEED[entry.action]
         subject = subjects.get((entry.target_type, entry.target_id), {})
         name = subject.get("name", "an employee")
-        text = template.format(who=_who(entry.actor), name=name, device=subject.get("device", "a PC"))
+        text = template.format(who=_who(entry.actor, entry.actor_email), name=name, device=subject.get("device", "a PC"))
         if entry.action == "user.activated" and entry.actor_id and entry.actor_id != subject.get("user_id"):
-            text = f"{_who(entry.actor)} activated {name}"
+            text = f"{_who(entry.actor, entry.actor_email)} activated {name}"
         local = entry.created_at.astimezone(DISPLAY_ZONE)
         rows.append(
             {
