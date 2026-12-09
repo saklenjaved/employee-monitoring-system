@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.db.models import Case, CharField, F, Q, Value, When
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render
@@ -104,7 +105,31 @@ def who_label(entry, viewer):
     return entry.actor_email or "System"
 
 
-def _show(entry, viewer):
+def target_names(entries, viewer):
+    """{(target_type, target_id): name} for the people and organizations on one page of entries.
+
+    Only names are shown, never an internal number (UX-124). An Admin sees a name only for a person who is
+    in their own organization now, or their own organization. Anything else gets no name.
+    """
+    def is_number(text):
+        # Plain ASCII digits of a sane length only: a huge or odd value must not crash the page.
+        return text.isascii() and text.isdigit() and len(text) <= 18
+
+    user_ids = {int(e.target_id) for e in entries if e.target_type == "accounts.User" and is_number(e.target_id)}
+    org_ids = {int(e.target_id) for e in entries if e.target_type == "organizations.Organization" and is_number(e.target_id)}
+    if viewer.role != Role.SUPER_ADMIN and not viewer.organization_id:
+        return {}  # an Admin without an organization gets no names
+    users = get_user_model().objects.filter(pk__in=user_ids)
+    organizations = Organization.objects.filter(pk__in=org_ids)
+    if viewer.role != Role.SUPER_ADMIN:
+        users = users.filter(organization=viewer.organization)
+        organizations = organizations.filter(pk=viewer.organization_id)
+    names = {("accounts.User", str(u.pk)): u.full_name.strip() for u in users}
+    names.update({("organizations.Organization", str(o.pk)): o.name for o in organizations})
+    return names
+
+
+def _show(entry, viewer, names=None):
     """Adds the display values to one entry. The conversion to the display time zone happens only here."""
     entry.who = who_label(entry, viewer)
     local = entry.created_at.astimezone(DISPLAY_ZONE)
@@ -112,7 +137,7 @@ def _show(entry, viewer):
     entry.local_time = local.strftime("%I:%M %p")  # 02:45 PM
     entry.ago = timesince(entry.created_at).split(",")[0]  # 5 minutes
     entry.action_label = action_label(entry.action)
-    entry.target_label = entry.target_type.split(".")[-1]  # "accounts.User" shows as "User"
+    entry.target_name = (names or {}).get((entry.target_type, entry.target_id), "")
     return entry
 
 
@@ -177,7 +202,8 @@ def audit_log_list(request):
     viewer = request.user
     listing, visible, date_error = _build_listing(request, viewer)
     page = listing["page"]
-    page.object_list = [_show(entry, viewer) for entry in page.object_list]
+    names = target_names(list(page.object_list), viewer)
+    page.object_list = [_show(entry, viewer, names) for entry in page.object_list]
     # The pager keeps the date range too, so the next page shows the same dates.
     dates = {key: value for key, value in (("from", request.GET.get("from", "")), ("to", request.GET.get("to", ""))) if value and not date_error}
     if dates:

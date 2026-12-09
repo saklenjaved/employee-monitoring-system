@@ -112,7 +112,7 @@
             <td data-label="Action">{{ row.action_label }}</td>
             <td data-label="Description">
               <span class="al-desc" title="{{ row.detail }}">{{ row.detail|default:"-" }}</span>
-              {% if row.target_type %}<span class="al-target">{{ row.target_label }} #{{ row.target_id }}</span>{% endif %}
+              {% if row.target_name %}<span class="al-target">{{ row.target_name }}</span>{% endif %}
             </td>
           </tr>
         {% endfor %}

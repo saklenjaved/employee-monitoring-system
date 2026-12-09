@@ -15,6 +15,17 @@
 ### Entry template
 
 ```markdown
+### AL-20261209-30 · UX-107: screenshot settings table says why a PC has no screenshots, and no raw upload codes
+- **Date:** 2026-12-09
+- **Who:** Claude, on the owner's request to work on UX-107.
+- **Type:** Fix
+- **Ticket:** UX-107
+- **Why:** "Which PCs have these settings" read "Monitoring disabled" for a PC with screenshots off, excluded or not set up, so an Admin thought all monitoring had stopped. A failed upload showed its raw error code.
+- **What:** `screenshots/views.py`: the off state now reads "Setup not finished" (no policy, or one not fully configured), "Screenshots off" (configured but off) or "Excluded". New `upload_error_words()` maps `upload_failed`, `upload_rejected`, `upload_expired` and `upload_url_not_https` to plain words; an unknown code reads "Upload failed". `templates/screenshots/settings.html` shows the words, never the code. `test_pages.py` updated, plus new `test_ux107_adversarial.py` (29 tests).
+- **Decision:** The ticket did not define "not set up". Claude chose: policy missing or not fully configured (interval, retention, blur). Found by the adversarial tester: the page creates a policy row before building the table, so the first version never showed it. Fixed.
+- **Verification:** `manage.py test screenshots`: 178 pass. Acceptance verifier on the demo database (current code): Setup not finished, Screenshots off and Excluded Pass, "Monitoring disabled" gone. The failed-upload wording was Not verified in the running app (no screenshot rows in the demo data); it is covered by tests only. Both themes and 375 px were not checked.
+- **Follow-ups:** UX-117 (Person page raw codes) is related and still open.
+
 ### AL-20261209-26 · UX-297: Unproductive badge reaches 4.5:1 contrast in the light theme
 - **Date:** 2026-12-09
 - **Who:** Claude, on the owner's request to start UX-297.
@@ -66,6 +77,28 @@
 ---
 
 ## Log
+
+### AL-20261209-29 · UX-124: audit log Description shows names, not "User #26"
+- **Date:** 2026-12-09
+- **Who:** Claude, on the owner's request to work on UX-124.
+- **Type:** Fix
+- **Ticket:** UX-124
+- **Why:** The Description column printed the record type and number ("User #26"), which a reader cannot use.
+- **What:** `audit/views.py`: new `target_names()` looks up, once per page, the full name of a person target and the name of an organization target. An Admin only gets a name for a person currently in their own organization or for their own organization; an Admin without an organization gets none. Only ASCII digits of up to 18 characters are looked up (the adversarial tester found a 500 on huge or Unicode-digit IDs; fixed). `templates/audit/log_list.html` shows the name or nothing. The CSV export keeps the Record reference. New tests: `audit/tests/test_ux124_adversarial.py` (30) and `test_ux124_no_org_admin.py`.
+- **Decision:** None.
+- **Verification:** `manage.py test audit`: 156 pass. Acceptance verifier on the demo database: Admin page, Super Admin page and CSV all Pass. Backend permission reviewer: no Blocker or Major. Consistency and UX auditors added UX-313 to UX-316. Full backend suite not run; both themes and 375 px not re-checked by me.
+- **Follow-ups:** UX-312 (bare "exclusion 1"), UX-315 (policy-change detail text), UX-316 (detail wording). The name shown is the person's current name, and the search box does not search the shown name.
+
+### AL-20261209-31 · UX-90: Admin sidebar grouped by job
+- **Date:** 2026-12-09
+- **Who:** Claude, on the owner's request to work on UX-90.
+- **Type:** Fix
+- **Ticket:** UX-90 (also closes UX-308, found by the audit of this change)
+- **Why:** The Admin sidebar followed the tables. Unclassified sat beside Rules, Monitoring settings and Screenshot settings were in "Setup" while Screenshots and Rules were in "Monitoring", and "Compliance" held one item.
+- **What:** `templates/base.html` (Admin menu only): "Unclassified" is no longer a sidebar item, and "Rules" stays marked current on both pages. "Setup" is now "Settings" and holds Monitoring settings, Screenshot settings and Deployment. "Audit logs" moved into "Monitoring" next to Screenshots, and the one-item "Compliance" group is gone. New `templates/includes/_rules_tabs.html` and a `.sub-nav` style in `base.html` (44 px targets on a phone): two tabs, Rules and Unclassified, placed under the page heading on both pages. Manager, Employee and Super Admin sidebars are unchanged. A local `.claude/launch.json` (dev server for browser checks) was used but is not committed: it holds a machine-specific path.
+- **Decision:** The ticket allowed "Audit logs" in Settings or next to Screenshots. Claude chose next to Screenshots. Deployment stays in Settings (it was in Setup). Not a `DEC-` item.
+- **Verification:** New `accounts/tests/test_ux90_sidebar_groups.py` (groups, no single-item group, no duplicates, other roles unchanged, tabs, 403 for other roles, phone rule order, tabs after the h1). Updated `test_shell_nav.py`, `test_ux65_page_names_attacks.py` and `test_ux65_page_names_second_pass.py` (two tests now add one unclassified item, because the dashboard attention row is the only dashboard link). Full backend suite after all fixes: 2321 tests, OK. (An earlier run, before the other uncommitted work changed, had 1 failure in `screenshots.tests.test_pages`, UX-107, not related to this change.) Browser check on the demo database: groups, current-page marks and both tabs correct; tab text 5.5 to 5.8:1 (light) and 6.2 to 7.4:1 (dark); keyboard Tab shows a focus ring and Enter opens the page. It found one bug: the 44 px phone rule for the tabs sat above the base rule, so the tabs were 36 px high at 375 px. Fixed and re-measured at 44 px. The three UI auditors ran: IA found nothing new; consistency found UX-308 (tabs above the h1, fixed) and UX-309; the browser audit found UX-310 and UX-311. The Rules page still scrolls sideways at 375 px: that is UX-303. Adversarial-tester: 25 new tests in `accounts/tests/test_ux90_adversarial.py`, no bugs found; it broke the sidebar and tab conditions and the tests failed. Acceptance-verifier: 7 of 8 lines Pass; the 44 px tab height on a phone it could not measure, and Claude measured it earlier at 44 px. A first auditor run found the changes gone because the working tree had been stashed; Claude copied only the UX-90 files back from `stash@{0}` and left the stash in place.
+- **Follow-ups:** UX-293 should be done next. Open from the audit: UX-309, UX-310, UX-311. A4 is still open.
 
 ### AL-20261209-27 · UX-70: the Admin's audit log shows a Super Admin's name, not their email
 - **Date:** 2026-12-09
