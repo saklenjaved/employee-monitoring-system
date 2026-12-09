@@ -15,6 +15,18 @@
 ### Entry template
 
 ```markdown
+### AL-20261209-24 · UX-68: 44 px touch targets for sort links and text actions on a phone
+- **Date:** 2026-12-09
+- **Who:** Claude, on the owner's request to work on UX-68.
+- **Type:** Fix
+- **Ticket:** UX-68
+- **Why:** Sort links were 17 px high and text actions 20 to 22 px at 375 px, below the 44 px touch minimum (ui-ux-standard §6).
+- **What:** `templates/base.html`, inside the existing 640 px block: `.data-table th a`, `.muted a`, `.empty a` and `.card-actions a` get `min-height: 44px` with centred text; `.chart-table summary` ("Show as table") gets 44 px and keeps its disclosure marker. Browser check found two gaps, fixed the same day: `.rl-table th a` (Rules) added to the rule, and the phone header row of `.data-table` lists now keeps its sort links visible (before, Teams had no sort control on a phone). Desktop rules are unchanged. New test `analytics/tests/test_ux68_phone_text_targets.py` reads the phone block of `base.html`.
+- **Later the same day:** acceptance check found row "Edit" links (21 px) and the list bar "Clear" link (23 to 25 px) still small. Added `.data-table td > a` and `.list-bar a` to the phone rule; new test `analytics/tests/test_ux68_row_links.py`. This last change was tested by reading CSS only, not measured in a browser.
+- **Decision:** None. Inline links in sentences are included because the ticket names them.
+- **Verification:** `manage.py test analytics devices`: 1348 tests, OK (one unrelated failure on the first run did not repeat). Checked in headless Chrome at 375 px and 1440 px as the Northwind Admin: sort links on People, Teams and Rules, the text actions, "Show as table" and the card actions are all 44 px at 375 px; desktop is unchanged (16 to 22 px). Not covered: Admins and Devices lists (no URL found for this role).
+- **Follow-ups:** UX-153 (card action links) is covered by the `.card-actions a` rule, measured 44 px. Not fixed, out of this ticket: the Unclassified list hides its sort links at 375 px (`.uc-table`), and the Rules page scrolls sideways at 375 px (`.rl-table` min-width 760 px, ui-ux-standard §7). Both need tickets. The long-running dev servers on ports 8765 and 8766 serve the old CSS and need a restart.
+
 ### AL-20261209-23 · UX-65: Rules and Unclassified pages use the sidebar names
 - **Date:** 2026-12-09
 - **Who:** Claude, on the owner's request to work on UX-65.
