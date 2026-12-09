@@ -15,6 +15,16 @@
 ### Entry template
 
 ```markdown
+### AL-20261209-31 · UX-281: Attention tile says its number counts kinds of issue
+- **Date:** 2026-12-09
+- **Who:** Claude, on the owner's request to work on UX-281.
+- **Type:** Fix
+- **Ticket:** UX-281
+- **Why:** The tile showed `6` above rows like "10 employees" with no unit, so it read as people or PCs.
+- **What:** `templates/analytics/_live.html`: the line under the number now reads "kind(s) of issue, not people or PCs" (singular for 1). The "n open" badge is unchanged; UX-286 decides the duplicate count. New `analytics/tests/test_ux281_attention_unit.py`; `test_admin_dashboard_monitoring_off.py` updated to the new wording.
+- **Verification:** `manage.py test analytics`: 885 pass. Not checked in the running app, both themes or 375 px.
+- **Follow-ups:** UX-286 (count drawn twice). Audits added UX-317 (tile line says what the number is not; wraps to three lines), UX-318 (no thousand separators) and UX-319 (tile reads "0 kinds of issue" next to "All clear"). Adversarial tester, acceptance verifier and permission review found no bug; singular wording and 768/375 px not verified in the running app.
+
 ### AL-20261209-30 · UX-107: screenshot settings table says why a PC has no screenshots, and no raw upload codes
 - **Date:** 2026-12-09
 - **Who:** Claude, on the owner's request to work on UX-107.
