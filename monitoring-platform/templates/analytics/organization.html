@@ -61,6 +61,9 @@
   .kpi-attn { border-color: #f59e0b; }
   .kpi-attn .kpi-icon { background: color-mix(in srgb, #f59e0b 16%, var(--c-surface)); color: var(--c-warn); }
   @media (max-width: 600px) { .kpi-value { font-size: 1.4em; } }
+  /* UX-290: on a phone the Needs attention panel comes before the key numbers (exceptions first). */
+  .dash-first { display: flex; flex-direction: column; }
+  @media (max-width: 600px) { .dash-first > .attn { order: -1; } }
 
   /* Needs attention: one compact bar; the list opens on demand */
   .attn-details { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px; }
@@ -210,6 +213,7 @@
   </div>
 </header>
 
+<div class="dash-first">
 <section class="section" aria-label="Key numbers" id="live-panel" hx-get="{% url 'dashboard_live' %}" hx-trigger="every 10s" hx-swap="innerHTML">
   {% include "analytics/_live.html" %}
 </section>
@@ -224,6 +228,7 @@
     <div id="attn-body">{% include "analytics/_attention_list.html" %}</div>
   </details>
 </section>
+</div>
 
 <section class="section" aria-label="Monitoring overview and team performance">
   <div class="row row-two">
