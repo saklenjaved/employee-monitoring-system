@@ -25,7 +25,6 @@
       <p class="kpi-value">{{ live.monitoring_active_count }}</p>
       <p class="kpi-context">of {{ live.active_count }} active employees</p>
       <a class="kpi-link" id="kpi-monitored-link" href="{% url 'person_list' %}?monitoring=active">Show monitored people</a>
-      {% if live.ready_to_start_count %}<a class="kpi-link" id="kpi-ready-link" href="{% url 'deployment' %}?connection=ready_to_start#employees">{{ live.ready_to_start_count }} PC{{ live.ready_to_start_count|pluralize }} waiting to start</a>{% endif %}
     </div>
   </article>
   <article class="kpi{% if live.attention_count %} kpi-attn{% endif %}">

@@ -95,19 +95,19 @@ class TileMarkupTests(Ux57TestCase):
                 found[label] = [(i, href) for i, href, _ in anchors(article)]
             self.assertEqual(found, {label: [(TILE_IDS[label], href)] for label, href in expected.items()}, url_name)
 
-    def test_waiting_to_start_link_survives_beside_the_new_monitoring_link(self):
+    def test_monitoring_active_tile_has_only_the_monitored_link(self):
         make_device(self.ann, last_seen=timezone.now())
         html = self.page(reverse("dashboard_live"))
         tile = next(a for a in ARTICLE.findall(html) if "Monitoring active" in a)
 
-        self.assertEqual([i for i, _, _ in anchors(tile)], ["kpi-monitored-link", "kpi-ready-link"])
+        self.assertEqual([i for i, _, _ in anchors(tile)], ["kpi-monitored-link"])
 
     def test_link_ids_are_unique_so_focus_survives_the_ten_second_refresh(self):
         make_device(self.ann, last_seen=timezone.now())
         ids = [i for i, _, _ in anchors(self.page(reverse("dashboard_organization"))) if i.startswith("kpi-")]
 
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), 5)
+        self.assertEqual(len(ids), 4)  # UX-288: no second link in Monitoring active
 
     def test_no_tile_link_shares_its_words_with_a_link_that_goes_elsewhere(self):
         # Everything that can fill the Needs attention list at once.

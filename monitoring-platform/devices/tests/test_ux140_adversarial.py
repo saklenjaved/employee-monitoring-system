@@ -70,10 +70,10 @@ class FiguresAgreeTests(Ux140Base):
         table = body.split('id="employee-monitoring"', 1)[1]
         self.assertEqual(table.count(">Installed – Not started</span>"), 3)
         self.assertEqual(self.row_number(dashboard), 3)
-        tile = TILE_LINK.search(body)
-        self.assertEqual(tile.group(2), "3")
+        # UX-288: the tile has no second link, so the row is the one door to the list.
+        self.assertIsNone(TILE_LINK.search(body))
 
-        for href in (ROW_LINK.search(body).group(1), tile.group(1)):
+        for href in (ROW_LINK.search(body).group(1),):
             followed = self.page(html.unescape(href).split("#")[0])
             self.assertEqual(followed.status_code, 200)
             self.assertEqual(sorted(r["device_name"] for r in followed.context["rows"]), ["R1", "R2", "R3"])

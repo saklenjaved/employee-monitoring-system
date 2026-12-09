@@ -33,6 +33,17 @@
 
 ## Log
 
+### AL-20261209-21 · UX-288: one door to PCs waiting to start
+- **Date:** 2026-12-09
+- **Who:** Claude, asked by the owner.
+- **Type:** Fix
+- **Ticket:** UX-288
+- **Why:** The "Monitoring active" tile had a second link, "n PCs waiting to start", that opened the same list as the Needs attention row on the same screen.
+- **What:** `templates/analytics/_live.html`: removed the `kpi-ready-link`. The Needs attention row (`attn-go-ready`) stays as the one door. Updated the tests that expected the tile link (`devices/tests/test_ready_to_start_attacks.py`, `devices/tests/test_ux140_adversarial.py`, `analytics/tests/test_ux57_adversarial.py`: tile link count 5 to 4). New `analytics/tests/test_ux288_one_door_to_ready_pcs.py` (3 tests: tile has one link on the page and on the live refresh; the row still counts and links once; no ready link when none wait).
+- **Decision:** None.
+- **Verification:** `manage.py test analytics devices`: 1334 tests, OK. Not checked in a browser.
+- **Follow-ups:** UX-289 waits for the owner's choice (link or remove). UX-290 is easier now: the tile is shorter.
+
 ### AL-20261209-20 · UX-292: jump-target sections clear the top bar
 - **Date:** 2026-12-09
 - **Who:** the user asked, Claude did the work.

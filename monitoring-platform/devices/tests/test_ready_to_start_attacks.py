@@ -54,24 +54,25 @@ class ReadyToStartTests(Base):
     def count(self):
         return self.dashboard().context["live"]["ready_to_start_count"]
 
-    def test_a_ready_pc_gets_a_row_a_tile_link_and_is_counted_once_in_the_badge(self):
+    def test_a_ready_pc_gets_a_row_no_tile_link_and_is_counted_once_in_the_badge(self):
         ready(self.signed_in("Rita Ready"), "RITA-PC")
         page = self.dashboard()
         self.assertContains(page, "1 PC installed, waiting for monitoring to start.")
-        self.assertContains(page, "1 PC waiting to start")
-        self.assertContains(page, reverse("deployment") + LINK, count=2)
+        # UX-288: the attention row is the one door; the tile has no second link.
+        self.assertNotContains(page, "1 PC waiting to start")
+        self.assertContains(page, reverse("deployment") + LINK, count=1)
         self.assertEqual(page.context["live"]["attention_count"], 1)
         self.assertNotContains(page, "Nothing needs your attention")
         self.assertEqual(self.listed(), ["RITA-PC"])
 
-    def test_the_refreshing_tiles_keep_the_link(self):
+    def test_the_refreshing_tiles_carry_no_ready_link(self):
         ready(self.signed_in("Rita Ready"), "ONE")
         ready(self.signed_in("Ravi Ready"), "TWO")
         self.client.force_login(self.admin_a)
         tiles = self.client.get(reverse("dashboard_live"))
-        self.assertContains(tiles, "2 PCs waiting to start")
-        # The id is what lets htmx put keyboard focus back on the link after a refresh.
-        self.assertContains(tiles, 'id="kpi-ready-link"')
+        self.assertNotContains(tiles, "waiting to start")
+        self.assertNotContains(tiles, 'id="kpi-ready-link"')
+        self.assertContains(tiles, LINK, count=1)  # only the attention row, swapped in with the tiles
 
     def test_nothing_waiting_shows_no_row_and_no_tile_link(self):
         page = self.dashboard()
