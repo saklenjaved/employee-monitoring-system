@@ -28,7 +28,7 @@
               <td>{{ row.state }}</td>
               <td>{% if row.interval %}every {{ row.interval }} s{% else %}-{% endif %}</td>
               <td>{% if row.last_when %}{{ row.last_when|date:"j M Y, H:i" }} IST{% else %}<span class="muted">None yet</span>{% endif %}</td>
-              <td>{% if row.last %}{{ row.last.get_status_display }}{% if row.last.error_code %} ({{ row.last.error_code }}){% endif %}{% else %}<span class="muted">-</span>{% endif %}</td>
+              <td>{% if row.last %}{{ row.last.get_status_display }}{% if row.upload_error %} ({{ row.upload_error }}){% endif %}{% else %}<span class="muted">-</span>{% endif %}</td>
             </tr>
           {% endfor %}
         </tbody>

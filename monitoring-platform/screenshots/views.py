@@ -26,10 +26,35 @@ from workforce.services import visible_employees
 
 from . import services
 from .forms import ExclusionForm, ScreenshotFilterForm, ScreenshotSettingsForm
-from .models import Screenshot, ScreenshotExclusion, ScreenshotStatus
+from .models import Screenshot, ScreenshotExclusion, ScreenshotPolicy, ScreenshotStatus
 
 PAGE_SIZE = 24
 DISPLAY_ZONE = ZoneInfo(settings.DISPLAY_TIMEZONE)
+
+
+# Plain words for the error codes a failed upload can carry. An unknown code gets a general sentence.
+UPLOAD_ERROR_WORDS = {
+    "upload_failed": "Upload failed, will retry",
+    "upload_rejected": "Upload refused by storage",
+    "upload_expired": "Upload link expired",
+    "upload_url_not_https": "Upload blocked: link was not secure",
+}
+
+
+def upload_error_words(error_code):
+    """The plain-language reason for a failed upload, or "" when there is no error code."""
+    if not error_code:
+        return ""
+    return UPLOAD_ERROR_WORDS.get(error_code, "Upload failed")
+
+
+def _off_state(organization_policy):
+    """Why screenshots are not being taken for this person, in plain words."""
+    if organization_policy is None or not organization_policy.is_configured:
+        return "Setup not finished"
+    if not organization_policy.enabled:
+        return "Screenshots off"
+    return "Excluded"
 
 
 def _device_rows(organization):
@@ -38,13 +63,14 @@ def _device_rows(organization):
     "Applied" means the PC fetched the policy version the server expects (recorded when it was served).
     """
     rows = []
+    org_policy = ScreenshotPolicy.objects.filter(organization=organization).first()
     devices = Device.objects.filter(organization=organization, is_active=True).select_related("user")
     for device in devices.order_by("user__full_name"):
         policy = agent_policy(device)
         shots = policy["screenshots"]
         applied = device.policy_version_served == policy["policy_version"]
         if not shots["enabled"]:
-            state = "Monitoring disabled"
+            state = _off_state(org_policy)
         elif not device.is_online:
             state = "Waiting for agent connection"
         elif not applied:
@@ -59,6 +85,7 @@ def _device_rows(organization):
             "online": device.is_online,
             "interval": shots.get("interval_seconds"),
             "last": last,
+            "upload_error": upload_error_words(last.error_code) if last else "",
             "last_when": last.captured_at.astimezone(DISPLAY_ZONE) if last else None,
         })
     return rows

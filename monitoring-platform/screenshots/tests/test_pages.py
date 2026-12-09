@@ -328,7 +328,36 @@ class SettingsPageTests(ScreenshotPageTestCase):
         self.assertIsNotNone(self.status_of("Erin One")["last_when"])
         # Turning the setting off changes every PC's state.
         services.update_policy(self.admin_a, self.org_a, {"enabled": False})
-        self.assertEqual(self.status_of("Erin One")["state"], "Monitoring disabled")
+        self.assertEqual(self.status_of("Erin One")["state"], "Screenshots off")
+
+    def test_ux107_off_reasons_use_plain_words_not_monitoring_disabled(self):
+        services.add_exclusion(self.admin_a, self.org_a, user=self.e2)
+        self.assertEqual(self.status_of("Eli Two")["state"], "Excluded")
+        services.update_policy(self.admin_a, self.org_a, {"enabled": False})
+        self.assertEqual(self.status_of("Eli Two")["state"], "Screenshots off")
+        ScreenshotPolicy.objects.filter(organization=self.org_a).delete()
+        from screenshots.views import _device_rows  # the page itself creates a missing policy, so ask for the rows directly
+
+        rows = {row["name"]: row for row in _device_rows(self.org_a)}
+        self.assertEqual(rows["Eli Two"]["state"], "Setup not finished")
+        self.assertNotIn("Monitoring disabled", self.client.get(self.url).content.decode())
+
+    def test_ux107_failed_upload_shows_plain_words_never_the_raw_code(self):
+        from datetime import timedelta as td
+        cases = {
+            "upload_rejected": "Upload refused by storage",
+            "upload_expired": "Upload link expired",
+            "weird_new_code": "Upload failed",
+        }
+        for code, words in cases.items():
+            make_shot(self.e3, self.d3, self.day + td(days=30), ScreenshotStatus.FAILED, code)
+            body = self.client.get(self.url).content.decode()
+            self.assertIn(words, body)
+            self.assertNotIn(code, body)
+            Screenshot.objects.filter(error_code=code).delete()
+        # No error code: no extra words.
+        make_shot(self.e3, self.d3, self.day + td(days=30), ScreenshotStatus.UPLOADED)
+        self.assertEqual(self.status_of("Eve Three")["upload_error"], "")
 
     def test_settings_table_is_limited_to_the_organization(self):
         response = self.client.get(self.url)
