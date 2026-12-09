@@ -15,6 +15,17 @@
 ### Entry template
 
 ```markdown
+### AL-20261209-26 · UX-297: Unproductive badge reaches 4.5:1 contrast in the light theme
+- **Date:** 2026-12-09
+- **Who:** Claude, on the owner's request to start UX-297.
+- **Type:** Fix
+- **Ticket:** UX-297
+- **Why:** The ticket (from the UX audit) said the Type pills and category badges on Rules and Unclassified were under 4.5:1.
+- **What:** Re-measured in the browser with a correct colour conversion (the audit's figures came from a colour-parsing error: the tinted backgrounds were read as black). Only the Unproductive badge failed (4.01:1). `templates/productivity/rule_list.html`: `.rl-cat.unproductive` text now uses `--c-danger-text` (6.9:1). The Type pills measure 5.43 and 4.65, Productive 4.62: unchanged. New test `analytics/tests/test_ux297_pill_contrast.py` works the ratio out from the CSS and tokens for every label rule on both pages.
+- **Decision:** None.
+- **Verification:** The new test fails with the old colour and passes with the fix. `manage.py test`: see result below. Dark theme not re-measured (the audit reported it passing and no dark rule changed).
+- **Follow-ups:** None. The Website pill (4.65) and Productive badge (4.62) pass with little margin.
+
 ### AL-20261209-24 · UX-68: 44 px touch targets for sort links and text actions on a phone
 - **Date:** 2026-12-09
 - **Who:** Claude, on the owner's request to work on UX-68.
