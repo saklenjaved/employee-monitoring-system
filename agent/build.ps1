@@ -136,7 +136,7 @@ if ($SkipTests) {
 Invoke-Native "PyInstaller" {
     # --windowed: no console window when Windows starts the agent at sign-in.
     & $Python -m PyInstaller --noconfirm --clean --onedir --windowed --name winagent `
-        --paths src --hidden-import win32timezone `
+        --paths . --hidden-import win32timezone `
         --collect-submodules winagent `
         --collect-data tzdata `
         scripts\entry.py
@@ -158,7 +158,7 @@ function Get-ServerSetting([string]$Name) {
     if (-not (Test-Path -LiteralPath $EnvFile -PathType Leaf)) { return "" }
     $Line = Get-Content -LiteralPath $EnvFile | Where-Object { $_ -match "^\s*$Name\s*=" } | Select-Object -First 1
     if (-not $Line) { return "" }
-    return ($Line -replace "^\s*$Name\s*=\s*", "").Trim().Trim('"')
+    return ($Line -replace "^\s*$Name\s*=\s*", "").Trim().Trim('"').Trim("'")     # both kinds of quote, like settings_local.py
 }
 $ApiUrl = $env:WINAGENT_API_URL
 $CaFile = $env:WINAGENT_CA_FILE

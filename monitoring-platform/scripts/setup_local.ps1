@@ -16,11 +16,11 @@ param(
 $ErrorActionPreference = "Stop"
 $Server = Split-Path -Parent $PSScriptRoot          # monitoring-platform\
 $Python = Join-Path $Server ".venv\Scripts\python.exe"
-$DatabasePath = Join-Path $Server $Database
-
-if ($Database -eq "db.sqlite3") {
-    throw "Refusing to use db.sqlite3: it holds real accounts. Use the default demo.sqlite3 instead."
+# Only a plain file name is accepted, so no path, wildcard or empty value can reach the real file.
+if ($Database -notmatch '^[A-Za-z0-9_-]+\.sqlite3\z' -or $Database -eq "db.sqlite3") {
+    throw "Refusing to use '$Database'. db.sqlite3 holds real accounts. Give a plain file name such as demo.sqlite3."
 }
+$DatabasePath = Join-Path $Server $Database
 
 function Invoke-Python {
     # Django writes progress to stderr. Windows PowerShell would treat that as an error, so only the exit code counts here.
@@ -65,6 +65,6 @@ finally {
 
 Write-Host ""
 Write-Host "Ready. Start the server with:"
-Write-Host "  cd server"
+Write-Host "  cd monitoring-platform"
 Write-Host "  .\.venv\Scripts\python.exe manage.py runserver"
 Write-Host "Then open http://127.0.0.1:8000/ and sign in as admin@northwind.demo (password: demo-password-123)."

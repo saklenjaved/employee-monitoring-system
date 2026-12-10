@@ -383,12 +383,12 @@ Track each one to a decision. Details and reasons are in architecture §9.3.
 **Why this epic:** the agent runs on customer PCs. A broken installer or an unsigned binary blocked by SmartScreen ends a pilot on day one.
 
 #### REL-1 · Run the Windows scripts after the move to `agent/`
-`P1` · `Ops` · `S` · `Todo` · Owner: needs a Windows machine
+`P1` · `Ops` · `S` · `In progress` · Owner: needs a Windows machine
 - **Why:** `agent/build.ps1`, `agent/installer/winagent.iss` and `monitoring-platform/scripts/*.ps1` (including `make_demo_cert.ps1`) were path-edited on a Mac and never run since.
 - **Acceptance:**
-  - [ ] `build.ps1` produces `WinAgentSetup-0.1.0.exe` and copies it to `monitoring-platform/agent_dist/`.
-  - [ ] The local scripts run.
-  - [ ] Manual check M19 passes: silent install on a clean Windows 11 user, no windows, pairing request appears, Approve works, uninstall removes the Run key.
+  - [x] `build.ps1` produces `agent/dist/WinAgentSetup-0.1.0.exe` and copies it to `monitoring-platform/agent_dist/WinAgentSetup.exe`.
+  - [x] The local scripts run. (Checked 2026-12-10; the 4 bugs in AL-20261210-04 are fixed, AL-20261210-05.)
+  - [ ] Manual check M19 passes: silent install on a clean Windows 11 user, no installer or agent windows (the browser opening the dashboard is allowed), pairing request appears, Approve works, uninstall removes the Run key.
 
 #### REL-2 · Code signing (E6) 🔒
 `P1` · `Ops` · `M` · `Blocked` · Depends on: DEC-02

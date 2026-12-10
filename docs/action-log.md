@@ -15,6 +15,76 @@
 ### Entry template
 
 ```markdown
+### AL-20261210-08 · REL-1: M19 allows the browser that opens the dashboard after a silent install
+- **Date:** 2026-12-10
+- **Who:** The owner, asked by Claude.
+- **Type:** Decision
+- **Ticket:** REL-1
+- **Why:** M19 said "no windows", but `winagent.iss` opens the employee dashboard in the browser after install, also in silent mode.
+- **What:** M19 now means no installer or agent windows; the browser is allowed. Wording changed in `todo.md` and architecture §11. No code change.
+- **Verification:** none; M19 has not been run.
+- **Follow-ups:** run M19 on a new Windows 11 user.
+
+### AL-20261210-07 · REL-1: reviews found the database guard could still be bypassed; fixed
+- **Date:** 2026-12-10
+- **Who:** Claude (`agent-reviewer` and `backend-permission-reviewer` agents), on the owner's request.
+- **Type:** Fix
+- **Ticket:** REL-1
+- **Why:** `setup_local.ps1 -Database` with an empty value, a wildcard or a drive-relative name could still reach `db.sqlite3`.
+- **What:** `-Database` now accepts a plain `*.sqlite3` file name only (a path is no longer accepted). Added tests for those three forms, a single-quoted CA path and the PyInstaller search folder.
+- **Verification:** commit gate passed (backend 2585 tests OK; no changed Python statements to measure). Agent suite: 238 passed, 6 deselected.
+- **Follow-ups:** left open from the review: `setup_local.ps1` leaves `SQLITE_PATH` set and its `runserver` hint assumes the same window; with `DB_ENGINE=postgres` it ignores the SQLite file name.
+
+### AL-20261210-06 · REL-1: acceptance check; the build line passes, M19 and one task registration are not verified
+- **Date:** 2026-12-10
+- **Who:** Claude (`acceptance-verifier` agent), on the owner's request.
+- **Type:** Verification
+- **Ticket:** REL-1
+- **Why:** an independent check of the Acceptance lines after the fixes (AL-20261210-05).
+- **What:** no product file changed.
+- **Verification:** build output line: pass (existing outputs). Local scripts: `setup_local.ps1`, `make_demo_cert.ps1`, `run_https.ps1` and `start_local.ps1` ran from throwaway copies; `schedule_summaries.ps1` was not run, so its 1-minute version has not been registered with Windows. M19: not verified.
+- **Follow-ups:** before M19, settle "no windows": `winagent.iss` opens the employee dashboard after install, including a silent one (read from the file, not run).
+
+### AL-20261210-05 · REL-1: the 4 script bugs are fixed; only M19 is open
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request to fix all 4.
+- **Type:** Fix
+- **Ticket:** REL-1
+- **Why:** AL-20261210-04 found that `setup_local.ps1` could delete the real-accounts database, and three smaller script faults.
+- **What:** `setup_local.ps1` compares full paths before it refuses `db.sqlite3`. `run_https.ps1` lets openssl report a bad certificate and then replaces it. `build.ps1` strips single quotes from `.env` values and passes `--paths .`. On this branch the task test expects every 5 minutes; UX-338 (separate work) changes the script and the test to 1 minute.
+- **Verification:** `test_rel1_local_scripts`: 28 pass. Agent suite: 237 passed, 6 deselected. A real `build.ps1 -SkipTests` run built the unsigned installer, and the program holds the `winagent` modules. The whole backend suite and the commit gate were not run.
+- **Follow-ups:** M19 on a clean Windows 11 user. `monitoring-platform/README.md` still names the old `windows-agent` folder.
+
+### AL-20261210-04 · REL-1: adversarial tests found 4 bugs in the scripts; REL-1 reopens "the local scripts run"
+- **Date:** 2026-12-10
+- **Who:** Claude (`adversarial-tester` agent), on the owner's request.
+- **Type:** Verification
+- **Ticket:** REL-1
+- **Why:** the earlier checks (AL-20261210-01, -02) ran only the normal path.
+- **What:** added `agent/tests/test_rel1_build_attacks.py` (12 tests) and `monitoring-platform/common/tests/test_rel1_local_scripts.py` (28 tests). No product file was changed. Bugs: (1) `setup_local.ps1` accepts `.\db.sqlite3` or the full path, and with `-Fresh` deletes the real-accounts database; (2) `run_https.ps1` stops instead of replacing a self-signed certificate; (3) `build.ps1` does not read single-quoted `.env` values; (4) `build.ps1` passes `--paths src`, which does not exist. Also: `monitoring-platform/README.md` still names the old `windows-agent` folder.
+- **Verification:** the two new files, rerun: agent 10 passed, 2 failed; platform 21 passed, 7 failed. Five platform failures are bugs 1 and 2. Two expect the summary task every 5 minutes; the script was changed to 1 minute by other work in progress after the tests were written. During testing the agent's first harness registered a real `WinAgent-BuildSummaries` task by mistake; it was removed before it ran and is absent.
+- **Follow-ups:** fix the 4 bugs and update the two interval tests, under REL-1. The commit gate would block while these tests fail.
+
+### AL-20261210-02 · REL-1: the summary task registers and removes; only M19 is open
+- **Date:** 2026-12-10
+- **Who:** Claude, with the owner's approval to test the task.
+- **Type:** Verification
+- **Ticket:** REL-1
+- **Why:** AL-20261210-01 left task registration in `schedule_summaries.ps1` untried.
+- **What:** created the `WinAgent-BuildSummaries` task with the script, read its settings, removed it with `-Remove` before its first run. No file changed except the records.
+- **Verification:** the task was `Ready`, repeats every 5 minutes and points at `monitoring-platform`. Its command line, started by hand on a throwaway database, exited with code 0. The Task Scheduler itself never started it. The task is no longer present.
+- **Follow-ups:** M19 on a clean Windows 11 user.
+
+### AL-20261210-01 · REL-1: the Windows scripts ran on Windows 11; install check M19 is still open
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request to work on REL-1.
+- **Type:** Verification, Fix
+- **Ticket:** REL-1
+- **Why:** the build and local scripts had their paths edited on a Mac and no record showed a run on Windows since.
+- **What:** ran the scripts on a Windows 11 PC. Fixed the closing message of `monitoring-platform/scripts/setup_local.ps1`, which still said `cd server`. Corrected the installer file name in the REL-1 Acceptance line.
+- **Verification:** `agent/build.ps1` (with its tests) finished: unsigned installer in `agent/dist/`, copy in `monitoring-platform/agent_dist/WinAgentSetup.exe`. The built-in server address is the local one (`127.0.0.1`), so this installer works only on the build PC. `make_demo_cert.ps1` ran from a temporary copy. `setup_local.ps1` ran against a throwaway database (`-Fresh` and `-Test` not used). `run_https.ps1` served TLS that verified against the local CA. `start_local.ps1` returned HTTP 200 and started its summary builder, and refused to start while port 8000 was in use. `schedule_summaries.ps1`: only `-Remove` ran; registering the task was not tried. M19 not run: this PC already has the agent, and M19 needs a clean Windows user. During testing, Claude's cleanup command also stopped the owner's own development server; it was started again.
+- **Follow-ups:** register and remove the summary task; run M19; both stay in REL-1.
+
 ### AL-YYYYMMDD-NN · <short title>
 - **Date:** YYYY-MM-DD
 - **Who:** <person> / Claude / both. Say who asked and who did the work.

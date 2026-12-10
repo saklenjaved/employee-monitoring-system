@@ -374,7 +374,7 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 
 | Feature | Status | Where | Notes | Todo |
 |---|---|---|---|---|
-| Silent per-user installer | Partial | `agent/installer/winagent.iss`, `agent/build.ps1` | Not compiled or tested on Windows since the move to `agent/`. Unsigned. | REL-1, E6 🔒 |
+| Silent per-user installer | Partial | `agent/installer/winagent.iss`, `agent/build.ps1` | Builds on Windows 11 (2026-12-10). Silent install (M19) not checked since the move to `agent/`. Unsigned. | REL-1, E6 🔒 |
 | Pairing with password approval | Partial | `devices/pairing.py`, agent `pairing.py` | Organization-wide list of pending PCs. Sequential onboarding. | A16, E0 🔒, E4 |
 | Monitoring start and consent | Partial | `devices/start.py` | 8 h expiry loop. | A13 🔒, A14 🔒 |
 | Revoke, deactivate, reactivate | Partial | `workforce/services.py`, `devices/services.py` | Revoke expires every org request. A revoked agent retries every 10 min forever. | A18, E15 |
@@ -584,7 +584,7 @@ Run on a Windows 10 or 11 64-bit PC from `agent/`, after starting the mock backe
 | M16 | CPU and memory | `python scripts\measure_usage.py --process python.exe --seconds 120` | Low CPU, memory well under 150 MB |
 | M17 | Uninstall | `autostart disable`, stop, delete folder | No `WinAgent` value under HKCU Run |
 | M18 | Log hygiene | Open `demo_data\logs\agent.log` | No tokens, no `Bearer`, no signed URLs, no screenshot content |
-| M19 | Installer (to add) | Silent install on a clean Windows 11 user, pair, approve, uninstall | No windows, pairing request appears, Approve works, uninstall removes the Run key |
+| M19 | Installer (to add) | Silent install on a clean Windows 11 user, pair, approve, uninstall | No installer or agent windows (the browser opening the dashboard is allowed), pairing request appears, Approve works, uninstall removes the Run key |
 
 ---
 

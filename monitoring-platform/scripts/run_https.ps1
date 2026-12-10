@@ -21,12 +21,15 @@ if (-not $openssl) { $openssl = "C:\Program Files\Git\usr\bin\openssl.exe" }
 $CaCert = Join-Path $Certs "rootCA.pem"
 $needsCert = -not ((Test-Path $Cert) -and (Test-Path $Key) -and (Test-Path $CaCert))
 if (-not $needsCert -and (Test-Path $openssl)) {
+    # openssl reports a bad certificate on stderr. Windows PowerShell would stop there, so only the exit code counts.
+    $ErrorActionPreference = "Continue"
     & $openssl verify -CAfile $CaCert $Cert *> $null
     $needsCert = ($LASTEXITCODE -ne 0)
     & $openssl x509 -in $Cert -noout -checkend 604800 *> $null
     if ($LASTEXITCODE -ne 0) { $needsCert = $true }
     # A certificate without an Authority Key Identifier is refused by the agent (Python 3.13 and newer).
     if (-not (& $openssl x509 -in $Cert -noout -text | Select-String "Authority Key Identifier")) { $needsCert = $true }
+    $ErrorActionPreference = "Stop"
 }
 if ($needsCert) {
     Write-Host "Creating the local development certificate authority and server certificate..."
