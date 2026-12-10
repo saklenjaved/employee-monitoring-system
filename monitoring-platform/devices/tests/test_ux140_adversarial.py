@@ -182,11 +182,11 @@ class ScaleTests(Ux140Base):
         self.assertEqual(Device.objects.count(), 15)
 
     def test_a_pc_not_seen_for_the_online_limit_leaves_the_figure_and_the_list_together(self):
-        # 15 minutes is "online". One second past it the PC is offline: neither place may keep it.
+        # Up to the limit is "online". One second past it the PC is offline: neither place may keep it.
         seen = timezone.now()
         device = ready(self.signed_in("Rita Ready"), "RITA-PC")
         Device.objects.filter(pk=device.pk).update(last_seen_at=seen)
-        for seconds, expected in ((15 * 60 - 1, ["RITA-PC"]), (15 * 60 + 1, [])):
+        for seconds, expected in ((89, ["RITA-PC"]), (91, [])):
             with mock.patch("django.utils.timezone.now", return_value=seen + timedelta(seconds=seconds)):
                 self.assertEqual(self.row_number(self.page()), len(expected), seconds)
                 self.assertEqual(self.listed(), expected, seconds)

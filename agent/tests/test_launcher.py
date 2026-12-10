@@ -238,6 +238,20 @@ def test_no_start_collects_nothing_and_asks_the_server_often(tmp_path):
     assert "monitoring_start_id" not in h.http.calls[-1]["json"]
 
 
+def test_a_waiting_agent_asks_for_the_start_every_ten_seconds(tmp_path):
+    """The Admin sees "Starting" until this check, so it must be short. It must still not be every tick."""
+    waiting = (200, {"start": None})
+    h = Harness(tmp_path, [(200, POLICY_JSON), waiting, waiting], authorized=False)
+    asked = lambda: sum("heartbeat" in str(call.get("url", "")) for call in h.http.calls)
+    h.agent.tick(TEN_AM)
+    h.clock_value = 9
+    h.agent.tick(TEN_AM)
+    assert asked() == 1
+    h.clock_value = 10
+    h.agent.tick(TEN_AM)
+    assert asked() == 2
+
+
 def test_start_from_server_collects_and_reports_the_start_id(tmp_path):
     h = Harness(tmp_path, [
         (200, POLICY_JSON),                                        # tick 1: policy
@@ -328,3 +342,14 @@ def test_admin_turning_screenshots_on_and_off_is_followed_at_the_next_capture(tm
     h.agent._screenshot_pass(200.0)  # the Admin has turned it ON
     h.agent._screenshot_pass(500.0)  # the Admin has turned it OFF since
     assert seen == [True]
+
+
+def test_a_collecting_agent_sends_a_heartbeat_every_30_seconds(tmp_path):
+    """The server calls a PC offline after 90 s of silence, so the installed default must be well under that."""
+    h = Harness(tmp_path, [])
+    sent = []
+    h.agent._api.heartbeat = lambda **kwargs: sent.append(h.clock_value) or {}
+    for seconds in (0, 29, 30, 59, 60):
+        h.clock_value = seconds
+        h.agent._maybe_heartbeat(TEN_AM, seconds, "active")
+    assert sent == [0, 30, 60]

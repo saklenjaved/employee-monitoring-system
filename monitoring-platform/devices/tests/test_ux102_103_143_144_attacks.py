@@ -17,11 +17,11 @@ from django.utils import timezone
 
 from accounts.models import Role, User
 from accounts.tests.factories import make_org, make_user
+from django.conf import settings
 from devices.models import Device
 from devices.tests.test_not_connected_filter import make_device
 
-# DEVICE_ONLINE_SECONDS in config/settings.py is 15 minutes.
-ONLINE_WINDOW = timedelta(minutes=15)
+ONLINE_WINDOW = timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)
 
 
 def set_error(device, code="sync_failed"):

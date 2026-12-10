@@ -192,8 +192,10 @@ SCREENSHOT_UPLOAD_GIVE_UP_SECONDS = 3600
 # Both values are defaults to confirm.
 AGENT_CREDENTIAL_DAYS = 30
 REGISTRATION_CODE_DAYS = 7
-# A device counts as online if its last heartbeat is newer than this (seconds).
-DEVICE_ONLINE_SECONDS = 15 * 60
+# A device counts as online if the agent's last accepted request is newer than this (seconds).
+# The agent sends one every 30 s, so a shut-down PC shows as offline in 1 to 2 minutes and one lost heartbeat
+# does not.
+DEVICE_ONLINE_SECONDS = 90
 # The agent's settings, shown to the Admin on the registration code page: the API address the agent uses and the
 # certificate file it trusts. Filled in when the production address is known.
 AGENT_BASE_URL = ""

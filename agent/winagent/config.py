@@ -48,12 +48,16 @@ class ApiConfig:
             raise ConfigError("api.timeout_seconds must be between 0 and 120")
 
 
+# The server shows a PC as offline after 90 s of silence, so a slower heartbeat would hide a PC that is on.
+MAX_HEARTBEAT_SECONDS = 30
+
+
 @dataclass(frozen=True)
 class MonitoringConfig:
     idle_threshold_seconds: int = IDLE_THRESHOLD_DEFAULT
     sample_interval_seconds: int = SAMPLE_INTERVAL_DEFAULT
     sync_interval_seconds: int = 60
-    heartbeat_interval_seconds: int = 300
+    heartbeat_interval_seconds: int = MAX_HEARTBEAT_SECONDS
     # Admin changes (for example turning screenshots on) reach the PC at the next refresh, so keep this short.
     policy_refresh_seconds: int = 60  # short, so an Admin's ON/OFF change reaches the PC within about a minute
     batch_size: int = MAX_BATCH_SIZE
@@ -77,6 +81,9 @@ class MonitoringConfig:
         for name in ("sync_interval_seconds", "heartbeat_interval_seconds", "policy_refresh_seconds"):
             if getattr(self, name) < 10:
                 raise ConfigError(f"monitoring.{name} must be at least 10")
+        # Shortened, not refused: older config files hold 60 or 300 and the agent must still start with them.
+        if self.heartbeat_interval_seconds > MAX_HEARTBEAT_SECONDS:
+            object.__setattr__(self, "heartbeat_interval_seconds", MAX_HEARTBEAT_SECONDS)
 
 
 @dataclass(frozen=True)

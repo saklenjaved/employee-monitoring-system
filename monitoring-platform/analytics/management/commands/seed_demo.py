@@ -207,9 +207,9 @@ class Command(BaseCommand):
                 session_type="console",
                 monitoring_state="monitoring",
             )
-        # About three in four demo devices look online on every run.
-        minutes_ago = rng.choice([1, 2, 4, 6, 9, 3, 60 * 5])
-        device.last_seen_at = timezone.now() - timedelta(minutes=minutes_ago)
+        # Most demo devices look online right after seeding. They send no heartbeat, so about 90 s later they read offline.
+        seconds_ago = rng.choice([5, 10, 15, 20, 25, 30, 5 * 3600])
+        device.last_seen_at = timezone.now() - timedelta(seconds=seconds_ago)
         device.last_successful_sync_at = device.last_seen_at
         device.save(update_fields=["last_seen_at", "last_successful_sync_at"])
 

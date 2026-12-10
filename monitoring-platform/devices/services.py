@@ -150,6 +150,16 @@ def reset_setup(user):
     ).update(status=PairingRequest.Status.EXPIRED, expires_at=now)
 
 
+def mark_seen(device):
+    """Note that the PC just reached the server.
+
+    Every accepted agent request counts, not only the heartbeat. An older agent sends a heartbeat every few
+    minutes but reads the rules about once a minute, and must not show as offline in between.
+    """
+    device.last_seen_at = timezone.now()
+    device.save(update_fields=["last_seen_at"])
+
+
 def record_heartbeat(device, data):
     """Store the status the agent reported. `data` is already validated."""
     device.last_seen_at = timezone.now()
@@ -212,12 +222,11 @@ def setup_steps(person, now=None):
     now = now or timezone.now()
     devices = Device.objects.filter(organization=person.organization, user=person, is_active=True)
     cutoff = now - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)
-    minutes = settings.DEVICE_ONLINE_SECONDS // 60
     return [
         ("Sign-in link emailed and the approval window opened", SetupWindow.objects.filter(organization=person.organization, user=person).exists()),
         ("The employee approved the PC on their dashboard", devices.exists()),
         ("The agent received the monitoring rules", devices.exclude(policy_version_served="").exists()),
-        (f"The agent is connected (seen in the last {minutes} minutes)", devices.filter(last_seen_at__gte=cutoff).exists()),
+        (f"The agent is connected (seen in the last {settings.DEVICE_ONLINE_SECONDS} seconds)", devices.filter(last_seen_at__gte=cutoff).exists()),
     ]
 
 

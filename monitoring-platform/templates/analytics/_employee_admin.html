@@ -211,8 +211,8 @@
 
   <nav class="tabs" role="tablist" aria-label="Monitoring sections">
     <button class="preset" role="tab" type="button" data-tab="overview" id="tab-overview" aria-controls="panel-overview">Overview</button>
-    <button class="preset" role="tab" type="button" data-tab="screenshots" id="tab-screenshots" aria-controls="panel-screenshots">Screenshots <span class="tab-count" id="live-count-screenshots" data-live>{{ screenshot_total }}</span></button>
-    <button class="preset" role="tab" type="button" data-tab="timeline" id="tab-timeline" aria-controls="panel-timeline">Timeline <span class="tab-count" id="live-count-timeline" data-live>{{ timeline|length }}</span></button>
+    <button class="preset" role="tab" type="button" data-tab="screenshots" id="tab-screenshots" aria-controls="panel-screenshots">Screenshots <span class="tab-count" id="live-count-screenshots" data-live>{{ screenshots.paginator.count }}</span></button>
+    <button class="preset" role="tab" type="button" data-tab="timeline" id="tab-timeline" aria-controls="panel-timeline">Timeline <span class="tab-count" id="live-count-timeline" data-live>{{ timeline.paginator.count }}</span></button>
     <button class="preset" role="tab" type="button" data-tab="attendance" id="tab-attendance" aria-controls="panel-attendance">Attendance <span class="tab-count" id="live-count-attendance" data-live>{{ attendance|length }}</span></button>
     <button class="preset" role="tab" type="button" data-tab="apps" id="tab-apps" aria-controls="panel-apps">Apps &amp; Websites</button>
   </nav>
@@ -287,7 +287,7 @@
   <div role="tabpanel" id="panel-screenshots" data-panel="screenshots" aria-labelledby="tab-screenshots" class="emp-card" data-live hidden>
     <div class="toolrow">
       <h2>Screenshots</h2>
-      <p class="muted" style="margin:0">{% if screenshot_total > screenshots|length %}Showing the latest {{ screenshots|length }} of {{ screenshot_total }}.{% else %}{{ screenshot_total }} in these dates.{% endif %}</p>
+      <p class="muted" style="margin:0">{{ screenshots.paginator.count }} in these dates, newest first.</p>
     </div>
     {% if can_view_screenshots %}
       {% timezone zone %}
@@ -305,6 +305,7 @@
         {% endfor %}
       </div>
       {% endtimezone %}
+      {% include "includes/_list_footer.html" with listing=screenshot_listing page_param="screenshot_page" anchor="screenshots" %}
     {% else %}
       <p class="muted">Your organization does not let you view screenshots.</p>
     {% endif %}
@@ -313,9 +314,10 @@
   <div role="tabpanel" id="panel-timeline" data-panel="timeline" aria-labelledby="tab-timeline" class="emp-card" hidden>
     <div class="toolrow">
       <h2>Activity timeline</h2>
-      <input type="search" id="timeline-filter" placeholder="Filter by application" aria-label="Filter timeline by application">
+      <input type="search" id="timeline-filter" placeholder="Filter this page" aria-label="Filter this page of the timeline by application">
     </div>
-    <p class="muted">Application changes, newest first, in {{ zone_label }}. Up to 200 shown.</p>
+    <p class="muted">Application changes, newest first, in {{ zone_label }}. {{ timeline.paginator.per_page }} on a page.</p>
+    <p class="muted" id="timeline-none" role="status"></p>
     <div class="table-wrap" id="live-timeline" data-live>
       <table class="chart-table" id="timeline-list">
         <tr><th scope="col">Time</th><th scope="col">Application</th><th scope="col">Length</th><th scope="col">State</th></tr>
@@ -330,6 +332,7 @@
           <tr><td colspan="4" class="muted">No application changes recorded in these dates.</td></tr>
         {% endfor %}
       </table>
+      {% include "includes/_list_footer.html" with listing=timeline_listing page_param="timeline_page" anchor="timeline" %}
     </div>
   </div>
 
@@ -404,6 +407,8 @@
         root.querySelectorAll('#timeline-list tr[data-app]').forEach(function (item) {
           item.hidden = text !== '' && item.getAttribute('data-app').indexOf(text) === -1;
         });
+        var none = text !== '' && !root.querySelector('#timeline-list tr[data-app]:not([hidden])');
+        document.getElementById('timeline-none').textContent = none ? 'No application on this page matches. Other pages may.' : '';
       });
     }
   })();

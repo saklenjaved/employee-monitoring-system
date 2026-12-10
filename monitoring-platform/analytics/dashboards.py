@@ -7,6 +7,7 @@ import calendar
 import csv
 from datetime import timedelta
 
+from django.core.paginator import Paginator
 from django.urls import reverse
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
@@ -21,6 +22,7 @@ from accounts.pin import has_pin
 from devices.pairing import awaiting_first_contact, open_window_for, waiting_pcs_for
 from devices.services import connection_state, sync_status
 from devices.start import STATUS_ACTIVE, STATUS_PAUSED, monitoring_status
+from screenshots.models import Screenshot
 from screenshots.services import can_view_screenshots, visible_screenshots
 from workforce.services import invited_employees, is_pending_activation, visible_employees, visible_teams
 
@@ -98,6 +100,13 @@ def _page(request, template, organization, build_context):
     return render(request, template, context)
 
 
+def _querystring_without(request, name):
+    """The page's address parameters except `name`, so a pager link keeps the chosen dates."""
+    params = request.GET.copy()
+    params.pop(name, None)
+    return params.urlencode()
+
+
 @role_required()
 def dashboard(request):
     """Send the user to the dashboard for their role."""
@@ -140,7 +149,7 @@ def my_dashboard(request):
 
 
 WEEKDAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-RECENT_SCREENSHOTS = 12
+SCREENSHOT_PAGE_SIZE = 25  # screenshots on one page of an employee's Screenshots tab
 
 
 def _monitoring_window(organization):
@@ -172,14 +181,16 @@ def employee_dashboard(request, pk):
     def context(start, end):
         can_view = can_view_screenshots(request.user)
         # Only this employee's screenshots in the chosen dates, and only those the viewer may see.
-        shots, shot_total = [], 0
+        in_range = Screenshot.objects.none()
         if can_view:
             from_time, until_time = local_day_bounds(start, end, display_zone())
             in_range = visible_screenshots(request.user).filter(
                 user=employee, captured_at__gte=from_time, captured_at__lt=until_time
             )
-            shot_total = in_range.count()
-            shots = list(in_range.order_by("-captured_at")[:RECENT_SCREENSHOTS])
+        shots = Paginator(in_range.order_by("-captured_at", "-id"), SCREENSHOT_PAGE_SIZE).get_page(
+            request.GET.get("screenshot_page")
+        )
+        timeline = activity_timeline(employee, start, end, request.GET.get("timeline_page"))
         return {
             "employee": employee,
             "report": usage_for(request.user, employee, start, end),
@@ -191,8 +202,9 @@ def employee_dashboard(request, pk):
             "pending_activation": is_pending_activation(request.user.organization, employee),
             "can_view_screenshots": can_view,
             "screenshots": shots,
-            "screenshot_total": shot_total,
-            "timeline": activity_timeline(employee, start, end),
+            "screenshot_listing": {"page": shots, "querystring": _querystring_without(request, "screenshot_page")},
+            "timeline": timeline,
+            "timeline_listing": {"page": timeline, "querystring": _querystring_without(request, "timeline_page")},
             "attendance": attendance_by_day(employee, start, end),
             **zone_context(request.user.organization),
         }

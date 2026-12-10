@@ -424,7 +424,7 @@ def employees_without_pc_count(viewer):
 RECENT_ACTIVITY_LIMIT = 20  # application samples in the "recent activity" feed on an employee's page
 
 
-TIMELINE_LIMIT = 200  # application changes shown in one employee's timeline
+TIMELINE_PAGE_SIZE = 200  # application changes on one page of an employee's timeline
 
 
 def display_zone():
@@ -477,15 +477,23 @@ def recent_activity(employee, limit=RECENT_ACTIVITY_LIMIT):
     return _focus_rows(events, zone, limit)
 
 
-def activity_timeline(employee, start_date, end_date, limit=TIMELINE_LIMIT):
-    """The employee's application changes between two dates (inclusive), newest first, in display time.
+def activity_timeline(employee, start_date, end_date, page=1, per_page=TIMELINE_PAGE_SIZE):
+    """One page of the employee's application changes between two dates (inclusive), newest first, in display time.
 
+    Returns a Django Page of rows. A missing or bad page number gives the nearest real page.
     The caller has already checked that the viewer may see this employee.
     """
     zone = display_zone()
     start, end = local_day_bounds(start_date, end_date, zone)
-    events = list(_employee_events(employee, start, end)[: limit * 3])
-    return _focus_rows(events, zone, limit)
+    events = _employee_events(employee, start, end)
+    result = Paginator(events.filter(event_type=EventType.APP_FOCUS), per_page).get_page(page)
+    focus = list(result.object_list)
+    # Only the activity samples taken at the same moments as this page's changes.
+    samples = list(
+        events.filter(event_type=EventType.ACTIVITY_SAMPLE, captured_at__in=[e.captured_at for e in focus])
+    )
+    result.object_list = _focus_rows(focus + samples, zone, per_page)
+    return result
 
 
 def attendance_by_day(employee, start_date, end_date):

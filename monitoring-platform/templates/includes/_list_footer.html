@@ -1,12 +1,14 @@
-{% with page=listing.page %}
+{# Needs `listing` (page, querystring). A pager inside a tab also passes page_param and anchor. #}
+{% with page=listing.page querystring=listing.querystring param=page_param|default:"page" %}
   {% if page.paginator.count %}
     <p class="muted">Showing {{ page.start_index }} to {{ page.end_index }} of {{ page.paginator.count }}.</p>
   {% endif %}
   {% if page.paginator.num_pages > 1 %}
-    <nav class="pager" aria-label="Pages" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" hx-push-url="true">
-      {% if page.has_previous %}<a href="?{{ listing.querystring }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    {# A link to a tab (anchor) loads the whole page, so the tab opens again. #}
+    <nav class="pager" aria-label="Pages"{% if not anchor %} hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" hx-push-url="true"{% endif %}>
+      {% if page.has_previous %}<a href="?{{ querystring }}&amp;{{ param }}={{ page.previous_page_number }}{% if anchor %}#{{ anchor }}{% endif %}">Previous</a>{% endif %}
       <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-      {% if page.has_next %}<a href="?{{ listing.querystring }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+      {% if page.has_next %}<a href="?{{ querystring }}&amp;{{ param }}={{ page.next_page_number }}{% if anchor %}#{{ anchor }}{% endif %}">Next</a>{% endif %}
     </nav>
   {% endif %}
 {% endwith %}

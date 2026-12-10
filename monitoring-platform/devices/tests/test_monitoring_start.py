@@ -71,9 +71,10 @@ class StatusTests(TestCase):
         self.assertEqual(monitoring_status(self.emp_a), STATUS_ACTIVE)
 
     def test_a_start_the_agent_never_confirmed_shows_start_timed_out_once_it_expires(self):
-        make_device(self.emp_a, last_seen=timezone.now())
+        device = make_device(self.emp_a, last_seen=timezone.now())
         request_start(self.emp_a)
         later = timezone.now() + timedelta(seconds=settings.MONITORING_START_TIMEOUT_SECONDS + 1)
+        Device.objects.filter(pk=device.pk).update(last_seen_at=later)  # the PC kept checking in
         self.assertEqual(monitoring_status(self.emp_a, now=later), STATUS_START_TIMED_OUT)
 
     def test_an_agent_error_code_shows_error(self):

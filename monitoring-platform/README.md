@@ -49,7 +49,7 @@ Decisions marked "default, to confirm" (Phase 5):
 - "Productive share" is productive time divided by all application time, with unclassified time in the total.
 - An employee in two teams counts in both team rows. Department rows count each employee once.
 - When the same application is classified differently for different employees, the combined list shows the category "Mixed".
-- "Agents online" means a heartbeat within the last 15 minutes.
+- "Agents online" means a request from the agent within the last 90 seconds.
 - The Super Admin's recent activity shows actions by Super Admins and Admins, not employee device events.
 - "New or unapproved applications" is shown as the unclassified item count. "Unusual or risky domain access" is not built, because the PRD does not define what counts as risky.
 
@@ -111,7 +111,7 @@ Decisions marked "default, to confirm" (Phase 2):
 - A registration code is valid for 7 days and works once. A device credential is valid for 30 days.
 - Only people with the Employee role get devices. Managers and Admins do not.
 - The default monitoring policy is Monday to Friday, 09:00 to 18:00, sample every 30 s, idle after 300 s.
-- A device counts as online if its last heartbeat is less than 15 minutes old.
+- A device counts as online if its last request is less than 90 seconds old. The agent sends a heartbeat every 30 seconds (every 10 seconds while a start is waiting).
 - Registration attempts are limited to 10 per hour per address. Pairing requests (a PC asking to be connected) have their own limit of 60 per hour per address. The counters live in process memory, so production needs a shared cache.
 - A Super Admin cannot see employee-level data or screenshots.
 

@@ -2,8 +2,8 @@
 "Not connected now" (connection=not_connected) must hold the same people.
 
 Intent (docs/todo.md UX-103, architecture §7/§8): an active employee is not connected when none of their
-active, non-revoked PCs was seen within DEVICE_ONLINE_SECONDS (900 s). Other organizations, inactive
-employees and Managers or Employees never appear. The clock is frozen so the 900 s edge is exact.
+active, non-revoked PCs was seen within DEVICE_ONLINE_SECONDS (90 s). Other organizations, inactive
+employees and Managers or Employees never appear. The clock is frozen so the 90 s edge is exact.
 """
 
 import secrets
@@ -195,19 +195,19 @@ class ScopeAndStatusAttackTests(NotConnectedAttackBase):
 
 
 class BoundaryTests(NotConnectedAttackBase):
-    def test_the_online_window_is_900_seconds(self):
-        self.assertEqual(settings.DEVICE_ONLINE_SECONDS, 900)
+    def test_the_online_window_is_90_seconds(self):
+        self.assertEqual(settings.DEVICE_ONLINE_SECONDS, 90)
 
     def test_one_second_inside_the_window_is_connected(self):
         inside = make_user("inside@a.test", Role.EMPLOYEE, self.org_a, "Ola Inside")
-        make_pc(inside, seen_ago(899))
+        make_pc(inside, seen_ago(89))
         rows = self.deployment_rows(self.admin_a, "?connection=not_connected")
         self.assertNotIn("Ola Inside", self.names(rows))
         self.assertEqual(self.dashboard(self.admin_a).context["to_connect"]["count"], 5)
 
     def test_one_second_outside_the_window_is_not_connected(self):
         outside = make_user("outside@a.test", Role.EMPLOYEE, self.org_a, "Pat Outside")
-        make_pc(outside, seen_ago(901))
+        make_pc(outside, seen_ago(91))
         rows = self.deployment_rows(self.admin_a, "?connection=not_connected")
         self.assertIn("Pat Outside", self.names(rows))
         self.assertEqual(self.dashboard(self.admin_a).context["to_connect"]["count"], 6)
@@ -215,7 +215,7 @@ class BoundaryTests(NotConnectedAttackBase):
     def test_exactly_at_the_window_edge_the_count_and_the_list_agree(self):
         # The edge side is not pinned here (other code uses < and >= at this point). Both views must still agree.
         edge = make_user("edge@a.test", Role.EMPLOYEE, self.org_a, "Ed Edge")
-        make_pc(edge, seen_ago(900))
+        make_pc(edge, seen_ago(90))
         response = self.dashboard(self.admin_a)
         rows = self.deployment_rows(self.admin_a, "?connection=not_connected")
         listed = self.names(rows)

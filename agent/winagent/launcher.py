@@ -38,7 +38,7 @@ from winagent.sync import SyncManager
 log = logging.getLogger("winagent.launcher")
 
 # While the employee's start is waiting for this PC, the agent asks the server more often.
-AWAITING_START_HEARTBEAT_SECONDS = 60
+AWAITING_START_HEARTBEAT_SECONDS = 10
 # States in which the agent holds a start. Only "active" collects anything.
 START_FOLLOWING_STATES = ("active", "paused_hours", "unsupported_session")
 # The credential is renewed this long before it expires, so the PC never has to ask to connect again.

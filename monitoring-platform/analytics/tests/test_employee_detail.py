@@ -182,7 +182,7 @@ class OnlyThisEmployeeTests(TestCase):
         for minute in range(1, 16):  # 15 more, so the page shows 12 of 16
             make_shot(self.alice, self.alice_device, at_local(today, 12, minute))
         html = self.page(self.alice, start=today.isoformat(), end=today.isoformat()).content.decode()
-        self.assertIn("Showing the latest 12 of 16.", html)
+        self.assertIn("16 in these dates, newest first.", html)
 
     def test_an_employee_with_no_data_shows_empty_states_only(self):
         response = self.page(self.empty)

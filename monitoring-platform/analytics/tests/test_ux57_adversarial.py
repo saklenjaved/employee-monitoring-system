@@ -7,6 +7,7 @@ from datetime import timedelta
 from unittest import mock
 
 from django.test import TestCase
+from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -248,14 +249,14 @@ class PcsOnlineTileTests(Ux57TestCase):
         self.assertEqual(self.numbers()["PCs online"], len(owners))
         self.assertEqual(self.pc_owners(url), owners)
 
-    def test_fifteen_minute_edge_is_the_same_on_the_tile_and_the_list(self):
+    def test_online_window_edge_is_the_same_on_the_tile_and_the_list(self):
         now = timezone.now()
-        make_device(self.ann, last_seen=now - timedelta(seconds=899))
-        make_device(self.bob, last_seen=now - timedelta(seconds=900))
-        make_device(self.bob, last_seen=now - timedelta(seconds=901))
+        make_device(self.ann, last_seen=now - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS - 1))
+        make_device(self.bob, last_seen=now - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS))
+        make_device(self.bob, last_seen=now - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS + 1))
 
         with mock.patch("django.utils.timezone.now", return_value=now):
-            self.assert_online(["Ann One", "Bob Two"])  # exactly 900 s still counts as online everywhere
+            self.assert_online(["Ann One", "Bob Two"])  # exactly at the limit still counts as online everywhere
 
     def test_pc_waiting_for_approval_is_not_online(self):
         PairingRequest.objects.create(
@@ -310,7 +311,7 @@ class MonitoringActiveTileTests(Ux57TestCase):
 
     def test_every_listed_person_reads_monitoring_active_in_their_row(self):
         now = timezone.now()
-        pc(self.ann, seen=now - timedelta(minutes=2))  # collecting
+        pc(self.ann, seen=now - timedelta(minutes=1))  # collecting
         pc(self.ann, seen=now, state="paused_hours")  # newer, paused
         pc(self.bob, seen=now, authorized_for=timedelta(seconds=-1))  # authorization ran out
         cat = make_user("cat@a.test", Role.EMPLOYEE, self.org_a, "Cat Three")

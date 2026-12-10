@@ -5,7 +5,7 @@ from rest_framework.authentication import BaseAuthentication
 from accounts.models import MembershipStatus
 
 from .models import Device
-from .services import hash_secret
+from .services import hash_secret, mark_seen
 
 
 class DeviceAuthentication(BaseAuthentication):
@@ -41,4 +41,5 @@ class DeviceAuthentication(BaseAuthentication):
             raise exceptions.AuthenticationFailed("credential expired; re-register", code="credential_expired")
         if not device.user.is_active or not device.organization.is_active:
             raise exceptions.PermissionDenied("account is disabled", code="account_disabled")
+        mark_seen(device)
         return device.user, device

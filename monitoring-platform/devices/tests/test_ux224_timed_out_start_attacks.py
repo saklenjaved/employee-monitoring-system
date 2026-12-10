@@ -132,7 +132,7 @@ class TwoPcTests(Helpers):
     def test_a_broken_second_pc_does_not_hide_the_lost_start(self):
         user = self.signed_in("Two Pcs")
         timed_out(ready(user, "OLD"))
-        pc(user, "BROKEN", seen_ago=timedelta(minutes=5))
+        pc(user, "BROKEN", seen_ago=timedelta(minutes=1))
         page = self.dashboard()
         self.assertEqual(page.context["live"]["timed_out_start_count"], 1)
         self.assertContains(page, "1 device with status Connection failed")
@@ -170,7 +170,7 @@ class TheAdminCanActTests(Helpers):
 
     def test_a_broken_pc_seen_more_recently_does_not_take_the_hint_away(self):
         user = self.signed_in("Two Pcs")
-        timed_out(ready(user, "OLD", seen_ago=timedelta(minutes=5)))
+        timed_out(ready(user, "OLD", seen_ago=timedelta(minutes=1)))
         pc(user, "BROKEN")
         response = self.deployment()
         self.assertContains(response, "a start was not confirmed in time.")

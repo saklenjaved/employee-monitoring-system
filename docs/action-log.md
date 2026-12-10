@@ -176,6 +176,93 @@
 
 ## Log
 
+### AL-20261210-46 · Reviews of UX-370 to UX-372 and UX-380, UX-373 fixed, committed
+- **Date:** 2026-12-10
+- **Who:** the `backend-permission-reviewer`, `agent-reviewer` and `ui-consistency-auditor` agents, Claude, on the owner's request.
+- **Type:** Review, Fix
+- **Ticket:** UX-373
+- **Review result:** no Blocker and no tenant, role or privacy leak. UI: UX-373 to UX-379 added.
+- **What:** the timeline filter says when nothing on the page matches.
+- **Verification:** backend suite 2708 pass, agent suite 257 pass. The new message was not tried in a browser.
+- **Open for the owner:** (1) if only heartbeats fail, "Monitoring active" and the last window title stay on screen with no time limit (Major, backend review); (2) every PC without a start asks every 10 s, which was not load-tested and matters at hundreds of PCs (Major, agent review).
+- **Open, older than this change:** agent timers use the wall clock, so setting the PC clock back stops heartbeats and stretches a start; upload retries do not back off.
+
+### AL-20261210-45 · UX-380: a shut-down PC shows as offline within 1 to 2 minutes
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Change
+- **Ticket:** UX-380
+- **Why:** a shut-down PC took 10 to 15 minutes to show as offline.
+- **What:** the agent sends a heartbeat every 30 s (was 300), and a longer local value is shortened to 30. The server's online window is 90 s (was 900). The setup step names the window in seconds, demo PCs are seeded in seconds, and tests that assumed 15 minutes were updated. UX-372 (AL-20261210-43) covers installed agents that still have the old heartbeat.
+- **Verification:** backend suite 2707 pass, agent suite 257 pass. Not checked in a browser or with a real PC being shut down; `acceptance-verifier` not run.
+- **Reviews:** `agent-reviewer` and `backend-permission-reviewer`, no Blocker or Major. Accepted for now: if heartbeats fail while other requests succeed, the last window title and monitoring state keep showing; a PC with the old installed agent has no margin for one lost rules read until it is reinstalled.
+- **Found by the reviews, older than this change, not fixed:** `bootstrap.py` builds `SyncManager` without `sleep`, so upload retries do not back off; a failed foreground read leaves the previous window title as the current focus.
+- **Build:** unsigned installer rebuilt with the 30 s heartbeat and copied to `agent_dist/` (SHA256 215957F5…B205). Not installed on any PC.
+- **Follow-ups:** reinstall WinAgent on each PC. Demo PCs send no heartbeat, so they show offline about 90 s after seeding.
+
+### AL-20261210-44 · Scale check: how the backend holds up with many employees' PCs
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Investigation
+- **Why:** the owner wants the product to work for any organization with many employees, not 2 PCs.
+- **What:** simulated agent traffic (2 heartbeats, 1 config read, 1 batch of 5 events per PC per minute, 60 s per run) against hypercorn and a throwaway PostgreSQL 17 on one 8-core Windows laptop, with fictional data (960 events per PC per day, 3 days). The load generator and database were on the same machine. No code, config or real data changed.
+- **Verification:**
+  - Production settings (`CONN_MAX_AGE=60`), 1 worker: 150 PCs all answered. 300 PCs all answered in one run (p95 0.29 s). 500 PCs: 656 server errors and 260 failed requests of 2,000, PostgreSQL "too many clients" (limit 100).
+  - `CONN_MAX_AGE=0`: no database errors; 300 PCs clean with 2-3 connections; 500 PCs still too slow (p95 8.55 s, 529 requests failed to connect or timed out). 4 workers did not help and ran out of connections again.
+  - `build_summaries`: 21 s at 100 PCs, 105 s at 500 PCs (runs every 60 s; totals show as stale after 2 min).
+  - Admin dashboard at 500: 3.7 s, 422 KB, everyone on one page. People list and one employee's page under 0.3 s.
+  - Rollout: one setup window per organization (2 min). From one office address, new-PC requests stop at 60 per hour and approval polls at 600 per hour (one waiting PC makes 240).
+- **Not tested:** screenshot upload and storage, real agents, internet latency, a Linux server. No tickets added.
+
+### AL-20261210-43 · UX-372: a PC that is on is no longer shown offline between heartbeats
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Fix
+- **Ticket:** UX-372
+- **Why:** an employee's PC was on, but showed Device offline after they closed the dashboard tab. The tab was not the cause: the installed agent sends a heartbeat every 300 s and the server's online window had just been cut to 90 s.
+- **What:** every accepted agent request now updates the PC's last seen time (`devices.services.mark_seen`, called by `DeviceAuthentication`). Installed agents read the rules about every 60 s, so they need no reinstall. Refused requests mark nothing.
+- **Verification:** 11 new tests in `devices/tests/test_ux372_online_from_any_request.py`. Device tests: 637 pass. Not checked in a browser; review agents and the commit gate not run. Nothing committed.
+- **Follow-ups:** the 30 s heartbeat still needs a rebuilt installer.
+
+### AL-20261210-42 · UX-371: the Screenshots tab shows 25 on a page
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Change
+- **Ticket:** UX-371
+- **Why:** the owner asked for 25 a page. This replaces the 200 in AL-20261210-41.
+- **What:** `SCREENSHOT_PAGE_SIZE` is 25. The timeline stays at 200.
+- **Verification:** paging tests updated; full backend suite run. Not checked in a browser.
+- **Follow-ups:** none.
+
+### AL-20261210-41 · UX-371: the person page shows every screenshot, 200 on a page
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Fix
+- **Ticket:** UX-371
+- **Why:** the Screenshots tab showed only the latest 12; older ones in the chosen dates could not be reached from there.
+- **What:** the tab is paged like the timeline (UX-370), 200 a page, with the shared pager. Who may see screenshots is unchanged.
+- **Verification:** 3 new tests. Full backend suite 2675 run, all pass with `DEVICE_ONLINE_SECONDS` held at 900; with the uncommitted value of 90 some online-status tests fail. The page for one local employee rendered all 58. Not checked in a browser; no review agents run.
+- **Follow-ups:** none.
+
+### AL-20261210-40 · UX-370: the person page timeline is paged, 200 rows a page
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Fix
+- **Ticket:** UX-370
+- **Why:** only the newest 200 application changes could be seen. Older ones in the chosen dates were not reachable, and activity samples could push the list below 200.
+- **What:** `activity_timeline` returns a page of application changes with the matching activity states. The tab count is the total. The shared pager takes a page parameter and a tab anchor. The application filter now says it filters this page.
+- **Verification:** 8 new tests in `analytics/tests/test_timeline_paging.py` pass. Full backend suite: 2672 run, 1 failure (`test_settings_files`, `DEVICE_ONLINE_SECONDS` 90 against 900) from a separate uncommitted settings change. The page for one local employee rendered 200 rows then 102, of 302. Not checked in a browser (themes, widths, keyboard); no review agents run.
+- **Follow-ups:** none.
+
+### AL-20261210-32 · WinAgent asks for a waiting start every 10 seconds
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Change, Build
+- **Why:** "Starting" stayed for up to a minute.
+- **What:** `AWAITING_START_HEARTBEAT_SECONDS` is 10 (was 60). The server limit for agent calls (30 a minute) is not reached. New unsigned installer built and copied to `agent_dist/`.
+- **Verification:** 243 agent tests pass. Not tried on a PC.
+- **Note:** other uncommitted changes (30 s heartbeat, 90 s online window) appeared while building. `winagent.exe` was built before `config.py` changed, so this installer has the old 300 s heartbeat. Build again once that work is finished.
+
 ### AL-20261210-31 · UX-366, UX-367: reviews of "No data" and the refresh
 - **Date:** 2026-12-10
 - **Who:** the `backend-permission-reviewer` and `ui-consistency-auditor` agents (reviews), Claude (fixes), on the owner's request.

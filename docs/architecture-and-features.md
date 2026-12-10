@@ -290,7 +290,7 @@ A person with several PCs is shown from one that is collecting, else one that is
 
 ### 5.5 Heartbeat and live status
 
-The agent posts `POST /heartbeat/` every 60 s with its version, state, session type and current focus (app and title). A device counts as **online** if seen in the last **15 min** (`DEVICE_ONLINE_SECONDS`). The live panels poll with HTMX (organization dashboard every 10 s, employee table every 30 s, employee PC card every 4–20 s).
+While a start is waiting, the agent posts `POST /heartbeat/` every 10 s. Otherwise it posts it every `heartbeat_interval_seconds` (agent/winagent/config.py) with its version, state, session type and current focus (app and title). Every accepted agent request marks the PC as seen, not only the heartbeat. A device counts as **online** if seen in the last **90 s** (`DEVICE_ONLINE_SECONDS`). The employee's browser tab plays no part. The live panels poll with HTMX (organization dashboard every 10 s, employee table every 30 s, employee PC card every 4–20 s).
 
 ---
 
@@ -425,7 +425,7 @@ Off until the Admin chooses an **interval, retention and blur** (no defaults on 
 | `PAIRING_REQUEST_MINUTES` | 10 |
 | `MONITORING_START_TIMEOUT_SECONDS` | 600 |
 | `MONITORING_APPROVAL_TIMEOUT_SECONDS` | 86400 |
-| `DEVICE_ONLINE_SECONDS` | 900 |
+| `DEVICE_ONLINE_SECONDS` | 90 |
 | `AGENT_CREDENTIAL_DAYS`, `REGISTRATION_CODE_DAYS` | See `settings.py` |
 | Activation code | 8 digits, 24 h, 5 tries |
 | Email backend | Brevo (`config.brevo_email.BrevoEmailBackend`) when `BREVO_API_KEY` is set, otherwise SMTP |
@@ -437,7 +437,7 @@ Off until the Admin chooses an **interval, retention and blur** (no defaults on 
 | `api.base_url` | must be `https://` (local: `https://127.0.0.1:8443/api/agent/v1`) |
 | `api.ca_bundle` | only for a private or self-signed CA. Verification can never be turned off |
 | `monitoring.sample_interval_seconds` / `idle_threshold_seconds` | 30 / 300. The server policy wins; these apply until the first policy arrives |
-| `sync_interval_seconds` / `heartbeat_interval_seconds` / `policy_refresh_seconds` | 15 / 60 / 300 |
+| `sync_interval_seconds` / `heartbeat_interval_seconds` / `policy_refresh_seconds` | 15 / 30 / 300 (a longer heartbeat is shortened to 30; the installed agent uses 60 / 30 / 60) |
 | `batch_size` | 500 |
 | `queue_max_events` / `queue_max_age_hours` | 10,000 / 72 |
 | `capture_window_title` | true |
