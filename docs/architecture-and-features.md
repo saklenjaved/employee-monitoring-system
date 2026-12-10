@@ -196,7 +196,7 @@ Core entities (TAD 5): Organization, User, Role and Permission, Department, Team
 
 - Audited: screenshot view and download, monitoring and screenshot policy changes, permission and role changes, classification rule changes, organization create, update and deactivate, employee activation and deactivation, own name change (`user.name_changed`, the only entry that holds the old and new name), pairing events, device revoke, CSV export.
 - Entries are never edited. Admins read only their own organization's entries. Entries are immutable from the UI (decision 2026-12-06, ticket UX-30): no page, route or Django admin action deletes them. Removal will be a system-run purge after export (DEC-19 retention, not built); `audit.services.delete_entries` is reserved for it and every deletion writes a permanent `AuditDeletion` row.
-- Today the UI shows raw action codes such as `membership.invited` and an IP column that is always empty (see todo X3).
+- The Audit logs page shows actions in plain words (for example "Membership invited") with the columns date and time, user, action and description.
 
 ---
 
@@ -337,7 +337,7 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Organization create, view, deactivate, activate | Partial | `/platform/organizations/` | Name only at create. Lands on the list. Rename only through `/admin/`. No delete. Deactivate signs users out but does not notify them. | SA2, SA3, SA6, SA7, SA9 |
 | Invite and manage Admins | Partial | `/platform/organizations/<pk>/admins/new/`, `/platform/organizations/admins/` | Wrong copy ("link"; it is a code). No "New Admin" on the list. Edit and Delete only on the list. | SA1, SA4, SA8 |
 | Platform dashboard | Partial | `/dashboard/platform/` | Counts only. Org names do not link. Raw audit codes. | SA5, X3 |
-| Audit log and deletion | Partial | `/audit/`, CSV at `/audit/export.csv` (Admin and Super Admin, the filtered rows, audited) | Single-row Delete is broken (confirm dialog bug). "UTC" label is wrong. | X1, X3, SA10 |
+| Audit log and deletion | Partial | `/audit/`, CSV at `/audit/export.csv` (Admin and Super Admin, the filtered rows, audited) | No UI deletion (UX-30). The export-then-purge command is not built. | UX-30, X3, SA10 |
 | Transfers between organizations | 🔒 Code only | `accounts/transfers.py`, `workforce/lifecycle.py` | Not reachable. The `transfer_verify` URL is missing. | SA12 |
 
 ### 7.2 Organization setup (Admin)
@@ -463,7 +463,7 @@ Off until the Admin chooses an **interval, retention and blur** (no defaults on 
 | Login and hosting | Email and password with reset by email. No MFA in the first release. Docker locally, AWS EC2 later. |
 | Pairing | Admin opens a setup window, the employee approves the PC with their **password**. The monitoring PIN was dropped. The Admin starts monitoring without asking the employee again (5.4). |
 | Installer | Per-user Inno Setup with silent switches. No admin rights. |
-| Audit deletion | Replaced 2026-12-06: no UI deletion. A system-run purge after a retention period (DEC-19 open), exported first, always with a permanent `AuditDeletion` record. The old Super Admin delete stays only until UX-30 ships. |
+| Audit deletion | Replaced 2026-12-06: no UI deletion. A system-run purge after a retention period (DEC-19 open), exported first, always with a permanent `AuditDeletion` record. The UI delete is removed (AL-20261206-20); the purge command is not built. |
 | Contracts location | `contracts/` at the repository root (decided 2026-12-05). |
 
 ### 9.2 Defaults in use (to confirm)
@@ -552,9 +552,9 @@ Set before the build: `PFX_PATH`, `PFX_PASSWORD` (never printed), `TIMESTAMP_URL
 
 | Suite | Command | Last known result |
 |---|---|---|
-| Agent | `cd agent && .venv/bin/python -m pytest -q` (Windows: `.venv\Scripts\python`) | 220 passed, 5 skipped (2026-12-05). Coverage 78% line-and-branch; `platform_win.py` and `tray.py` are Windows-only (0% off Windows) |
+| Agent | `cd agent && .venv/bin/python -m pytest -q` (Windows: `.venv\Scripts\python`) | 225 passed, 6 deselected (2026-12-10). Coverage 78% line-and-branch (2026-12-05); `platform_win.py` and `tray.py` are Windows-only (0% off Windows) |
 | Agent, Windows-only | `pytest -m windows_manual -v` on a real PC | M01–M06 passed on Windows 11 Pro (first build) |
-| Platform | `cd monitoring-platform && .venv/bin/python manage.py test` | 1,015 passed (2026-12-06). Coverage 93% line-and-branch (2026-12-05) |
+| Platform | `cd monitoring-platform && .venv/bin/python manage.py test` | 2,588 passed (2026-12-10, `feature/admin`). Coverage 93% line-and-branch (2026-12-05) |
 | Commit gate | `python3 scripts/check_change_coverage.py` (runs from `.githooks/pre-commit`) | Runs the suite of each half a commit touches and blocks the commit if a test fails or the changed lines are under 90% covered |
 
 **Test policy.** Every change gets tests written to break it (rule `test-every-change.md`, skill `adversarial-tests`). The pre-commit hook blocks a commit when a test fails or the changed lines are under 90% line-and-branch coverage (skill `commit-coverage-gate`). Enable the hook once per clone with `git config core.hooksPath .githooks`. Weakest files today: todo TST-1.
@@ -632,7 +632,7 @@ Handoffs: Super Admin → Admin (email), Admin → Employee (email), Employee �
 
 - **Super Admin:** account only from the CLI. The dashboard shows counts. Onboarding lands on lists instead of the new organization. Admin actions are split between the org detail page and the Admins list. Organization deactivate signs people out silently.
 - **Admin:** first login shows a dashboard of zeros with no checklist. Teams are the only place to assign Managers. Deactivate and Activate revoke all of a person's PCs without saying so. Setup actions were on two pages (Deployment, person page); UX-60 moved them to the person page only. A removed person cannot be re-invited.
-- **Manager:** sees nothing until added to a team, with no next step shown. The Profile button gives a 403. The Screenshots link is always shown, and when not allowed the page shows an empty state instead of "no permission". If the Admin never saved Screenshot settings, Managers cannot view even though the default is on.
+- **Manager:** sees nothing until added to a team, with no next step shown. The Screenshots link is always shown, and when not allowed the page shows an empty state instead of "no permission". If the Admin never saved Screenshot settings, Managers cannot view even though the default is on.
 - **Employee:** the PC card walks through Download → Install → Approve → Connected. The install token is in the file name, so renaming the file breaks setup. The toast after approval says monitoring starts (it does not). The pill says "Admin Approval Required" when the *employee* must approve. The tray appears only after pairing. A revoked agent retries every 10 min forever. The employee is **not told** the monitoring hours, whether screenshots are on, who can see them, that websites are tracked, or how long consent lasts. The "monitoring notice" the email mentions does not exist.
 
 ### 12.4 Design principles for every change

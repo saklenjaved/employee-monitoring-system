@@ -54,11 +54,13 @@
 4. Backend changes need tenant-isolation and role tests (skill `tenant-isolation-tests`). Agent changes go through the `agent-reviewer` agent. Endpoint changes update `contracts/` in the same change.
 5. New idea? Add it as `Todo` under the right epic with a **Why** line. No Why, no ticket.
 
-**ID prefixes:** `X` cross-cutting UX · `SA` Super Admin · `A` Admin · `M` Manager · `E` Employee (web and agent) · `DEC` decisions · `UX` UI/UX audit findings (written by the audit agents) · `ENV` environment · `REL` agent release · `OPS` platform operations · `CLN` cleanup · `DOC` docs · `ROAD` roadmap features. The UX IDs (X, SA, A, M, E) come from the 2026-12-05 flow review and are kept so older notes still match.
+**ID prefixes:** `X` cross-cutting UX · `SA` Super Admin · `A` Admin · `M` Manager · `E` Employee (web and agent) · `DEC` decisions · `UX` UI/UX audit findings (written by the audit agents) · `ENV` environment · `REL` agent release · `OPS` platform operations · `CLN` cleanup · `DOC` docs · `ROAD` roadmap features · `DEMO` client demo validation. The UX IDs (X, SA, A, M, E) come from the 2026-12-05 flow review and are kept so older notes still match.
 
 ---
 
 ## 2. Board: Now / Next / Later
+
+**Client demo:** do DEMO-1 to DEMO-16 first, in sequence (the epic below).
 
 | Now (this week) | Next (onboarding sprint) | Later |
 |---|---|---|
@@ -71,6 +73,242 @@
 | | X10 Scheduled summaries | |
 
 **Why this order.** The P0 sweep is about 2 days and removes everything that embarrasses us in a demo. Decisions take calendar time (legal and product), so we start them now, alongside P0. The onboarding sprint is the biggest lever on the north-star metric and depends on those decisions. Polish and new modules come after onboarding works.
+
+---
+
+## Epic DEMO: validate the product before the client demo
+
+**Why this epic:** the client demo must show a workflow that works. Do the tickets in sequence. Do not start a ticket before the ticket before it passes. Written in ASD-STE100 style (AL-20261210-14).
+
+**Scope of this plan:** one Windows PC runs the server, the tunnel and WinAgent. This PC is also the employee PC.
+
+**If a step fails:** stop. Write down the ticket number, the step, the result and the time. Do not continue until the defect is fixed.
+
+**Words:** *Admin window* = a browser window for the Admin. *Employee window* = a different browser profile for the employee. *Manager window* = a private window for the Manager. *Tunnel address* = the `SITE_URL` value in `monitoring-platform/.env`.
+
+#### DEMO-1 · Protect the demo server
+`P0` · `Ops` · `Todo`
+- **Why:** The tunnel makes the development server public. The server uses a secret key that is in the source code.
+- **Tasks:**
+  1. Make a secret key: `python -c "import secrets; print(secrets.token_urlsafe(50))"`.
+  2. Add `DJANGO_SECRET_KEY=<the key>` to `monitoring-platform/.env`.
+  3. Add `DEMO_PASSWORD=<a strong password>` to the same file.
+  4. Do not commit `.env`. Do not show `.env` on a shared screen.
+- **Acceptance:**
+  - [ ] `.env` contains `DJANGO_SECRET_KEY` and `DEMO_PASSWORD`.
+  - [ ] `git status` does not show `.env`.
+  - [ ] You know that debug mode stays on. A server error shows internal details to all persons who have the tunnel address.
+
+#### DEMO-2 · Make clean demo data
+`P0` · `Ops` · `Todo`
+- **Why:** The current `demo.sqlite3` has 34 users, 16 devices, 0 activity events and 0 screenshots. Its dashboards are empty.
+- **Tasks:**
+  1. In `.env`, set `SQLITE_PATH=client_demo.sqlite3`.
+  2. Go to `monitoring-platform`.
+  3. Run `.venv\Scripts\python manage.py migrate`.
+  4. Run `.venv\Scripts\python manage.py seed_demo`.
+- **Acceptance:**
+  - [ ] Both commands finish with no error.
+  - [ ] You can sign in as `admin@northwind.demo` with your `DEMO_PASSWORD`.
+  - [ ] The Northwind dashboard shows activity for the last 30 days.
+
+#### DEMO-3 · Start the demo services
+`P0` · `Ops` · `Todo`
+- **Why:** The demo needs the web server, the summary job and the tunnel. If one stops, the product looks broken.
+- **Tasks:**
+  1. Stop the server that uses port 8000.
+  2. Run `.\monitoring-platform\scripts\start_local.ps1`. It also starts the summary job.
+  3. In a second terminal, run `ngrok http 8000 --url=<tunnel host name>`.
+  4. Open the tunnel address in each browser window. If ngrok shows a warning page, click **Visit Site**.
+  5. Make sure that the PC does not go to sleep.
+- **Acceptance:**
+  - [ ] The sign-in page opens at the tunnel address.
+  - [ ] The server terminal shows no error.
+  - [ ] You use only the tunnel address in the browser, not `127.0.0.1`.
+
+#### DEMO-4 · Remove the old WinAgent and check the installer
+`P0` · `Ops` · `Todo`
+- **Why:** The installed WinAgent cannot connect. The server answers `http_400`: its token is not valid. It tries again and shows no message.
+- **Tasks:**
+  1. Quit WinAgent from the tray icon.
+  2. Uninstall WinAgent in Windows **Settings → Apps**.
+  3. Delete the folder `%LOCALAPPDATA%\WinAgent`.
+  4. If the tunnel address changed after the last build, run `agent\build.ps1`.
+- **Acceptance:**
+  - [ ] Task Manager shows no `winagent.exe`.
+  - [ ] The folder `%LOCALAPPDATA%\WinAgent` does not exist.
+  - [ ] `monitoring-platform\agent_dist\WinAgentSetup.exe` exists and is newer than your last change in `agent/winagent/`.
+
+#### DEMO-5 · Create the organization and its Admin
+`P0` · `Validation` · `Todo`
+- **Why:** This is the first step of the customer workflow. It also tests real email.
+- **Tasks:**
+  1. Get three email inboxes that you can open: Admin, Manager and employee.
+  2. Sign in as `super@platform.demo`.
+  3. Create an organization for the live demo.
+  4. Add an Admin to this organization.
+  5. In the Admin window, open the link in the email. Enter the code and a password.
+- **Acceptance:**
+  - [ ] The email arrives in less than 2 minutes. Look also in the spam folder.
+  - [ ] The link opens at the tunnel address.
+  - [ ] The Admin sees the dashboard of the new organization only.
+  - [ ] Known defect SA1: the page says "link to choose a password". The email contains a code.
+
+#### DEMO-6 · Set the monitoring and screenshot policies
+`P0` · `Validation` · `Todo`
+- **Why:** Set the policies before you install WinAgent. WinAgent reads a changed policy only after some minutes.
+- **Tasks:**
+  1. Open **Monitoring settings**. Set the time zone to `Asia/Kolkata`.
+  2. Set all demo days and hours that include the demo time.
+  3. Set the sample interval to 5, the idle threshold to 60 and the upload interval to 30.
+  4. Open **Screenshot settings**. Turn on screenshots.
+  5. Set the interval to 60, the retention to 30 days and select a blur level.
+  6. Turn on **Managers can view screenshots**.
+- **Acceptance:**
+  - [ ] Both pages show a success message.
+  - [ ] The pages show the new values after you reload them.
+  - [ ] You know that blur does not work yet. Screenshots show the full screen.
+
+#### DEMO-7 · Add a Manager, an employee and a team
+`P0` · `Validation` · `Todo`
+- **Why:** The Manager sees only the persons in the assigned teams.
+- **Tasks:**
+  1. In **People**, add the employee.
+  2. In **People**, add the Manager.
+  3. Activate each account with the code from its email.
+  4. Create a team. Select the Manager and the employee.
+- **Acceptance:**
+  - [ ] Each person receives one email.
+  - [ ] The employee sees the employee dashboard.
+  - [ ] The Manager sees only the new team.
+  - [ ] Known defect A6: the page says "link". The email contains a code.
+
+#### DEMO-8 · Install WinAgent and approve the PC
+`P0` · `Validation` · `Todo`
+- **Why:** This is the most fragile step. The setup window is open for 2 minutes only. The installer is not signed.
+- **Tasks:**
+  1. In the Employee window, select the consent box and download WinAgent.
+  2. Do not change the name of the file. The name contains the token.
+  3. Run the file. If Windows SmartScreen shows, select **More info → Run anyway**.
+  4. Wait for the **Approve this PC?** card. Enter the employee password and approve.
+  5. If the card does not show, the Admin starts monitoring setup again on the person page. Do not download again.
+- **Acceptance:**
+  - [ ] The installation shows no command window.
+  - [ ] You complete download, installation and approval in less than 2 minutes.
+  - [ ] The tray icon shows.
+  - [ ] The employee dashboard shows that the PC is connected.
+  - [ ] The Admin sees the PC on the **Deployment** page.
+
+#### DEMO-9 · Start monitoring
+`P0` · `Validation` · `Todo`
+- **Why:** WinAgent collects no data before the Admin starts monitoring.
+- **Tasks:**
+  1. In the Admin window, open the employee page.
+  2. Click **Start monitoring** and confirm.
+  3. Wait 90 seconds.
+- **Acceptance:**
+  - [ ] The state changes to **Monitoring active** for the Admin and for the employee.
+  - [ ] The tray status line shows that monitoring is active and connected.
+  - [ ] The audit log shows the start request with the name of the Admin.
+
+#### DEMO-10 · Check activity data
+`P0` · `Validation` · `Todo`
+- **Why:** The client will compare the screen with the numbers.
+- **Tasks:**
+  1. Use Notepad for 2 minutes. Then use a browser for 2 minutes.
+  2. Do not touch the mouse or the keyboard for 3 minutes.
+  3. Move the mouse.
+  4. In **Rules**, give a category to Notepad and to the browser.
+- **Acceptance:**
+  - [ ] The employee page shows both applications.
+  - [ ] Application time agrees with your clock to within 1 minute.
+  - [ ] Idle time increases during the 3 minutes. Active time increases again after you move the mouse.
+  - [ ] The productive share changes after you set the rules.
+
+#### DEMO-11 · Check screenshots
+`P0` · `Validation` · `Todo`
+- **Why:** Screenshots are the most sensitive data. The demo shows your real screen.
+- **Tasks:**
+  1. Close all private applications and messages.
+  2. Wait 3 minutes.
+  3. In the Admin window, open **Screenshots**. Open one image. Download it.
+  4. In the Manager window, open the same image.
+- **Acceptance:**
+  - [ ] At least two screenshots have the status **Uploaded**.
+  - [ ] The images show your screen at the correct time.
+  - [ ] The Admin can view and download. The Manager can view but cannot download.
+  - [ ] The audit log shows each view and each download.
+
+#### DEMO-12 · Check the dashboards of all roles
+`P0` · `Validation` · `Todo`
+- **Why:** The same number must be the same on all pages.
+- **Tasks:**
+  1. Open the Admin dashboard.
+  2. Open the Manager dashboard and the employee page.
+  3. Open the employee dashboard.
+  4. Compare application time, active time and idle time.
+  5. Export the CSV file from the Admin dashboard.
+- **Acceptance:**
+  - [ ] The three roles see the same values for the same employee and day.
+  - [ ] Each link on the Admin dashboard opens the list that it counts.
+  - [ ] The charts show data.
+  - [ ] The CSV values agree with the page.
+
+#### DEMO-13 · Check access limits
+`P0` · `Validation` · `Todo`
+- **Why:** A client asks who can see the data.
+- **Tasks:**
+  1. In the Employee window, open `<tunnel address>/screenshots/`.
+  2. In the Manager window, open `<tunnel address>/audit/`.
+  3. Sign in as `admin@northwind.demo` and search for the live employee.
+  4. Sign in as `super@platform.demo` and try to open the employee page.
+- **Acceptance:**
+  - [ ] The employee gets "forbidden".
+  - [ ] The Manager gets "forbidden".
+  - [ ] The Northwind Admin cannot find or open the live employee.
+  - [ ] The Super Admin cannot see the activity or the screenshots.
+
+#### DEMO-14 · Check privacy controls
+`P0` · `Validation` · `Todo`
+- **Why:** The product must not collect data outside the policy.
+- **Tasks:**
+  1. Open KeePass, or a test program with the name `KeePass.exe`, for 1 minute.
+  2. Lock the PC for 2 minutes. Then unlock it.
+  3. In **Monitoring settings**, set hours that do not include the current time. Wait 6 minutes. Then set the demo hours again.
+- **Acceptance:**
+  - [ ] No KeePass time shows.
+  - [ ] No screenshot has a time during the lock.
+  - [ ] No new activity and no new screenshot show outside the hours.
+  - [ ] The employee can always see the tray icon and the monitoring state.
+
+#### DEMO-15 · Check recovery after an error
+`P0` · `Validation` · `Todo`
+- **Why:** A network problem can occur during the demo.
+- **Tasks:**
+  1. Stop ngrok for 2 minutes. Then start it again.
+  2. Wait 2 minutes.
+  3. Quit WinAgent from the tray. Then start it from `%LOCALAPPDATA%\WinAgent\app\winagent.exe`.
+  4. Restart Windows and sign in.
+- **Acceptance:**
+  - [ ] The activity from the offline time shows, with no double records.
+  - [ ] WinAgent starts again with no new approval.
+  - [ ] After the restart, the tray icon shows with no action from you.
+  - [ ] You know that the dashboard can show **PC online** for 15 minutes after WinAgent stops.
+
+#### DEMO-16 · Do a full practice demo
+`P0` · `Validation` · `Todo`
+- **Why:** You must know the time that the demo needs and the limits that you must tell.
+- **Tasks:**
+  1. Do DEMO-2 to DEMO-12 again, with a timer.
+  2. Make a copy of `client_demo.sqlite3` that you can restore.
+  3. Prepare short answers for the limits in the acceptance list.
+- **Acceptance:**
+  - [ ] The full workflow passes two times in sequence.
+  - [ ] You do not tell the client that the product tracks websites. This function is not built.
+  - [ ] You do not tell the client that the product blurs screenshots.
+  - [ ] You do not show reports, attendance records or notifications as complete functions. They are not built.
+  - [ ] You tell the client that remote desktop sessions are not monitored.
+  - [ ] After the demo, you stop ngrok.
 
 ---
 
@@ -103,7 +341,8 @@
 **Why this epic:** each item is a place where the product is wrong or says something untrue. In a monitoring product, a wrong number or a broken audit action is a trust failure, not a cosmetic bug. We fix all of them before anyone outside the team uses the product.
 
 #### X1 · Confirm dialog drops the clicked button
-`P0` · `Bug` · `S` · `Todo`
+`P0` · `Bug` · `S` · `Done` (AL-20261210-15)
+The dialog now passes the clicked button (`static/js/app.js`, `requestSubmit(submitter)`). The first Acceptance line no longer applies: the audit Delete was removed (AL-20261206-20). The other `data-confirm` forms were not clicked by hand.
 - **Why:** single-row audit **Delete** does nothing useful today. The dialog calls `form.requestSubmit()` without the button, so the `single` value is never sent. Every `data-confirm` form that relies on a named submit button is affected.
 - **What:** store the submitter when the dialog opens, and call `form.requestSubmit(submitter)`.
 - **Acceptance:**
@@ -157,7 +396,7 @@
 - **Where:** `devices/services.py:146-148`.
 
 #### A22 · Employee "Monitoring on" pill shows the organization policy
-`P0` · `Bug` · `S` · `Todo` · Committed in `0cf56ba` (AL-20261207-41). Uses the same state words as the People list.
+`P0` · `Bug` · `S` · `Done` (AL-20261207-41, `0cf56ba`). Uses the same state words as the People list, not the four words below.
 - **Why:** an Admin reads "Monitoring on" for someone who has never installed the agent. This is a false statement about a person.
 - **Acceptance:** the pill shows the employee's own state: Active, Paused, Waiting for employee, Not set up.
 
@@ -725,6 +964,12 @@ Written by the `ui-ux-auditor` and `ui-consistency-auditor` agents, one line per
 - [ ] **UX-334** `P2` `S` Admin dashboard, Needs attention, offline row: it reads "3 devices with status Device offline." with the link "Show Device offline" (capital D inside the phrase). *Why:* the sentence repeats itself and borrows a filter label, so it reads like a code value, not plain words; UX-261 asked for "devices disconnected" wording. *Rule:* ui-ux-standard §8 (short active sentences, say the result), §1 (plain language). *Seen:* 375 and 1440 px, light and dark, Admin (Northwind demo copy), 2026-12-09. *Related:* UX-261. *Fix:* "3 PCs are offline." with the link "Show offline PCs".
 - [ ] **UX-336** `P3` `S` Admin dashboard Needs attention (`analytics/organization.html:77`, `analytics/_attention_count.html`): the rule `.attn-count.has` is dead, because since UX-286 the pill is drawn only for the all-clear case and never gets the class `has`; the pill include is a 1-line file that says only "All clear". *Why:* a warning-coloured style that can never show misleads the next editor, and UX-325 does not list it. *Rule:* ui-components: Shared pieces and Tokens (no copies, no leftovers). *Found:* grep `attn-count` in `templates/`, 1 unused rule, 2026-12-09. *Related:* UX-325, UX-333 (which removes the pill; delete the rule, the include and the `#attn-state` swap together then). *Fix:* delete `.attn-count.has` now.
 - [ ] **UX-335** `P3` `S` Deployment page (Admin), "Device offline" list: the Connection and Monitoring cells of one row both show a "Device offline" pill, one under the other (at 375 px as "Connection:" and "Monitoring:" lines). *Why:* the same status twice reads as two problems and adds nothing. *Rule:* ui-ux-standard §0.3 (one definition per figure), §2. *Seen:* 375 and 1440 px, light and dark, Admin (Northwind demo copy), 2026-12-09. *Related:* UX-147 (same column pair on a failed row). *Fix:* show the pill once in Connection and leave the Monitoring cell for its own text ("Waiting for the PC to come online.").
+- [ ] **UX-337** `P1` `S` Employee PC card, waiting for WinAgent (`devices/_monitoring_card.html:41-43`): add a "Still waiting?" help message. *Why:* when the installed WinAgent cannot reach the server, the card says "Waiting for WinAgent" and keeps showing the download step, with no hint that anything is wrong or what to do (seen 2026-12-10: the agent API was not running and the agent logged a connection error on every try). *Rule:* ui-ux-standard §3 (error: what went wrong, what to do), §1 (plain language).
+  - **Acceptance:**
+    - [ ] When a setup window has been open for 2 minutes (proposed) and no PC is waiting for approval, the card says the PC has not reached the server yet, and lists: check the PC is online, run WinAgent setup again, ask your administrator.
+    - [ ] The message does not claim a cause the server cannot know, and uses no developer terms (no port, address or setting name).
+    - [ ] It is not shown before a download, while a PC waits for approval, or after the PC is approved.
+    - [ ] It appears on the self-refreshing card without a page reload and is announced to screen readers once, not on every refresh.
 - [x] **UX-338** `P1` `M` **Done (AL-20261210-04, -05, -08).** Admin dashboard: show up-to-date activity time. *Why:* the totals came only from `build_summaries`; when it was not running the dashboard showed old or no time, with nothing saying so, and times over an hour hid the seconds (owner, 2026-12-10). *Rule:* ui-ux-standard §0.3 (one definition per figure), §3 (feedback).
   - **Acceptance:**
     - [x] Activity times show hours, minutes and seconds (for example `2h 05m 09s`), the same on every page.

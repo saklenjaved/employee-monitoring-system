@@ -15,6 +15,16 @@
 ### Entry template
 
 ```markdown
+### AL-20261210-03 · UX-337 raised: the waiting card gives no help when WinAgent cannot reach the server
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Investigation
+- **Ticket:** UX-337
+- **Why:** after installing, the employee dashboard kept showing the download card.
+- **What:** the agent was running but could not reach the local agent API, which was not started; the ngrok tunnel only serves the web pages. Added ticket UX-337. No code changed.
+- **Verification:** agent log showed repeated connection errors and nothing listened on port 8443. One earlier try was answered with error 400, cause not confirmed.
+- **Follow-ups:** UX-337.
+
 ### AL-20261209-36 · UX-286, UX-317, UX-319: the "Needs attention" tile and bar share one name and one figure, and the tile says All clear at 0
 - **Date:** 2026-12-09
 - **Who:** Claude, on the owner's request to work on UX-286, UX-317 and UX-319 together.
@@ -165,6 +175,26 @@
 ---
 
 ## Log
+
+### AL-20261210-15 · Docs sync: stale facts and two ticket statuses corrected
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Docs
+- **Ticket:** X1, A22
+- **Why:** the architecture file and two tickets described problems that are already fixed.
+- **What:** architecture §3.4, §7.1, §9.1, §11.1 and §12.3 corrected (audit page, UI deletion, Manager Profile button, test counts). X1 and A22 set to Done in `todo.md`.
+- **Verification:** checked against the code and the 2026-12-10 test runs of AL-20261210-14. No code changed. Not a full review of the architecture file; other ticket statuses may still be old.
+- **Follow-ups:** none.
+
+### AL-20261210-14 · DEMO-1 to DEMO-16: demo readiness check and validation tickets
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Investigation, Planning
+- **Ticket:** DEMO-1 to DEMO-16
+- **Why:** the owner must show WinAgent to a client.
+- **What:** added Epic DEMO to `todo.md`. No code changed. Found: the installed agent gets `http_400` on pairing (token not valid); `demo.sqlite3` has no activity events and no screenshots; the tunnelled development server has debug on and no own secret key.
+- **Verification:** backend 2588 tests OK; agent 225 passed (6 deselected). Full workflow rehearsed on a throwaway database with a local HTTPS server and the real agent code with fake Windows adapters: invitations, activation, installer download, pairing approval, start, events, one screenshot upload, summaries, dashboards and role checks all worked. Not verified: the real installer and `winagent.exe`, real screen capture, real email, and the path through the tunnel.
+- **Follow-ups:** run DEMO-1 onwards. SA1 and A6 text defects show during the demo.
 
 ### AL-20261209-35 · UX-248, UX-251: "PCs online" counts one set of PCs everywhere
 - **Date:** 2026-12-09

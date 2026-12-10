@@ -32,3 +32,6 @@ agent.log
 .coverage
 .coverage.*
 htmlcov/
+
+# Local preview server config (machine-specific paths)
+.claude/launch.json
