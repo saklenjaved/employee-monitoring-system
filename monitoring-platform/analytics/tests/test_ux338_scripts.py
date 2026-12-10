@@ -10,13 +10,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from io import StringIO
 from pathlib import Path
-from unittest import mock
 
 from django.conf import settings
-from django.core.management import call_command
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase
 
 SCRIPTS = Path(settings.BASE_DIR) / "scripts"
 POWERSHELL = shutil.which("powershell")
@@ -95,19 +92,9 @@ class ScheduledTaskTests(SimpleTestCase):
 
 
 @unittest.skipUnless(ON_WINDOWS, "needs Windows PowerShell")
-class StartScriptTests(TestCase):
-    def test_it_starts_a_repeating_build_within_two_minutes_and_stops_it_with_the_server(self):
-        calls, folder = run_copy("start_local.ps1", START_HARNESS)
-        builds = [call for call in calls if "build_summaries" in call.get("started", [])]
-        self.assertEqual(len(builds), 1, calls)
-        arguments = builds[0]["started"]
-        self.assertTrue(builds[0]["directory"].endswith(folder))
-        every = int(arguments[arguments.index("--every") + 1])
-        self.assertTrue(0 < every <= 120, every)
-        self.assertEqual([call["stopped"] for call in calls if "stopped" in call], [4000000])
-        # The same arguments must be accepted by the real command, and a pass must come back round.
-        with mock.patch("time.sleep", side_effect=KeyboardInterrupt) as sleep:
-            output = StringIO()
-            call_command(*arguments[1:], stdout=output)
-        sleep.assert_called_once_with(every)
-        self.assertIn("Rebuilt", output.getvalue())
+class StartScriptTests(SimpleTestCase):
+    def test_it_starts_no_second_builder_because_runserver_builds_the_totals(self):
+        calls, _ = run_copy("start_local.ps1", START_HARNESS)
+        self.assertEqual([call for call in calls if "build_summaries" in call.get("started", [])], [], calls)
+        self.assertEqual([call for call in calls if "stopped" in call], [])
+        self.assertTrue(0 < settings.AUTO_SUMMARY_SECONDS <= 120)

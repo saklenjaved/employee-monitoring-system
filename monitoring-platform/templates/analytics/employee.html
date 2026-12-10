@@ -90,11 +90,13 @@
 <div class="card">
   <div class="section-title"><h2>{% if own %}My usage{% else %}Usage{% endif %}</h2></div>
   {% include "analytics/_filters.html" %}
+<div id="live-stats" data-live>
   {% if own %}
   <div class="five-up">{% include "analytics/_stats.html" with stats=report %}</div>
   {% else %}
   {% include "analytics/_stats_table.html" with stats=report %}
   {% endif %}
+</div>
 </div>
 
 <div class="card">
@@ -106,11 +108,15 @@
 <div class="grid-2">
   <div class="card">
     <div class="section-title"><h2>Applications</h2></div>
+<div id="live-apps" data-live>
     {% include "analytics/_items.html" with items=report.apps empty="No applications recorded." %}
+</div>
   </div>
   <div class="card">
     <div class="section-title"><h2>Websites</h2></div>
+<div id="live-websites" data-live>
     {% include "analytics/_items.html" with items=report.websites empty="No websites recorded." %}
+</div>
   </div>
 </div>
 {% endif %}

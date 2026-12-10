@@ -236,7 +236,7 @@
 
 <section class="section" aria-label="Monitoring overview and team performance">
   {# One line for every figure below that comes from the stored totals. The 30 second refresh replaces it. #}
-  <div class="totals-note" id="totals-freshness" data-built="{{ totals.updated_at|date:'U' }}">
+  <div class="totals-note" id="totals-freshness">
     {% if totals.stale %}
       <p><span class="status wait">Totals may be out of date</span> {% if totals.updated_at %}Last updated {{ totals.updated_at|date:"j M, H:i:s" }} {{ zone_label }}.{% else %}They have not been updated yet.{% endif %} This affects the chart, teams, applications and people.</p>
     {% else %}

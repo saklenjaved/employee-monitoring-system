@@ -176,6 +176,35 @@
 
 ## Log
 
+### AL-20261210-28 · UX-363: `runserver` sends the scripts with DEBUG off
+- **Date:** 2026-12-10
+- **Who:** Claude, after the owner saw no graph or table.
+- **Type:** Fix
+- **Ticket:** UX-363
+- **Why:** with `DJANGO_DEBUG=0`, plain `runserver` answered 404 for `app.js`, so charts and chart tables stayed empty. `start_local.ps1` had hidden this by passing `--insecure`.
+- **What:** the developer `runserver` turns on `insecure_serving` itself. Production settings do not use this command.
+- **Verification:** the owner's running server now answers 200 for `app.js`; a test requests the file with DEBUG off.
+
+### AL-20261210-27 · UX-364: readable daily charts that update by themselves
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Fix, Verification
+- **Ticket:** UX-364
+- **What:** Idle is a bar beside the stacked categories on one scale, not a line on a second axis. Days under 2 hours are drawn in minutes. The chart table is more compact. `app.js` reloads the charts and the parts marked `data-live` (Admin view of a person, the employee's own usage, team pages) every 30 s, and says so if that fails. This replaces the totals build stamp (`data-built`).
+- **Verification:** full backend suite 2615 pass. In the running app on a throwaway copy of the demo database: the table fits at 1440 px; at 375 px it scrolls in its own box; a person's page showed new activity with no reload.
+- **Review:** ui-ux checks above only; dark mode and keyboard were not checked.
+- **Note:** `seed_demo` writes daily totals with no events, so when a seeded person gets a real event, that day is rebuilt from events only.
+
+### AL-20261210-26 · UX-363: `runserver` builds the dashboard totals by itself
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Feature, Verification
+- **Ticket:** UX-363
+- **Why:** the owner does not want to run `start_local.ps1` or a builder by hand.
+- **What:** `analytics/management/commands/runserver.py` runs `build_summaries` every 15 s in a background thread. `settings_local.py` lists `analytics` first and sets `AUTO_SUMMARY_SECONDS`. `start_local.ps1` no longer starts its own builder. Production settings are unchanged.
+- **Verification:** full backend suite 2612 pass. In the running app on a throwaway database, new events reached the People table and the chart with no reload. On the local demo database, today's totals equal the raw events for both PCs.
+- **Follow-ups:** one PC (user saklen) sent nothing from 11:58 to 12:44 UTC; the cause is not known (see PC-6).
+
 ### AL-20261210-25 · UX-362: active time on the Admin dashboard
 - **Date:** 2026-12-10
 - **Who:** Claude, on the owner's request.

@@ -7,7 +7,9 @@
   <h1>{{ report.team.name }}</h1>
   <p class="muted">{{ report.team.department.name|default:"No department" }}</p>
   {% include "analytics/_filters.html" %}
+<div id="live-stats" data-live>
   {% include "analytics/_stats.html" with stats=report.totals %}
+</div>
 </div>
 <div class="card">
   <h2>Application time per day</h2>
@@ -16,6 +18,7 @@
 </div>
 <div class="card">
   <h2>Employees</h2>
+<div id="live-people" data-live>
   <table class="data-table">
     <tr><th scope="col">Employee</th><th scope="col">Application time</th><th scope="col">Productive share</th><th scope="col">Activity</th></tr>
     {% for row in report.employees %}
@@ -30,12 +33,17 @@
     {% endfor %}
   </table>
 </div>
+</div>
 <div class="card">
   <h2>Top applications</h2>
+<div id="live-apps" data-live>
   {% include "analytics/_items.html" with items=report.apps empty="No applications recorded." %}
+</div>
 </div>
 <div class="card">
   <h2>Top websites</h2>
+<div id="live-websites" data-live>
   {% include "analytics/_items.html" with items=report.websites empty="No websites recorded." %}
+</div>
 </div>
 {% endblock %}

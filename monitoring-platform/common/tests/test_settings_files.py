@@ -94,8 +94,10 @@ class LocalFileTests(SimpleTestCase):
 
     def test_local_keeps_the_production_values_it_does_not_change(self):
         production, local = load("settings"), load("settings_local")
-        for name in ("INSTALLED_APPS", "MIDDLEWARE", "AUTH_USER_MODEL", "DEVICE_ONLINE_SECONDS", "REST_FRAMEWORK"):
+        for name in ("MIDDLEWARE", "AUTH_USER_MODEL", "DEVICE_ONLINE_SECONDS", "REST_FRAMEWORK"):
             self.assertEqual(getattr(local, name), getattr(production, name), name)
+        # The same apps. Only "analytics" moves first, so that its runserver (which builds the totals) is used.
+        self.assertEqual(local.INSTALLED_APPS, ["analytics", *(a for a in production.INSTALLED_APPS if a != "analytics")])
 
     def test_the_site_address_comes_from_the_environment_without_a_trailing_slash(self):
         self.assertEqual(load("settings_local", SITE_URL="https://abc.ngrok-free.app/").SITE_URL, "https://abc.ngrok-free.app")

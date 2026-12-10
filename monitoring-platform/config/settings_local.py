@@ -31,6 +31,10 @@ RUNNING_TESTS = sys.argv[1:2] == ["test"]
 # Set DJANGO_DEBUG=0 while the server is public (a tunnel), so an error page shows no internal details.
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") != "0"
 DEV_MODE = True
+# runserver builds the dashboard totals by itself (analytics/management/commands/runserver.py). The app that
+# replaces a command must be listed before django.contrib.staticfiles, which also provides runserver.
+INSTALLED_APPS = ["analytics", *(app for app in INSTALLED_APPS if app != "analytics")]  # noqa: F405
+AUTO_SUMMARY_SECONDS = 15
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key-not-for-production")
 
 ALLOWED_HOSTS = ["*"]

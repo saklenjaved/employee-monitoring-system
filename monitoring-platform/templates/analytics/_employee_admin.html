@@ -199,7 +199,7 @@
   </div>
   <p class="muted range-note">Showing {% if start == end %}{{ start|date:"j M Y" }}{% else %}{{ start|date:"j M Y" }} to {{ end|date:"j M Y" }}{% endif %} ({{ zone_label }}). Each day runs midnight to midnight IST.</p>
 
-  <div class="five-up">
+  <div class="five-up" id="live-stats" data-live>
     <div class="tiles">
       <div class="tile"><span class="tile-value">{{ report.app_seconds|duration }}</span><span class="tile-label">Application time</span></div>
       <div class="tile"><span class="tile-value">{{ report.productive_percent|percent }}</span><span class="tile-label">Productive share</span></div>
@@ -235,7 +235,7 @@
       </dl>
     </section>
 
-    <div class="emp-card ov-where">
+    <div class="emp-card ov-where" id="live-split" data-live>
       <h2>Where the time went</h2>
       {% if report.app_seconds %}
         <div class="split-bar" role="img" aria-label="Share of application time by category">
@@ -264,7 +264,7 @@
       <div class="emp-card">
         <h2>Working hours</h2>
         <dl class="details">
-          <div><dt>Active time (these dates)</dt><dd>{{ report.active_seconds|duration }}</dd></div>
+          <div><dt>Active time (these dates)</dt><dd id="live-active" data-live>{{ report.active_seconds|duration }}</dd></div>
           <div><dt>Monitored days</dt><dd>{{ monitoring_window.days }}</dd></div>
           <div><dt>Monitored hours</dt><dd>{{ monitoring_window.start }}&ndash;{{ monitoring_window.end }}</dd></div>
           <div><dt>Time zone</dt><dd>{{ monitoring_window.timezone }}</dd></div>

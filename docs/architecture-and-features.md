@@ -366,7 +366,7 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Active and idle time | Built | agent `activity_monitor` | Threshold 300 s. | — |
 | Website tracking | Stub 🔒 | agent `website_monitor` | Needs a browser decision (Chrome extension is a later phase). | DEC-03 |
 | Screenshots capture and upload | Built | agent `screenshots/`, `screenshots` app | Blur is a placeholder. | DEC-05 |
-| Usage summaries | Partial | `build_summaries` | Needs a scheduled run: the local start script and `schedule_summaries.ps1` do it. | X10 |
+| Usage summaries | Partial | `build_summaries` | On a developer computer `manage.py runserver` runs it every 15 s. A real server needs a scheduled run. | X10 |
 | Organization dashboard | Built | `/dashboard/organization/` | The attention badge and tile count the rows of "Needs attention". The "not signed in" figure is still wrong (A23). Times are labelled IST. PCs waiting for a monitoring start have their own row and a link on the "Monitoring active" tile. Starts not confirmed in time have their own row. | A23, X2 |
 | Team dashboards (Manager) | Built | `/dashboard/teams/`, `/dashboard/teams/<pk>/` | No live roster. | M3, M4, M5 |
 | Employee monitoring page | Partial | `/dashboard/employees/<pk>/` | Not in the nav; Admins reach it from People and the dashboard, Managers from their team page. It shows the person's own monitoring state (the same as People) and their account state. Profile button for Admins only. | A24 |
@@ -539,7 +539,7 @@ Set before the build: `PFX_PATH`, `PFX_PASSWORD` (never printed), `TIMESTAMP_URL
 ### 10.3 Backend operations
 
 - Local: `cd monitoring-platform && .venv/bin/python manage.py runserver`. HTTPS agent API: `scripts/run_https.ps1`, with a demo certificate from `scripts/make_demo_cert.ps1`. Local S3 stand-in: `scripts/dev_s3.py` (`https://127.0.0.1:9100`). Development keeps screenshots on local disk unless `SCREENSHOT_STORAGE=screenshots.storage.S3Storage` is set, and `LocalStorage` refuses to start outside development.
-- Management commands: `build_summaries` (must be scheduled every minute: `scripts/schedule_summaries.ps1`; `scripts/start_local.ps1` runs it every 15 s), `cleanup_screenshots` (retention), `init_storage` (creates the private bucket and blocks public access), `issue_enrollment_token`, `create_initial_superadmin`, `seed_demo` (idempotent demo data in `demo.sqlite3`, selected with `SQLITE_PATH`).
+- Management commands: `build_summaries` (`manage.py runserver` with `settings_local` runs it every 15 s by itself; any other server must schedule it every minute, for example with `scripts/schedule_summaries.ps1`), `cleanup_screenshots` (retention), `init_storage` (creates the private bucket and blocks public access), `issue_enrollment_token`, `create_initial_superadmin`, `seed_demo` (idempotent demo data in `demo.sqlite3`, selected with `SQLITE_PATH`).
 - `manage.py check` fails without `DJANGO_SECRET_KEY` outside debug mode, on purpose.
 - Environment: `.env` (see `.env.example`). Email uses Brevo when `BREVO_API_KEY` is set. HSTS is on outside debug.
 - Production target: EC2, managed PostgreSQL, private S3, HTTPS, backups with a tested restore. The POC is prepared for Render. There is no Dockerfile, CI or production config yet (todo OPS-*).
@@ -612,7 +612,7 @@ Employee: /activate/ → /dashboard/me/ → tick consent → download WinAgentSe
    card: "Monitoring not started"                        ← the Admin is not notified
 Admin: has to notice → person page → Start monitoring → Monitoring Active  ← the employee is not notified
 After 8 h the authorization expires → the Admin starts it again.
-Dashboards stay empty unless build_summaries runs.
+Dashboards stay empty unless build_summaries runs (`runserver` on a developer computer does it by itself).
 ```
 
 Handoffs: Super Admin → Admin (email), Admin → Employee (email), Employee → Admin (**no notification**), Admin → Employee (**no notification**). The last two repeat every monitoring period.

@@ -100,33 +100,60 @@
     table.innerHTML = head + rows.join("");
   }
 
-  // The time the stored totals were built, where a page shows it (Admin dashboard). Elsewhere it is empty.
-  function totalsBuilt() {
-    var note = document.getElementById("totals-freshness");
-    return note ? note.dataset.built : "";
-  }
-
   function drawTrend(box) {
     if (box.dataset.ready || typeof Chart === "undefined") return;
     box.dataset.ready = "1";
     loadTrend(box);
   }
 
-  // The chart reads the same stored totals as the cards, so draw it again when newer totals arrive.
-  document.addEventListener("htmx:afterSettle", function () {
-    var built = totalsBuilt();
+  // Pages with usage figures keep themselves current. Every 30 seconds the parts marked data-live are
+  // read again from the server, and each chart redraws if its numbers changed.
+  var REFRESH_MS = 30000;
+
+  function refreshUsage() {
+    if (document.hidden) return;
     document.querySelectorAll("[data-trend-url]").forEach(function (box) {
-      if (box.dataset.ready && box.dataset.built !== undefined && box.dataset.built !== built) loadTrend(box);
+      if (box.dataset.ready) loadTrend(box);
     });
-  });
+    var parts = document.querySelectorAll("[data-live]");
+    if (!parts.length) return;
+    fetch(window.location.href, { credentials: "same-origin" })
+      .then(function (response) { if (!response.ok) throw new Error(response.status); return response.text(); })
+      .then(function (html) {
+        var fresh = new DOMParser().parseFromString(html, "text/html");
+        parts.forEach(function (part) {
+          var next = fresh.getElementById(part.id);
+          // Missing means another page came back, for example the sign-in page.
+          if (!next) throw new Error("missing " + part.id);
+          if (part.innerHTML !== next.innerHTML) part.innerHTML = next.innerHTML;
+        });
+        showStaleNote(parts[0], false);
+      })
+      .catch(function () { showStaleNote(parts[0], true); });
+  }
+
+  function showStaleNote(part, failed) {
+    var note = document.getElementById("live-failed");
+    if (!failed) { if (note) note.remove(); return; }
+    if (note) return;
+    note = document.createElement("p");
+    note.id = "live-failed";
+    note.className = "refresh-note";
+    note.setAttribute("role", "status");
+    note.textContent = "Live updates are not working, so this may be out of date. We will keep trying.";
+    part.parentNode.insertBefore(note, part);
+  }
+
+  setInterval(refreshUsage, REFRESH_MS);
 
   function loadTrend(box) {
-    var built = totalsBuilt();
-    var drawn = box.dataset.built !== undefined;
-    box.dataset.built = built;
+    var drawn = box.trendData !== undefined;
     fetch(box.dataset.trendUrl, { headers: { Accept: "application/json" }, credentials: "same-origin" })
       .then(function (response) { if (!response.ok) throw new Error(response.status); return response.json(); })
       .then(function (data) {
+        var text = JSON.stringify(data);
+        if (text === box.trendData) return;  // nothing new, so the chart and an open tooltip stay as they are
+        box.trendData = text;
         var empty = box.querySelector(".chart-empty");
         fillTable(box.querySelector("table"), data);
         var total = CATEGORIES.reduce(function (sum, c) { return sum + data.series[c[0]].reduce(function (a, b) { return a + b; }, 0); }, 0);
@@ -141,11 +168,19 @@
           return;
         }
         var surface = cssVar("--color-surface");
-        // Idle time is a line on its own axis, so it is not stacked on top of the category bars.
-        var idleLine = {
-          type: "line", label: "Idle", data: data.idle_hours || [], yAxisID: "y2", order: 0,
-          borderColor: cssVar("--color-muted"), backgroundColor: cssVar("--color-muted"),
-          borderWidth: 2, pointRadius: 2, tension: 0.3,
+        // A short day is easier to read in minutes than as a fraction of an hour.
+        var idle = data.idle_hours || [];
+        var longest = data.labels.reduce(function (most, label, i) {
+          var used = CATEGORIES.reduce(function (sum, c) { return sum + data.series[c[0]][i]; }, 0);
+          return Math.max(most, used, idle[i] || 0);
+        }, 0);
+        var factor = longest < 2 ? 60 : 1;
+        var unit = factor === 60 ? "m" : "h";
+        var scaled = function (values) { return values.map(function (v) { return v * factor; }); };
+        // Idle is its own bar beside the categories, on the same scale, so the heights can be compared.
+        var idleBar = {
+          label: "Idle", data: scaled(idle), stack: "idle", backgroundColor: cssVar("--color-muted"),
+          borderRadius: 4, maxBarThickness: 28,
         };
         box.chart = new Chart(box.querySelector("canvas"), {
           type: "bar",
@@ -154,7 +189,8 @@
             datasets: CATEGORIES.map(function (c) {
               return {
                 label: c[1],
-                data: data.series[c[0]],
+                data: scaled(data.series[c[0]]),
+                stack: "used",
                 backgroundColor: cssVar("--cat-" + c[0]),
                 borderColor: surface,
                 borderWidth: { top: 2 },  // a 2px surface gap between stacked segments
@@ -162,7 +198,7 @@
                 borderSkipped: "start",
                 maxBarThickness: 28,
               };
-            }).concat([idleLine]),
+            }).concat([idleBar]),
           },
           options: {
             // A redraw after a refresh appears at once, without growing from zero again.
@@ -173,25 +209,18 @@
               x: { stacked: true, grid: { display: false }, ticks: { color: cssVar("--color-muted"), maxRotation: 0, autoSkip: true } },
               y: {
                 stacked: true,
-                border: { display: false },
-                grid: { color: cssVar("--color-border") },
-                ticks: { color: cssVar("--color-muted"), callback: function (v) { return v + "h"; } },
-                title: { display: true, text: "Hours", color: cssVar("--color-muted") },
-              },
-              y2: {
-                position: "right",
                 beginAtZero: true,
                 border: { display: false },
-                grid: { drawOnChartArea: false },
-                ticks: { color: cssVar("--color-muted"), callback: function (v) { return v + "h"; } },
-                title: { display: true, text: "Idle hours", color: cssVar("--color-muted") },
+                grid: { color: cssVar("--color-border") },
+                ticks: { color: cssVar("--color-muted"), callback: function (v) { return +v.toFixed(2) + unit; } },
+                title: { display: true, text: factor === 60 ? "Minutes" : "Hours", color: cssVar("--color-muted") },
               },
             },
             plugins: {
               legend: { position: "top", align: "start", labels: { usePointStyle: true, pointStyle: "rectRounded", color: cssVar("--color-text") } },
               tooltip: {
                 callbacks: {
-                  label: function (ctx) { return " " + ctx.dataset.label + ": " + hours(ctx.parsed.y); },
+                  label: function (ctx) { return " " + ctx.dataset.label + ": " + hours(ctx.parsed.y / factor); },
                   footer: function (items) {
                     var activity = data.activity_percent[items[0].dataIndex];
                     return activity === null ? "" : "Activity: " + activity + "%";
@@ -204,7 +233,8 @@
       })
       .catch(function () {
         // A failed redraw keeps the chart on screen and tries again at the next refresh.
-        if (drawn) { box.dataset.built = "retry"; return; }
+        if (drawn) return;
+        box.trendData = undefined;
         box.querySelector(".chart-box").hidden = true;
         var empty = box.querySelector(".chart-empty");
         empty.textContent = "The chart could not be loaded. Reload the page to try again.";

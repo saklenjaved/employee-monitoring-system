@@ -57,7 +57,7 @@ Phase 4 added:
 - `productivity`: classification rules (Productive, Unproductive, Neutral). A rule is for an application (exact file name) or a website (domain, which also covers subdomains), for the whole organization or for one team. Admin page: `/productivity/rules/`.
   - Which rule wins: a rule of the employee's team beats an organization rule. Then the most specific name wins, then the oldest rule.
   - Items with no rule are "unclassified". The Admin lists and classifies them at `/analytics/unclassified/`.
-- `analytics`: daily totals built from the raw events by `python manage.py build_summaries` (run it on a schedule, every minute; the Admin dashboard warns when the totals are over 2 minutes old). It rebuilds every employee-day that received events recently, including late events from an agent's offline queue.
+- `analytics`: daily totals built from the raw events by `python manage.py build_summaries` (`manage.py runserver` on your computer runs it every 15 seconds by itself; a real server runs it on a schedule, every minute; the Admin dashboard warns when the totals are over 2 minutes old). It rebuilds every employee-day that received events recently, including late events from an agent's offline queue.
   - Every second is counted once. If samples overlap (a resent event, two devices in use at once), the overlap is credited once. Active time wins over idle time.
   - Websites are counted on their own and are not added to application time.
   - Categories are worked out when data is read, so a changed rule applies at once with no rebuild.

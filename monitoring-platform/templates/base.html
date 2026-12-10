@@ -494,7 +494,9 @@
     .chart-box { position: relative; height: 290px; margin: 10px 0; animation: rise .5s ease-out both; }
     .chart-table summary { cursor: pointer; color: var(--c-primary); font-size: .9em; margin-top: 6px; font-weight: 600; }
     .table-wrap { overflow-x: auto; max-height: 340px; }
-    .chart-table td, .chart-table th { padding: 7px 9px; font-size: .88em; white-space: nowrap; }
+    /* Compact, so all seven columns fit in a half-width card. */
+    .chart-table td, .chart-table th { padding: 7px 3px; font-size: .78em; white-space: nowrap; }
+    .chart-table th { letter-spacing: 0; text-transform: none; }
 
     /* ============ Layout helpers and confirmation dialog ============ */
     .inline-form { display: inline; margin: 0; }

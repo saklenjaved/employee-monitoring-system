@@ -27,13 +27,11 @@ class TotalsLineTests(TestCase):
         return page
 
     def test_the_warning_comes_before_every_card_it_covers(self):
-        page = self.check_line("Totals may be out of date")
-        self.assertIn('data-built=""', page)
+        self.check_line("Totals may be out of date")
 
-    def test_fresh_totals_have_one_time_and_a_build_stamp(self):
+    def test_fresh_totals_have_one_time(self):
         rebuild_recent()
-        page = self.check_line("Totals updated")
-        self.assertRegex(page, r'id="totals-freshness" data-built="\d+"')
+        self.check_line("Totals updated")
 
     def test_the_30_second_refresh_replaces_the_line(self):
         oob = re.search(r'hx-select-oob="([^"]*)"', self.page()).group(1)
