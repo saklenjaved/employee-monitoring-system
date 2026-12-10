@@ -28,7 +28,8 @@ from .settings import *  # noqa: E402,F401,F403  (the production settings, chang
 # True only for "manage.py test": the tests run on fakes.
 RUNNING_TESTS = sys.argv[1:2] == ["test"]
 
-DEBUG = True
+# Set DJANGO_DEBUG=0 while the server is public (a tunnel), so an error page shows no internal details.
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") != "0"
 DEV_MODE = True
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key-not-for-production")
 
@@ -87,6 +88,19 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 SECURE_HSTS_SECONDS = 0
 SECURE_PROXY_SSL_HEADER = None
+
+
+
+def _setup_window_minutes(text, default):
+    """The setup window length from .env, for a demo where install and approval need more time."""
+    if not text:
+        return default
+    if not text.isdigit() or not 1 <= int(text) <= 60:
+        raise ValueError("SETUP_WINDOW_MINUTES must be a whole number from 1 to 60.")
+    return int(text)
+
+
+SETUP_WINDOW_MINUTES = _setup_window_minutes(os.environ.get("SETUP_WINDOW_MINUTES"), SETUP_WINDOW_MINUTES)  # noqa: F405
 
 if RUNNING_TESTS:
     # A fast password hasher and an in-memory screenshot store keep the test suite quick and offline.

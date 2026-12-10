@@ -36,7 +36,8 @@ $summaries = Start-Process -FilePath $Python -ArgumentList @("manage.py", "build
     -WorkingDirectory $Server -WindowStyle Hidden -PassThru
 Write-Host "Building dashboard totals every 15 seconds in the background (process $($summaries.Id))."
 try {
-    & $Python manage.py runserver "127.0.0.1:$Port"
+    # --insecure serves the CSS and scripts when DJANGO_DEBUG=0. This script is for a developer computer only.
+    & $Python manage.py runserver "127.0.0.1:$Port" --insecure
 }
 finally {
     if ($summaries -and -not $summaries.HasExited) { Stop-Process -Id $summaries.Id -Force -ErrorAction SilentlyContinue }

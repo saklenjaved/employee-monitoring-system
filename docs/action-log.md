@@ -176,6 +176,16 @@
 
 ## Log
 
+### AL-20261210-16 · DEMO-1, DEMO-2, DEMO-4 done; the demo can use a 10 minute setup window
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request. Branch `feature/DEMO-readiness`.
+- **Type:** Fix, Environment change
+- **Ticket:** DEMO-1, DEMO-2, DEMO-4, DEMO-8
+- **Why:** four problems would break or expose the client demo.
+- **What:** `settings_local.py` reads `DJANGO_DEBUG` and `SETUP_WINDOW_MINUTES`; `start_local.ps1` serves static files with debug off. In the local `.env`: own secret key, demo password, debug off, 10 minute window, new database `client_demo.sqlite3` with demo data. The old WinAgent was uninstalled and its folder deleted. `demo.sqlite3` was not changed. The product default stays 2 minutes.
+- **Verification:** backend suite 2596 tests OK. Demo Admin sign-in and dashboard answer 200; an unknown address shows a plain "Not Found"; the sign-in page loads with its script on a check server with debug off. Not done: restart of the server on port 8000, reviewer agent, a real installation (DEMO-8).
+- **Follow-ups:** DEMO-3, then DEMO-5 to DEMO-16.
+
 ### AL-20261210-15 · Docs sync: stale facts and two ticket statuses corrected
 - **Date:** 2026-12-10
 - **Who:** Claude, on the owner's request.

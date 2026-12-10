@@ -420,7 +420,7 @@ Off until the Admin chooses an **interval, retention and blur** (no defaults on 
 
 | Setting | Value |
 |---|---|
-| `SETUP_WINDOW_MINUTES` | 2 |
+| `SETUP_WINDOW_MINUTES` | 2. A developer computer can set 1 to 60 in `.env` (for a demo). `.env` can also set `DJANGO_DEBUG=0` |
 | `PAIRING_REQUEST_MINUTES` | 10 |
 | `MONITORING_START_TIMEOUT_SECONDS` | 600 |
 | `MONITORING_APPROVAL_TIMEOUT_SECONDS` | 86400 |
@@ -554,7 +554,7 @@ Set before the build: `PFX_PATH`, `PFX_PASSWORD` (never printed), `TIMESTAMP_URL
 |---|---|---|
 | Agent | `cd agent && .venv/bin/python -m pytest -q` (Windows: `.venv\Scripts\python`) | 225 passed, 6 deselected (2026-12-10). Coverage 78% line-and-branch (2026-12-05); `platform_win.py` and `tray.py` are Windows-only (0% off Windows) |
 | Agent, Windows-only | `pytest -m windows_manual -v` on a real PC | M01–M06 passed on Windows 11 Pro (first build) |
-| Platform | `cd monitoring-platform && .venv/bin/python manage.py test` | 2,588 passed (2026-12-10, `feature/admin`). Coverage 93% line-and-branch (2026-12-05) |
+| Platform | `cd monitoring-platform && .venv/bin/python manage.py test` | 2,596 passed (2026-12-10, `feature/DEMO-readiness`). Coverage 93% line-and-branch (2026-12-05) |
 | Commit gate | `python3 scripts/check_change_coverage.py` (runs from `.githooks/pre-commit`) | Runs the suite of each half a commit touches and blocks the commit if a test fails or the changed lines are under 90% covered |
 
 **Test policy.** Every change gets tests written to break it (rule `test-every-change.md`, skill `adversarial-tests`). The pre-commit hook blocks a commit when a test fails or the changed lines are under 90% line-and-branch coverage (skill `commit-coverage-gate`). Enable the hook once per clone with `git config core.hooksPath .githooks`. Weakest files today: todo TST-1.

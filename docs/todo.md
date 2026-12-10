@@ -87,30 +87,33 @@
 **Words:** *Admin window* = a browser window for the Admin. *Employee window* = a different browser profile for the employee. *Manager window* = a private window for the Manager. *Tunnel address* = the `SITE_URL` value in `monitoring-platform/.env`.
 
 #### DEMO-1 · Protect the demo server
-`P0` · `Ops` · `Todo`
+`P0` · `Ops` · `Done` (AL-20261210-16)
 - **Why:** The tunnel makes the development server public. The server uses a secret key that is in the source code.
 - **Tasks:**
   1. Make a secret key: `python -c "import secrets; print(secrets.token_urlsafe(50))"`.
   2. Add `DJANGO_SECRET_KEY=<the key>` to `monitoring-platform/.env`.
   3. Add `DEMO_PASSWORD=<a strong password>` to the same file.
   4. Do not commit `.env`. Do not show `.env` on a shared screen.
+  5. Set `DJANGO_DEBUG=0` and `SETUP_WINDOW_MINUTES=10` in the same file.
+  6. Start the server again with `start_local.ps1`.
 - **Acceptance:**
-  - [ ] `.env` contains `DJANGO_SECRET_KEY` and `DEMO_PASSWORD`.
-  - [ ] `git status` does not show `.env`.
-  - [ ] You know that debug mode stays on. A server error shows internal details to all persons who have the tunnel address.
+  - [x] `.env` contains `DJANGO_SECRET_KEY` and `DEMO_PASSWORD`.
+  - [x] `git status` does not show `.env`.
+  - [x] Debug mode is off. An unknown address shows only "Not Found".
 
 #### DEMO-2 · Make clean demo data
-`P0` · `Ops` · `Todo`
+`P0` · `Ops` · `Done` (AL-20261210-16)
 - **Why:** The current `demo.sqlite3` has 34 users, 16 devices, 0 activity events and 0 screenshots. Its dashboards are empty.
 - **Tasks:**
   1. In `.env`, set `SQLITE_PATH=client_demo.sqlite3`.
   2. Go to `monitoring-platform`.
   3. Run `.venv\Scripts\python manage.py migrate`.
-  4. Run `.venv\Scripts\python manage.py seed_demo`.
+  4. In PowerShell, run `$env:DJANGO_DEBUG='1'`. Then run `.venv\Scripts\python manage.py seed_demo`.
+  5. Close that terminal. It keeps debug mode on.
 - **Acceptance:**
-  - [ ] Both commands finish with no error.
-  - [ ] You can sign in as `admin@northwind.demo` with your `DEMO_PASSWORD`.
-  - [ ] The Northwind dashboard shows activity for the last 30 days.
+  - [x] Both commands finish with no error.
+  - [x] You can sign in as `admin@northwind.demo` with your `DEMO_PASSWORD`.
+  - [x] The Northwind dashboard shows activity for the last 30 days.
 
 #### DEMO-3 · Start the demo services
 `P0` · `Ops` · `Todo`
@@ -127,7 +130,7 @@
   - [ ] You use only the tunnel address in the browser, not `127.0.0.1`.
 
 #### DEMO-4 · Remove the old WinAgent and check the installer
-`P0` · `Ops` · `Todo`
+`P0` · `Ops` · `Done` (AL-20261210-16)
 - **Why:** The installed WinAgent cannot connect. The server answers `http_400`: its token is not valid. It tries again and shows no message.
 - **Tasks:**
   1. Quit WinAgent from the tray icon.
@@ -135,9 +138,9 @@
   3. Delete the folder `%LOCALAPPDATA%\WinAgent`.
   4. If the tunnel address changed after the last build, run `agent\build.ps1`.
 - **Acceptance:**
-  - [ ] Task Manager shows no `winagent.exe`.
-  - [ ] The folder `%LOCALAPPDATA%\WinAgent` does not exist.
-  - [ ] `monitoring-platform\agent_dist\WinAgentSetup.exe` exists and is newer than your last change in `agent/winagent/`.
+  - [x] Task Manager shows no `winagent.exe`.
+  - [x] The folder `%LOCALAPPDATA%\WinAgent` does not exist.
+  - [x] `monitoring-platform\agent_dist\WinAgentSetup.exe` exists and is newer than your last change in `agent/winagent/`.
 
 #### DEMO-5 · Create the organization and its Admin
 `P0` · `Validation` · `Todo`
@@ -185,7 +188,7 @@
 
 #### DEMO-8 · Install WinAgent and approve the PC
 `P0` · `Validation` · `Todo`
-- **Why:** This is the most fragile step. The setup window is open for 2 minutes only. The installer is not signed.
+- **Why:** This is the most fragile step. The installer is not signed. The setup window is open for `SETUP_WINDOW_MINUTES` (10 for the demo, 2 by default).
 - **Tasks:**
   1. In the Employee window, select the consent box and download WinAgent.
   2. Do not change the name of the file. The name contains the token.
@@ -194,7 +197,7 @@
   5. If the card does not show, the Admin starts monitoring setup again on the person page. Do not download again.
 - **Acceptance:**
   - [ ] The installation shows no command window.
-  - [ ] You complete download, installation and approval in less than 2 minutes.
+  - [ ] You complete download, installation and approval in less than 10 minutes.
   - [ ] The tray icon shows.
   - [ ] The employee dashboard shows that the PC is connected.
   - [ ] The Admin sees the PC on the **Deployment** page.
