@@ -9,6 +9,7 @@ from django.utils import timezone
 from accounts.models import Membership, MembershipStatus, Role, User
 from accounts.tests.factories import make_membership
 from analytics import services
+from analytics.models import SummaryRun
 from analytics.tests.helpers import make_device
 from organizations.models import Organization
 
@@ -79,7 +80,8 @@ class AttentionTests(TestCase):
             organization=org, is_active=False,
         )
         Membership.objects.create(user=user, organization=org, role=Role.ADMIN, status=MembershipStatus.PENDING)
-        User.objects.filter(pk=user.pk).update(date_joined=timezone.now() - timedelta(days=days_old))
+        # The age of an invitation is the age of the membership, not of the account.
+        Membership.objects.filter(user=user).update(created_at=timezone.now() - timedelta(days=days_old))
 
     def test_an_invitation_is_flagged_only_after_three_days(self):
         fresh, old = make_org("Fresh Co"), make_org("Old Co")
@@ -109,6 +111,7 @@ class AttentionTests(TestCase):
         device = make_device(employee)
         device.last_seen_at = timezone.now()
         device.save()
+        SummaryRun.objects.create(pk=1, started_at=timezone.now())  # totals are current
         html = self.client.get(reverse("dashboard_platform")).content.decode()
         self.assertIn("All clear", html)
         self.assertNotIn("Calm Co", html)

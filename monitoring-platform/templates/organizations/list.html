@@ -18,13 +18,13 @@
 </div>
 
 <div class="card">
+  {% include "includes/_list_bar.html" %}
+  {% if listing.page %}
   <div class="table-wrap">
     <table class="data-table">
-      <thead>
-        <tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Admins</th><th scope="col">PCs online</th><th scope="col" class="col-actions">Actions</th></tr>
-      </thead>
+      {% include "includes/_list_head.html" %}
       <tbody>
-        {% for organization in organizations %}
+        {% for organization in listing.page %}
           <tr>
             <td data-label="Name"><a class="org-name" href="{% url 'organization_detail' organization.pk %}">{{ organization.name }}</a></td>
             <td data-label="Status">
@@ -35,7 +35,7 @@
             <td data-label="PCs online">{{ organization.online_count }} of {{ organization.device_count }}</td>
             <td class="col-actions">
               <div class="actions-cell">
-                <form method="post" action="{% url 'organization_set_active' organization.pk %}" class="inline-form"{% if organization.is_active %} data-confirm="Deactivate {{ organization.name }}? Everyone in it is signed out, including {{ organization.employee_count }} employee{{ organization.employee_count|pluralize }}. Data stops arriving from {{ organization.device_count }} device{{ organization.device_count|pluralize }}. You can reactivate it later." data-confirm-title="Deactivate this organization?" data-confirm-label="Deactivate" data-confirm-danger{% endif %}>
+                <form method="post" action="{% url 'organization_set_active' organization.pk %}" class="inline-form"{% if organization.is_active %} data-confirm="Deactivate {{ organization.name }}? Everyone in it is signed out, including {{ organization.employee_count }} employee{{ organization.employee_count|pluralize }}. Data stops arriving from {{ organization.device_count }} device{{ organization.device_count|pluralize }}. Its active Admins get an email. You can reactivate it later." data-confirm-title="Deactivate this organization?" data-confirm-label="Deactivate" data-confirm-danger{% else %} data-confirm="Activate {{ organization.name }}? Its people can sign in again, and data from its {{ organization.device_count }} device{{ organization.device_count|pluralize }} is accepted again. A PC that stopped sending may need to be connected again. Its active Admins get an email." data-confirm-title="Activate this organization?" data-confirm-label="Activate"{% endif %}>
                   {% csrf_token %}
                   {% if organization.is_active %}
                     <input type="hidden" name="active" value="0">
@@ -48,11 +48,13 @@
               </div>
             </td>
           </tr>
-        {% empty %}
-          <tr><td colspan="5">{% include "includes/_empty.html" with message="No organizations yet. Create the first one to start onboarding." action_url=new_organization_url action_label="New organization" %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% else %}
+  {% if listing.filtered %}{% include "includes/_empty.html" with message="No organizations match your search or filters." action_url=request.path action_label="Clear search and filters" %}{% else %}{% include "includes/_empty.html" with message="No organizations yet. Create the first one to start onboarding." action_url=new_organization_url action_label="New organization" %}{% endif %}
+  {% endif %}
+  {% include "includes/_list_footer.html" %}
 </div>
 {% endblock %}

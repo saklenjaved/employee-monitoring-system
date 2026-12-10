@@ -94,6 +94,7 @@ class AdminListTests(TestCase):
         self.assertContains(response, reverse("organization_detail", args=[self.pending.organization_id]))
 
     def test_a_pending_admin_can_be_sent_a_new_invitation_from_their_organization_page(self):
+        Organization.objects.filter(pk=self.org_b.pk).update(is_active=True)  # a deactivated one sends none
         self.client.force_login(self.super_admin)
         response = self.client.get(reverse("organization_detail", args=[self.pending.organization_id]))
         self.assertContains(response, reverse("organization_admin_resend_invite", args=[self.pending.pk]))

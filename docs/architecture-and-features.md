@@ -334,9 +334,9 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Feature | Status | Where | Notes | Todo |
 |---|---|---|---|---|
 | First Super Admin | Built | `create_initial_superadmin` (env `INITIAL_SUPERADMIN_*`), `createsuperuser` | CLI only. No UI for a second Super Admin. | SA11 |
-| Organization create, view, deactivate, activate | Partial | `/platform/organizations/` | Name only at create. Lands on the list. Rename only through `/admin/`. No delete. Deactivate signs users out but does not notify them. | SA2, SA3, SA6, SA7, SA9 |
-| Invite and manage Admins | Partial | `/platform/organizations/<pk>/admins/new/`, `/platform/organizations/admins/` | Wrong copy ("link"; it is a code). No "New Admin" on the list. Edit and Delete only on the list. | SA1, SA4, SA8 |
-| Platform dashboard | Partial | `/dashboard/platform/` | Counts only. Org names do not link. Raw audit codes. | SA5, X3 |
+| Organization create, view, deactivate, activate | Partial | `/platform/organizations/` | One form creates the organization and invites its first Admin. Rename, search, filters, confirm on activate and deactivate, email to active Admins. No time zone at create (X2). No delete. | X2 |
+| Invite and manage Admins | Built | `/platform/organizations/<pk>/admins/new/`, `/platform/organizations/admins/`, `/platform/organizations/admins/new/` | Edit and Deactivate on the organization page, no delete. Invitation age and code expiry shown. Changing a sign-in email cancels unused codes. A deactivated organization takes no new or repeated invitation. | |
+| Platform dashboard | Partial | `/dashboard/platform/` | Counts only. Tiles and names link; warns when totals are out of date. Raw audit codes. | X3 |
 | Audit log and deletion | Partial | `/audit/`, CSV at `/audit/export.csv` (Admin and Super Admin, the filtered rows, audited) | No UI deletion (UX-30). The export-then-purge command is not built. | UX-30, X3, SA10 |
 | Transfers between organizations | 🔒 Code only | `accounts/transfers.py`, `workforce/lifecycle.py` | Not reachable. The `transfer_verify` URL is missing. | SA12 |
 

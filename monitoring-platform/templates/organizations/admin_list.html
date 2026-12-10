@@ -12,7 +12,10 @@
     <h1>Admins</h1>
     <p class="muted">Find an Admin by name, email or organization. To edit an Admin or change their access, open their organization.</p>
   </div>
+  <div class="header-actions">
+    <a class="button" href="{% url 'admin_new' %}">New Admin</a>
   </div>
+</div>
 
 <div class="card">
   {% include "includes/_list_bar.html" %}

@@ -29,7 +29,8 @@ class OrganizationManagementTests(TestCase):
 
     def test_super_admin_can_create_organization_and_it_is_audited(self):
         self.client.force_login(self.super_admin)
-        response = self.client.post(reverse("organization_create"), {"name": "New Co"})
+        data = {"name": "New Co", "admin_full_name": "First Admin", "admin_email": "first@newco.test"}
+        response = self.client.post(reverse("organization_create"), data)
         org = Organization.objects.get(name="New Co")
         # The Super Admin lands on the new organization, where "Add Admin" is.
         self.assertRedirects(response, reverse("organization_detail", args=[org.pk]))

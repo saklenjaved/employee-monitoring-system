@@ -7,7 +7,9 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib import messages
-from django.db.models import Count, Q
+from django.db import IntegrityError
+from django.http import HttpResponseBadRequest
+from django.db.models import Count, F, Q
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -18,11 +20,19 @@ from accounts.models import Role, User
 from accounts.services import create_organization_admin, platform_admins, resend_invite
 from common.listing import Column, Filter, build_listing
 
-from .forms import AdminAccountForm, AdminEditForm, OrganizationForm
+from .forms import (
+    AdminAccountForm,
+    AdminEditForm,
+    NewCustomerForm,
+    OrganizationForm,
+    PickOrganizationAdminForm,
+)
 from .models import Organization
 from .services import (
-    create_organization,
+    add_invitation_notes,
+    create_customer,
     organization_figures,
+    rename_organization,
     set_organization_active,
     set_organization_admin_active,
     update_organization_admin,
@@ -60,22 +70,56 @@ def admin_list(request):
     return render(request, "organizations/admin_list.html", {"listing": listing, "organizations_url": reverse("organization_list")})
 
 
+ORGANIZATION_COLUMNS = (
+    Column("Name", "name", "name", True),
+    Column("Status", "status", "is_active"),
+    Column("Admins", "admins", "admin_count"),
+    Column("PCs online", "online", "online_count"),
+    Column("Actions"),
+)
+ORGANIZATION_STATUS_CHOICES = [("active", "Active"), ("deactivated", "Deactivated")]
+PC_CHOICES = [("offline", "Some PCs offline"), ("none", "No PC connected")]
+
+
+def _filter_by_pcs(rows, value):
+    if value == "none":
+        return rows.filter(device_count=0)
+    return rows.filter(online_count__lt=F("device_count"))
+
+
 @role_required(Role.SUPER_ADMIN)
 def organization_list(request):
+    cutoff = timezone.now() - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)
     organizations = Organization.objects.annotate(
         admin_count=Count("users", filter=Q(users__role=Role.ADMIN), distinct=True),
         employee_count=Count("users", filter=Q(users__role=Role.EMPLOYEE), distinct=True),
         device_count=Count("devices", filter=Q(devices__is_active=True), distinct=True),
         online_count=Count(
             "devices",
-            filter=Q(devices__is_active=True, devices__last_seen_at__gte=timezone.now() - timedelta(seconds=settings.DEVICE_ONLINE_SECONDS)),
+            filter=Q(devices__is_active=True, devices__last_seen_at__gte=cutoff),
             distinct=True,
         ),
     ).order_by("name")
+    listing = build_listing(
+        request,
+        organizations,
+        ORGANIZATION_COLUMNS,
+        search_fields=("name",),
+        filters=(
+            Filter(
+                "status",
+                "Status",
+                ORGANIZATION_STATUS_CHOICES,
+                lambda rows, value: rows.filter(is_active=value == "active"),
+            ),
+            Filter("pcs", "PCs", PC_CHOICES, _filter_by_pcs),
+        ),
+        default_sort="name",
+    )
     return render(
         request,
         "organizations/list.html",
-        {"organizations": organizations, "new_organization_url": reverse("organization_create")},
+        {"listing": listing, "new_organization_url": reverse("organization_create")},
     )
 
 
@@ -84,6 +128,7 @@ def organization_detail(request, pk):
     """One organization, its live figures and its Admin accounts."""
     organization = get_object_or_404(Organization, pk=pk)
     admins = platform_admins(request.user).filter(organization=organization).order_by("full_name", "pk")
+    admins = add_invitation_notes(list(admins))
     context = {
         "organization": organization,
         "admins": admins,
@@ -105,19 +150,84 @@ def organization_figures_panel(request, pk):
 
 @role_required(Role.SUPER_ADMIN)
 def organization_create(request):
-    form = OrganizationForm(request.POST or None)
+    """A new customer: the organization and its first Admin invitation, saved together."""
+    form = NewCustomerForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        organization = create_organization(request.user, form.cleaned_data["name"])
-        messages.success(request, f"Organization '{organization.name}' created. Add its first Admin below.")
-        return redirect("organization_detail", pk=organization.pk)
+        data = form.cleaned_data
+        try:
+            organization, email_sent = create_customer(
+                request.user, data["name"], data["admin_email"], data["admin_full_name"], request
+            )
+        except ValueError as error:
+            form.add_error(None, str(error))
+        except IntegrityError:  # another request took the name after the form was checked
+            form.add_error("name", "An organization with this name already exists.")
+        else:
+            _report_invitation(request, data["admin_email"], email_sent, f"Organization '{organization.name}' created. ")
+            return redirect("organization_detail", pk=organization.pk)
     return render(request, "organizations/create.html", {"form": form})
+
+
+@role_required(Role.SUPER_ADMIN)
+def organization_edit(request, pk):
+    """Rename an organization."""
+    organization = get_object_or_404(Organization, pk=pk)
+    current_name = organization.name
+    form = OrganizationForm(request.POST or None, instance=organization)
+    if request.method == "POST" and form.is_valid():
+        try:
+            rename_organization(request.user, organization, form.cleaned_data["name"])
+        except IntegrityError:
+            form.add_error("name", "An organization with this name already exists.")
+        else:
+            messages.success(request, f"Organization saved as '{organization.name}'.")
+            return redirect("organization_detail", pk=organization.pk)
+    return render(
+        request,
+        "organizations/edit.html",
+        {"organization": organization, "current_name": current_name, "form": form},
+    )
+
+
+def _report_invitation(request, email, email_sent, prefix=""):
+    """The toast after an Admin invitation is created."""
+    if email_sent:
+        messages.success(request, f"{prefix}An activation code was emailed to {email}.")
+    else:
+        messages.warning(
+            request,
+            f"{prefix}The invitation for {email} was created, but the email could not be sent. "
+            "Use Resend invitation to send a new code.",
+        )
+
+
+@role_required(Role.SUPER_ADMIN)
+def admin_new(request):
+    """Add an Admin from the Admins list: choose the organization on the form."""
+    form = PickOrganizationAdminForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        try:
+            user, email_sent = create_organization_admin(
+                request.user, data["organization"], data["email"], data["full_name"], request
+            )
+        except ValueError as error:
+            form.add_error(None, str(error))
+        except IntegrityError:  # the same form was sent twice
+            form.add_error("email", "An account with this email already exists in this organization.")
+        else:
+            _report_invitation(request, user.email, email_sent)
+            return redirect("organization_detail", pk=data["organization"].pk)
+    return render(request, "organizations/admin_create.html", {"form": form})
 
 
 @role_required(Role.SUPER_ADMIN)
 @require_POST
 def organization_set_active(request, pk):
     organization = get_object_or_404(Organization, pk=pk)
-    active = request.POST.get("active") == "1"
+    if request.POST.get("active") not in ("0", "1"):
+        return HttpResponseBadRequest("Choose activate or deactivate.")
+    active = request.POST["active"] == "1"
     set_organization_active(request.user, organization, active)
     state = "activated" if active else "deactivated"
     messages.success(request, f"Organization '{organization.name}' {state}.")
@@ -131,23 +241,26 @@ def organization_set_active(request, pk):
 @role_required(Role.SUPER_ADMIN)
 def organization_admin_create(request, pk):
     organization = get_object_or_404(Organization, pk=pk)
+    if not organization.is_active:
+        messages.error(request, "Activate this organization before you add an Admin.")
+        return redirect("organization_detail", pk=organization.pk)
     form = AdminAccountForm(organization, request.POST or None)
     if request.method == "POST" and form.is_valid():
-        user, email_sent = create_organization_admin(
-            request.user,
-            organization,
-            form.cleaned_data["email"],
-            form.cleaned_data["full_name"],
-            request,
-        )
-        if email_sent:
-            messages.success(request, f"Admin invitation created. An activation code was emailed to {user.email}.")
-        else:
-            messages.warning(
+        try:
+            user, email_sent = create_organization_admin(
+                request.user,
+                organization,
+                form.cleaned_data["email"],
+                form.cleaned_data["full_name"],
                 request,
-                f"Admin invitation for {user.email} was created, but the email could not be sent. Send a new code.",
             )
-        return redirect("organization_detail", pk=organization.pk)
+        except ValueError as error:
+            form.add_error(None, str(error))
+        except IntegrityError:  # the same form was sent twice
+            form.add_error("email", "An account with this email already exists in this organization.")
+        else:
+            _report_invitation(request, user.email, email_sent)
+            return redirect("organization_detail", pk=organization.pk)
     return render(request, "organizations/admin_create.html", {"form": form, "organization": organization})
 
 
@@ -178,7 +291,9 @@ def organization_admin_resend_invite(request, pk):
 @require_POST
 def organization_admin_set_active(request, pk):
     user = get_object_or_404(User, pk=pk, role=Role.ADMIN)
-    active = request.POST.get("active") == "1"
+    if request.POST.get("active") not in ("0", "1"):
+        return HttpResponseBadRequest("Choose activate or deactivate.")
+    active = request.POST["active"] == "1"
     try:
         set_organization_admin_active(request.user, user, active)
     except ValueError as error:
@@ -196,11 +311,14 @@ def organization_admin_edit(request, pk):
     admin = get_object_or_404(platform_admins(request.user), pk=pk)
     form = AdminEditForm(admin, request.POST or None, initial={"email": admin.email, "full_name": admin.full_name})
     if request.method == "POST" and form.is_valid():
+        old_email = admin.email
         try:
             update_organization_admin(request.user, admin, form.cleaned_data["email"], form.cleaned_data["full_name"])
         except ValueError as error:
             messages.error(request, str(error))
         else:
             messages.success(request, f"Admin {admin.email} was updated.")
+            if admin.admin_status == "pending" and admin.email != old_email:
+                messages.warning(request, "The old code no longer works. Use Resend invitation to email a new one.")
             return _back_to_organization(admin)
     return render(request, "organizations/admin_edit.html", {"admin": admin, "form": form})

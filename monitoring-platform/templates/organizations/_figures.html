@@ -15,7 +15,7 @@
       {% for reason in figures.attention %}<li><span class="status bad">Needs attention</span> {{ reason }}</li>{% endfor %}
     </ul>
   {% else %}
-    <p><span class="status ok">All clear</span> Every Admin, invitation and PC is where it should be.</p>
+    <p><span class="status ok">All clear</span> Nothing here needs your attention.</p>
   {% endif %}
   <p class="muted org-fig-summary">{{ figures.employee_count }} {{ figures.employee_count|pluralize:"person,people" }} · {{ figures.online_count }} of {{ figures.device_count }} PC{{ figures.device_count|pluralize }} online</p>
   <div class="org-fig-foot">

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Rename organization{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard' %}">Dashboard</a><span class="sep">/</span><a href="{% url 'organization_list' %}">Organizations</a><span class="sep">/</span><a href="{% url 'organization_detail' organization.pk %}">{{ current_name }}</a>{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Rename organization</h1>
+  <p class="muted">The new name appears everywhere, including emails sent from now on.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% include "includes/_form_fields.html" %}
+    <div class="actions">
+      <button type="submit">Save name</button>
+      <a href="{% url 'organization_detail' organization.pk %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

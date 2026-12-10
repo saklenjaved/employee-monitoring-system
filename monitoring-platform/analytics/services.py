@@ -287,11 +287,11 @@ def _organizations_needing_attention(organizations, admins):
     now = timezone.now()
     stale_before = now - timedelta(days=INVITATION_STALE_DAYS)
     active_admins, stale_invites = {}, {}
-    for organization_id, status, joined in admins.values_list("organization_id", "admin_status", "date_joined"):
+    for organization_id, status, invited_at in admins.values_list("organization_id", "admin_status", "invited_at"):
         if status == "active":
             active_admins[organization_id] = active_admins.get(organization_id, 0) + 1
-        elif status == "pending" and joined < stale_before:
-            days = max((now - joined).days, INVITATION_STALE_DAYS)
+        elif status == "pending" and invited_at and invited_at < stale_before:
+            days = max((now - invited_at).days, INVITATION_STALE_DAYS)
             stale_invites[organization_id] = max(stale_invites.get(organization_id, 0), days)
     items = []
     for org in organizations:
@@ -330,7 +330,10 @@ def platform_report(viewer):
         inactive=Count("pk", filter=Q(admin_status="inactive")),
     )
     attention = _organizations_needing_attention(organizations, admins)
+    device_count = sum(org.device_count for org in organizations)
     return {
+        # With no PC there is nothing to build totals from, so nothing is out of date.
+        "totals_stale": bool(device_count) and totals_freshness()["stale"],
         "organizations": organizations,
         "organization_count": len(organizations),
         "active_organization_count": sum(1 for org in organizations if org.is_active),
@@ -340,7 +343,7 @@ def platform_report(viewer):
         "active_admin_count": admin_totals["active"],
         "pending_admin_count": admin_totals["pending"],
         "inactive_admin_count": admin_totals["inactive"],
-        "device_count": sum(org.device_count for org in organizations),
+        "device_count": device_count,
         "online_count": sum(org.online_count for org in organizations),
         "attention": attention,
     }
@@ -855,6 +858,7 @@ ACTIVITY_FEED = {
     "employee.updated": ("edit", "info", "{who} updated details for {name}"),
     "user.name_changed": ("edit", "info", "{name} changed their name"),
     "organization.created": ("settings", "info", "{who} created the organization"),
+    "organization.updated": ("settings", "info", "{who} renamed the organization"),
     "team.created": ("settings", "info", "{who} created a team"),
     "classification_rule.created": ("settings", "info", "{who} added a classification rule"),
     "monitoring_policy.changed": ("settings", "info", "{who} changed monitoring settings"),

@@ -6,6 +6,7 @@
   .org-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
   .org-head-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
   .org-head-actions .inline-form { margin: 0; }
+  @media (max-width: 1200px) { .org-admins .actions-cell { flex-wrap: wrap; } }
 </style>
 
 <div class="page-header">
@@ -22,9 +23,9 @@
       {% else %}<span class="status bad">Deactivated</span>{% endif %}
     </div>
     <div class="org-head-actions">
-      <a class="btn-sm btn-view" href="{% url 'organization_admin_create' organization.pk %}">Add Admin</a>
+      <a class="btn-sm btn-view" href="{% url 'organization_edit' organization.pk %}">Rename</a>
       <a class="btn-sm btn-view" href="{% url 'audit_log_list' %}?organization={{ organization.pk }}">View audit log</a>
-      <form method="post" action="{% url 'organization_set_active' organization.pk %}" class="inline-form"{% if organization.is_active %} data-confirm="Deactivate {{ organization.name }}? Everyone in it is signed out, including {{ figures.employee_count }} employee{{ figures.employee_count|pluralize }}. Data stops arriving from {{ figures.device_count }} device{{ figures.device_count|pluralize }}. You can reactivate it later." data-confirm-title="Deactivate this organization?" data-confirm-label="Deactivate" data-confirm-danger{% endif %}>
+      <form method="post" action="{% url 'organization_set_active' organization.pk %}" class="inline-form"{% if organization.is_active %} data-confirm="Deactivate {{ organization.name }}? Everyone in it is signed out, including {{ figures.employee_count }} employee{{ figures.employee_count|pluralize }}. Data stops arriving from {{ figures.device_count }} device{{ figures.device_count|pluralize }}. Its active Admins get an email. You can reactivate it later." data-confirm-title="Deactivate this organization?" data-confirm-label="Deactivate" data-confirm-danger{% else %} data-confirm="Activate {{ organization.name }}? Its people can sign in again, and data from its {{ figures.device_count }} device{{ figures.device_count|pluralize }} is accepted again. A PC that stopped sending may need to be connected again. Its active Admins get an email." data-confirm-title="Activate this organization?" data-confirm-label="Activate"{% endif %}>
         {% csrf_token %}
         <input type="hidden" name="next" value="detail">
         {% if organization.is_active %}
@@ -41,8 +42,11 @@
 
 {% include "organizations/_figures.html" %}
 
-<div class="card">
-  <h2>Admins ({{ figures.admin_total }})</h2>
+<div class="card org-admins">
+  <div class="org-head">
+    <h2>Admins ({{ figures.admin_total }})</h2>
+    {% if organization.is_active %}<a class="btn-sm btn-view" href="{% url 'organization_admin_create' organization.pk %}">Add Admin</a>{% endif %}
+  </div>
   {% if admins %}
     <div class="table-wrap">
       <table class="data-table">
@@ -58,18 +62,20 @@
                 {% if admin.admin_status == "active" %}<span class="status ok">Active</span>
                 {% elif admin.admin_status == "pending" %}<span class="status wait">Pending</span>
                 {% else %}<span class="status bad">Inactive</span>{% endif %}
+                {% if admin.invitation_note %}<div class="help">{{ admin.invitation_note }}</div>{% endif %}
               </td>
               <td class="col-actions">
                 <div class="actions-cell">
                   <a class="btn-sm btn-view" href="{% url 'organization_admin_edit' admin.pk %}" aria-label="Edit {{ admin.email }}">Edit</a>
-                  {% if admin.admin_status == "pending" %}
+                  {% if admin.admin_status == "pending" and not organization.is_active %}
+                  {% elif admin.admin_status == "pending" %}
                     <form method="post" action="{% url 'organization_admin_resend_invite' admin.pk %}" class="inline-form">
                       {% csrf_token %}
                       <button type="submit" class="btn-sm btn-view" aria-label="Resend invitation to {{ admin.email }}">Resend invitation</button>
                     </form>
                   {% elif admin.is_active %}
                     <form method="post" action="{% url 'organization_admin_set_active' admin.pk %}" class="inline-form"
-                          data-confirm="Deactivate {{ admin.email }} as Admin of {{ organization.name }}? They cannot sign in until reactivated."
+                          data-confirm="Deactivate {{ admin.email }} as Admin of {{ organization.name }}? They cannot sign in until reactivated.{% if figures.admin_active == 1 %} This is the only active Admin, so nobody can manage the organization until you activate or add one.{% endif %}"
                           data-confirm-title="Deactivate this Admin?" data-confirm-label="Deactivate" data-confirm-danger>
                       {% csrf_token %}
                       <input type="hidden" name="active" value="0">
@@ -92,7 +98,7 @@
       </table>
     </div>
   {% else %}
-    <p class="muted">No Admins yet. <a href="{% url 'organization_admin_create' organization.pk %}">Add the first Admin</a>.</p>
+    <p class="muted">No Admins yet.{% if not organization.is_active %} Activate the organization to add one.{% endif %}</p>
   {% endif %}
 </div>
 {% endblock %}

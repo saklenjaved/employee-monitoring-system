@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% block title %}New Admin{% endblock %}
-{% block crumbs %}<a href="{% url 'dashboard' %}">Dashboard</a><span class="sep">/</span><a href="{% url 'organization_list' %}">Organizations</a><span class="sep">/</span><a href="{% url 'organization_detail' organization.pk %}">{{ organization.name }}</a>{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard' %}">Dashboard</a><span class="sep">/</span><a href="{% url 'organization_list' %}">Organizations</a><span class="sep">/</span>{% if organization %}<a href="{% url 'organization_detail' organization.pk %}">{{ organization.name }}</a>{% else %}<a href="{% url 'admin_list' %}">Admins</a>{% endif %}{% endblock %}
 {% block content %}
 <div class="card">
-  <h1>New Admin for {{ organization.name }}</h1>
-  <p class="muted">The new Admin receives an email with a link to choose a password.</p>
+  <h1>New Admin{% if organization %} for {{ organization.name }}{% endif %}</h1>
+  <p class="muted">The new Admin receives an email with an 8-digit activation code. The code expires in 24 hours.</p>
   <form method="post">
     {% csrf_token %}
     {% include "includes/_form_fields.html" %}
     <div class="actions">
       <button type="submit">Create Admin</button>
-      <a href="{% url 'organization_detail' organization.pk %}">Cancel</a>
+      <a href="{% if organization %}{% url 'organization_detail' organization.pk %}{% else %}{% url 'admin_list' %}{% endif %}">Cancel</a>
     </div>
   </form>
 </div>

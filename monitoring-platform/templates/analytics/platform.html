@@ -9,10 +9,16 @@
 </div>
 
 <div class="tiles">
-  <div class="tile"><a href="{% url 'organization_list' %}"><span class="tile-value">{{ report.active_organization_count }}</span><span class="tile-label">Active organization{{ report.active_organization_count|pluralize }}{% if report.inactive_organization_count %} · {{ report.inactive_organization_count }} deactivated{% endif %}</span></a></div>
+  <div class="tile"><a href="{% url 'organization_list' %}?status=active"><span class="tile-value">{{ report.active_organization_count }}</span><span class="tile-label">Active organization{{ report.active_organization_count|pluralize }}</span></a></div>
   <div class="tile"><a href="{% url 'admin_list' %}?status=pending"><span class="tile-value">{{ report.pending_admin_count }}</span><span class="tile-label">Pending invitation{{ report.pending_admin_count|pluralize }}</span></a></div>
-  <div class="tile"><a href="{% url 'organization_list' %}"><span class="tile-value">{{ report.online_count }} of {{ report.device_count }}</span><span class="tile-label">PCs online</span></a></div>
+  <div class="tile"><a href="{% url 'organization_list' %}{% if report.online_count < report.device_count %}?pcs=offline{% endif %}"><span class="tile-value">{{ report.online_count }} of {{ report.device_count }}</span><span class="tile-label">PCs online</span></a></div>
 </div>
+
+{% if report.totals_stale %}
+<div class="card">
+  <p><span class="status wait">Totals out of date</span> Daily totals are not being built, so dashboards in every organization show old figures. Check that the summary job is running.</p>
+</div>
+{% endif %}
 
 <div class="card">
   <div class="section-title"><h2>Needs attention</h2></div>
@@ -30,8 +36,10 @@
         </tbody>
       </table>
     </div>
+  {% elif report.organization_count and report.totals_stale %}
+    {% include "includes/_empty.html" with message="No organization has another problem to act on." %}
   {% elif report.organization_count %}
-    {% include "includes/_empty.html" with message="All clear. Every active organization has an active Admin and PCs sending data." %}
+    {% include "includes/_empty.html" with message="All clear. No organization needs your attention." %}
   {% else %}
     {% include "includes/_empty.html" with message="No organizations yet. Create the first one to start onboarding." action_url=new_organization_url action_label="New organization" %}
   {% endif %}

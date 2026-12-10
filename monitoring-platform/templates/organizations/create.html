@@ -4,11 +4,14 @@
 {% block content %}
 <div class="card">
   <h1>New organization</h1>
+  <p class="muted">Creates the organization and invites its first Admin. Both are saved together.</p>
   <form method="post">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Create</button>
-    <a href="{% url 'organization_list' %}">Cancel</a>
+    {% include "includes/_form_fields.html" %}
+    <div class="actions">
+      <button type="submit">Create organization</button>
+      <a href="{% url 'organization_list' %}">Cancel</a>
+    </div>
   </form>
 </div>
 {% endblock %}

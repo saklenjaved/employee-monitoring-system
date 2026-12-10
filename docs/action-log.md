@@ -176,6 +176,26 @@
 
 ## Log
 
+### AL-20261211-05 · SA: fixes from the permission, navigation, consistency and browser reviews
+- **Date:** 2026-12-11
+- **Who:** Claude, on the owner's request to run the reviewers before committing SA.
+- **Type:** Review and fix
+- **Ticket:** SA1–SA9, UX-386, UX-395, UX-397, UX-402, UX-403, UX-411
+- **Why:** final review before the commit.
+- **What:** "All clear" no longer claims more than is checked; the tile drops the unlinked deactivated count; one New Admin template for both entry points; the Deactivate dialog warns about the last active Admin; Add Admin moved to the Admins card; the capital-letters email edit no longer says the code stopped working.
+- **Review result:** permission review: no Blocker or Major. UI audits: tickets UX-386 to UX-398 and UX-402 to UX-414 added. Open and Major: UX-396 (cancel a pending invitation, owner decides) and UX-413 (field border contrast, a shared token that predates this work). UX-397 is partly done.
+- **Follow-ups:** UX-396, UX-413; refuse activation of an old code in a deactivated organization.
+
+### AL-20261211-04 · SA follow-ups: failed resend, similar names, deactivated organizations
+- **Date:** 2026-12-11
+- **Who:** Claude, on the owner's request after the second screen check.
+- **Type:** Bug fix
+- **Ticket:** SA2, SA6, SA8
+- **Why:** a failed resend replaced the code and showed an expiry for a code nobody received; names differing only in capitals were accepted; a deactivated organization still took Admin invitations.
+- **What:** a failed resend keeps the earlier code and a failed first send leaves none; organization names are unique ignoring capitals in the forms (the database constraint is unchanged); no Add Admin or Resend while an organization is deactivated. Supersedes the open item in AL-20261210-49.
+- **Verification:** the acceptance-verifier passed SA1–SA9 before these fixes (SA7 delivery, the old-totals warning and 375 px not verified), including the 1024 px table. After the fixes the backend suite passed (2832 tests); these three were not rechecked in a browser.
+- **Follow-ups:** none for these three.
+
 ### AL-20261211-05 · X4, X5: reviews run, a lost sign-out message fixed, committed
 - **Date:** 2026-12-11
 - **Who:** saklen asked to run the reviewers and commit.
@@ -195,6 +215,19 @@
 - **What:** no code changed. Run on a freshly seeded demo database in a scratch folder, with DEBUG off.
 - **Verification:** all six lines passed, including all three sign-out messages and a session that expired with time. Not covered by this run: 375 px and dark theme.
 - **Follow-ups:** none. The overlapping-requests limit in the earlier test entry still applies.
+
+### AL-20261210-49 · SA1–SA9: Super Admin onboarding and Admin management
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request to work on all SA tickets (branch `feature/SA-super-admin-onboarding`).
+- **Type:** Feature, bug fix, security fix
+- **Tickets:** SA1–SA9. SA11 not started.
+- **Why:** onboarding a customer took 5 actions on 4 screens, and the Super Admin pages had wrong or missing information.
+- **Decisions (owner, 2026-12-10):** SA2 ships without a time zone (X2 not built). SA7 is plain email without the notifications app (X6). SA11 is designed and approved separately. SA4 adds no Delete (UX-38 stands).
+- **What:** one "New organization" form that also invites the first Admin; rename an organization; confirm before Activate; "New Admin" on the Admins list; search and filters on the organizations list; linked dashboard tiles and a "Totals out of date" warning; invitation age and code expiry; emails to Admins about organization and account changes.
+- **Security:** correcting a mistyped email on a pending Admin invitation left the code sent to the wrong address working. Unused codes are now deleted on an email change, and activation links are tied to the email. A failed invitation email no longer writes the address to the log.
+- **Review:** adversarial tests found 5 bugs and the permission review 5 findings; all fixed except Add Admin on a deactivated organization (left, owner to decide). The screen check passed SA1–SA9 on the demo database.
+- **Verification:** backend suite 2827 tests passed; organization tests rerun after the last template change. Not verified: 375 px, delivered email text, the 1024 px table fix in a browser, PostgreSQL. Commit coverage gate not run (nothing staged). `ui-ux-review` and the UI auditor agents not run, because another session was editing `docs/todo.md`.
+- **Follow-ups:** SA11; Add Admin on a deactivated organization.
 
 ### AL-20261210-48 · X4, X5: adversarial tests, no bugs found
 - **Date:** 2026-12-10

@@ -16,6 +16,7 @@ from django.db.models import Case, CharField, OuterRef, Subquery, Value, When
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare, salted_hmac
 
 from audit.services import record_event
 from common.site_url import public_url
@@ -29,9 +30,14 @@ logger = logging.getLogger(__name__)
 INVITE_SALT = "accounts.activation-invite"  # a signature for this purpose only
 
 
+def _email_fingerprint(email):
+    return salted_hmac(INVITE_SALT, email, algorithm="sha256").hexdigest()[:16]
+
+
 def invite_token(user):
-    """A signed token for the activation link. It holds only the account's ID, never the email address."""
-    return signing.dumps(user.pk, salt=INVITE_SALT)
+    """A signed token for the activation link. It holds the account's ID and a keyed fingerprint of the
+    email, never the address itself. A link stops working once the account's email is changed."""
+    return signing.dumps([user.pk, _email_fingerprint(user.email)], salt=INVITE_SALT)
 
 
 def invited_email(token):
@@ -39,10 +45,11 @@ def invited_email(token):
     if not token:
         return ""
     try:
-        pk = signing.loads(token, salt=INVITE_SALT)
-    except signing.BadSignature:
+        pk, fingerprint = signing.loads(token, salt=INVITE_SALT)
+    except (signing.BadSignature, TypeError, ValueError):
         return ""
-    return User.objects.filter(pk=pk).values_list("email", flat=True).first() or ""
+    email = User.objects.filter(pk=pk).values_list("email", flat=True).first() or ""
+    return email if email and constant_time_compare(_email_fingerprint(email), fingerprint) else ""
 
 RESEND_INVITE_LIMIT = 3  # resends per account
 RESEND_INVITE_WINDOW_SECONDS = 60 * 60
@@ -82,6 +89,7 @@ def platform_admins(viewer):
         User.objects.filter(role=Role.ADMIN)
         .select_related("organization")
         .annotate(membership_status=Subquery(latest.values("status")[:1]))
+        .annotate(invited_at=Subquery(latest.values("created_at")[:1]))
         .annotate(
             admin_status=Case(
                 When(membership_status=MembershipStatus.PENDING, then=Value("pending")),
@@ -238,10 +246,12 @@ def send_activation_code(request, membership, code):
     body = render_to_string("accounts/activation_email.txt", context)
     try:
         send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email])
-    except Exception:  # Mail problems must not undo the invitation; the Admin can resend.
-        # The traceback shows the exact error. Brevo's status and safe error text are logged by config/brevo_email.py.
-        # The address, the code and the API key are never put into this message.
-        logger.exception("activation email failed for membership %s", membership.pk)
+    except Exception as error:  # Mail problems must not undo the invitation; the Admin can resend.
+        # No traceback: a mail server's error text can quote the address. Brevo's status and safe error
+        # text are logged by config/brevo_email.py.
+        logger.error("activation email failed for membership %s (%s)", membership.pk, type(error).__name__)
+        # Nobody received this code, so it must not be shown as a working one.
+        ActivationCode.objects.filter(membership=membership, used_at__isnull=True).delete()
         return False
     return True
 
@@ -286,7 +296,7 @@ def can_resend_invite(viewer, membership):
     if membership.status != MembershipStatus.PENDING:
         return False
     if viewer.role == Role.SUPER_ADMIN:
-        return membership.role == Role.ADMIN
+        return membership.role == Role.ADMIN and membership.organization.is_active
     if viewer.role == Role.ADMIN:
         return membership.organization_id == viewer.organization_id and membership.role in (Role.EMPLOYEE, Role.MANAGER)
     return False
@@ -305,10 +315,13 @@ def resend_invite(actor, user, request):
     if too_many(key, RESEND_INVITE_LIMIT):
         raise ValueError("Too many codes were sent for this invitation. Try again later.")
     hit(key, RESEND_INVITE_WINDOW_SECONDS)
-    code = issue_code(membership)
-    sent = send_activation_code(request, membership, code)
-    if sent:
-        record_event(actor, "membership.invite_resent", organization=membership.organization, target=user)
+    with transaction.atomic():
+        code = issue_code(membership)
+        sent = send_activation_code(request, membership, code)
+        if sent:
+            record_event(actor, "membership.invite_resent", organization=membership.organization, target=user)
+        else:
+            transaction.set_rollback(True)  # the code the person already has keeps working
     return sent
 
 
