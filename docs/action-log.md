@@ -176,6 +176,73 @@
 
 ## Log
 
+### AL-20261210-22 · PC-17: the installation works on the second PC
+- **Date:** 2026-12-10
+- **Who:** Owner, recorded by Claude.
+- **Type:** Verification
+- **Ticket:** PC-17
+- **Why:** the last check for PC-17 needed the second PC.
+- **What:** the owner reported that it works. PC-17 Done. No code changed.
+- **Verification:** the owner's report. Not stated: whether setup asked for administrator permission, so that path stays untested.
+- **Follow-ups:** PC-3, PC-5 and PC-6.
+
+### AL-20261210-21 · PC-17: setup could not stop WinAgent on the second PC
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Bug fix
+- **Ticket:** PC-17
+- **Why:** the installer from AL-20261210-20 stopped on the second PC with `winagent.exe` still in use.
+- **What:**
+  - If Windows refuses to stop WinAgent, an interactive setup asks for administrator permission once. A silent setup never asks.
+  - The message now says if Windows refused the stop or if another program holds the file, with the `taskkill` result.
+  - Rebuilt the unsigned installer.
+- **Verification:** a scratch copy of the real built agent, renamed: upgrades over a running agent passed; with a process that refuses to stop, setup gave result 1; with a file held by another program, result 128. Not run: the administrator prompt, and the new installer on the second PC.
+- **Follow-ups:** the cause on the second PC is not known. Its message or `tasklist /v` output will show it.
+
+### AL-20261210-20 · PC-1 and PC-17: Admin's intervals in WinAgent, and the upgrade error
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Bug fix
+- **Ticket:** PC-1, PC-17, PC-7
+- **Why:** WinAgent used its local sample interval and idle threshold, so application time was wrong. Setup on a second PC failed with "DeleteFile failed; code 32".
+- **What:**
+  - The launcher gives the policy's sample interval and idle threshold to both monitors after each refresh.
+  - The sample timer counts from the time a sample was due, so late ticks leave no gaps.
+  - The installer stops WinAgent and waits until the old files are free before it replaces them.
+  - Built a new unsigned installer into `monitoring-platform/agent_dist/` with the tunnel address.
+- **Verification:** agent tests 242 passed, 6 deselected; new `agent/tests/test_policy_intervals.py`. A copy of the installer, redirected to a scratch folder: the old script failed on a file locked for 6 s, the new one passed; with a file locked all the time the new one stopped with the message and changed nothing. Not run: the real installer on a PC, a live run of the built agent, the agent-reviewer and adversarial-tester agents.
+- **Follow-ups:** PC-10 installs the new installer on the second PC. PC-3 and PC-5 are open.
+
+### AL-20261210-19 · PC-2: the employee is not asked when monitoring starts
+- **Date:** 2026-12-10
+- **Who:** Owner decision, recorded by Claude.
+- **Type:** Decision
+- **Ticket:** PC-2, PC-4, PC-11
+- **Why:** the demo requirement "the employee can approve or reject monitoring" did not agree with the decision of 2026-12-08.
+- **What:** the owner chose to keep the current behaviour. PC-2 Done, PC-4 dropped, PC-11 changed. No code changed.
+- **Verification:** none needed.
+- **Follow-ups:** PC-1 is the next ticket.
+
+### AL-20261210-18 · Two-PC test with the real WinAgent; PC-1 to PC-16
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request. The owner decided: do not host or deploy for now.
+- **Type:** Verification, Planning
+- **Ticket:** PC-1 to PC-16
+- **Why:** the demo must work on two PCs without hosting.
+- **What:** added Epic PC to `todo.md` and put the FIELD tickets on hold. No code changed. Found: the monitors ignore the Admin's sample interval and idle threshold; no per-person stop; no reject for the employee; one unexplained stop of the agent.
+- **Verification:** local HTTPS server on a throwaway database. One PC ran the built `winagent.exe`; the second ran the agent code with simulated Windows functions. Passed: pairing of both, start, data from both, separate employee data (403 for the other), 1920x1080 screenshots, restart with no new approval, organization switch-off (about 80 s), revoke of one PC without effect on the other. A second employee's download is refused until the first PC is approved. Not tested: the installer, a second physical PC, the tunnel, real email.
+- **Follow-ups:** PC-2 decisions by the owner.
+
+### AL-20261210-17 · FIELD-1 to FIELD-19: plan to make the product work on other PCs
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Planning
+- **Ticket:** FIELD-1 to FIELD-19
+- **Why:** the owner must demonstrate the product on PCs other than the development PC.
+- **What:** added Epic FIELD to `todo.md`. No code changed. Found by reading the code: production settings have no host or database; `agent_dist` is not in Git, so a hosted server has no installer; the built installer points to the tunnel; only the primary screen is captured; the agent does not use the Windows certificate store.
+- **Verification:** read from code only. Nothing was tested on another PC or on a hosted server.
+- **Follow-ups:** FIELD-2 decisions by the owner.
+
 ### AL-20261210-16 · DEMO-1, DEMO-2, DEMO-4 done; the demo can use a 10 minute setup window
 - **Date:** 2026-12-10
 - **Who:** Claude, on the owner's request. Branch `feature/DEMO-readiness`.

@@ -135,6 +135,67 @@ begin
   end;
 end;
 
+// The first file under Dir that a program still holds open, or '' when every file can be replaced.
+function LockedFile(Dir: string): string;
+var
+  Found: TFindRec;
+  Path: string;
+  Stream: TFileStream;
+begin
+  Result := '';
+  if not FindFirst(Dir + '\*', Found) then exit;
+  try
+    repeat
+      Path := Dir + '\' + Found.Name;
+      if Found.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0 then
+      begin
+        if (Found.Name <> '.') and (Found.Name <> '..') then Result := LockedFile(Path);
+      end
+      else
+      begin
+        try
+          Stream := TFileStream.Create(Path, fmOpenReadWrite or fmShareExclusive);
+          Stream.Free;
+        except
+          Result := Path;
+        end;
+      end;
+    until (Result <> '') or not FindNext(Found);
+  finally
+    FindClose(Found);
+  end;
+end;
+
+// taskkill returns before the agent has closed its files, so an upgrade could fail with "DeleteFile failed;
+// code 32". Wait until the old files are free. If Windows refuses to stop the agent (for example it was started
+// as administrator), ask for permission once. If a file stays in use, stop and say why.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Attempt: Integer;
+  StopCode: Integer;
+  ElevatedCode: Integer;
+  Locked: string;
+  Reason: string;
+begin
+  Result := '';
+  for Attempt := 1 to 30 do
+  begin
+    Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM winagent.exe', '', SW_HIDE, ewWaitUntilTerminated, StopCode);
+    Locked := LockedFile(ExpandConstant('{app}'));
+    if Locked = '' then exit;
+    // taskkill: 0 = stopped, 128 = not running, any other value = Windows refused.
+    if (Attempt = 6) and (StopCode <> 0) and (StopCode <> 128) and not WizardSilent then
+      ShellExec('runas', ExpandConstant('{sys}\taskkill.exe'), '/F /IM winagent.exe', '', SW_HIDE, ewWaitUntilTerminated, ElevatedCode);
+    Sleep(500);
+  end;
+  if StopCode = 128 then
+    Reason := 'WinAgent is not running. Another program, often antivirus, uses this file:'
+  else
+    Reason := 'Windows did not let setup stop WinAgent, which uses this file:';
+  Result := Reason + #13#10 + Locked + #13#10 + 'Restart this PC. Then run this setup again.' + #13#10 +
+    '(Stop result: ' + IntToStr(StopCode) + ')';
+end;
+
 // Uninstall: stop a running agent first. Its files are locked while it runs, so they would be left behind.
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var

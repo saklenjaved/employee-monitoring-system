@@ -146,7 +146,11 @@ class Agent:
 
         if mono >= self._timers.sample_due:
             self._sample(now_utc)
-            self._timers.sample_due = mono + self._policy.sample_interval_seconds
+            # Count from the time this sample was due, not from now. Otherwise each late tick adds a gap
+            # that no sample covers. After a long pause, start again from now.
+            interval = self._policy.sample_interval_seconds
+            next_due = self._timers.sample_due + interval
+            self._timers.sample_due = next_due if next_due > mono else mono + interval
         if mono >= self._timers.sync_due:
             self._flush(mono)
         if mono >= self._timers.screenshot_due:
@@ -196,6 +200,9 @@ class Agent:
                 screenshots=replace(parsed.screenshots, excluded_apps=apps),
             )
             self._app.set_excluded(apps)
+            # The Admin's values win over the local ones the monitors were built with.
+            self._app.set_interval(parsed.sample_interval_seconds)
+            self._activity.set_policy(parsed.idle_threshold_seconds, parsed.sample_interval_seconds)
             log.info("policy refreshed (version %s)", self._policy.version)
             shots = self._policy.screenshots
             if before is None or (before.enabled, before.interval_seconds) != (shots.enabled, shots.interval_seconds):

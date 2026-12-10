@@ -21,6 +21,10 @@ class ActivityMonitor:
         self._threshold = idle_threshold_seconds
         self._interval = sample_interval_seconds
 
+    def set_policy(self, idle_threshold_seconds: int, sample_interval_seconds: int) -> None:
+        self._threshold = idle_threshold_seconds
+        self._interval = sample_interval_seconds
+
     def classify(self, idle_seconds: float) -> str:
         return "idle" if idle_seconds >= self._threshold else "active"
 

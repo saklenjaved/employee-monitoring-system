@@ -68,3 +68,13 @@ def test_dpapi_is_user_scope_only():
     src = (ROOT / "winagent" / "platform_win.py").read_text(encoding="utf-8")
     assert "CRYPTPROTECT_LOCAL_MACHINE" not in src
     assert "CRYPTPROTECT_UI_FORBIDDEN" in src
+
+
+def test_the_installer_waits_for_the_old_files_before_it_replaces_them():
+    # A static check. The behaviour needs Windows and Inno Setup, and was checked by hand (PC-17).
+    script = (ROOT / "installer" / "winagent.iss").read_text(encoding="utf-8")
+    prepare = script[script.index("function PrepareToInstall"):script.index("// Uninstall:")]
+    assert "LockedFile" in prepare and "Sleep(" in prepare and "Restart this PC" in prepare
+    assert "fmShareExclusive" in script
+    # A silent IT install must never wait on a permission prompt.
+    assert "'runas'" in prepare and "not WizardSilent" in prepare

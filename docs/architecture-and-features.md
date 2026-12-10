@@ -435,7 +435,7 @@ Off until the Admin chooses an **interval, retention and blur** (no defaults on 
 |---|---|
 | `api.base_url` | must be `https://` (local: `https://127.0.0.1:8443/api/agent/v1`) |
 | `api.ca_bundle` | only for a private or self-signed CA. Verification can never be turned off |
-| `monitoring.sample_interval_seconds` / `idle_threshold_seconds` | 30 / 300 (the server policy wins) |
+| `monitoring.sample_interval_seconds` / `idle_threshold_seconds` | 30 / 300. The server policy wins; these apply until the first policy arrives |
 | `sync_interval_seconds` / `heartbeat_interval_seconds` / `policy_refresh_seconds` | 15 / 60 / 300 |
 | `batch_size` | 500 |
 | `queue_max_events` / `queue_max_age_hours` | 10,000 / 72 |
@@ -461,7 +461,7 @@ Off until the Admin chooses an **interval, retention and blur** (no defaults on 
 | First-release P1 | Usage trends, search and filters, CSV export, audit log screen, notifications, software utilization and license ROI. |
 | Integrations | Deferred. Late phase, no providers chosen. |
 | Login and hosting | Email and password with reset by email. No MFA in the first release. Docker locally, AWS EC2 later. |
-| Pairing | Admin opens a setup window, the employee approves the PC with their **password**. The monitoring PIN was dropped. The Admin starts monitoring without asking the employee again (5.4). |
+| Pairing | Admin opens a setup window, the employee approves the PC with their **password**. The monitoring PIN was dropped. The Admin starts monitoring without asking the employee again (5.4). Confirmed again 2026-12-10 (PC-2): no approve or reject step for a start. |
 | Installer | Per-user Inno Setup with silent switches. No admin rights. |
 | Audit deletion | Replaced 2026-12-06: no UI deletion. A system-run purge after a retention period (DEC-19 open), exported first, always with a permanent `AuditDeletion` record. The UI delete is removed (AL-20261206-20); the purge command is not built. |
 | Contracts location | `contracts/` at the repository root (decided 2026-12-05). |

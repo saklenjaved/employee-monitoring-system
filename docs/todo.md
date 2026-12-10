@@ -54,13 +54,13 @@
 4. Backend changes need tenant-isolation and role tests (skill `tenant-isolation-tests`). Agent changes go through the `agent-reviewer` agent. Endpoint changes update `contracts/` in the same change.
 5. New idea? Add it as `Todo` under the right epic with a **Why** line. No Why, no ticket.
 
-**ID prefixes:** `X` cross-cutting UX · `SA` Super Admin · `A` Admin · `M` Manager · `E` Employee (web and agent) · `DEC` decisions · `UX` UI/UX audit findings (written by the audit agents) · `ENV` environment · `REL` agent release · `OPS` platform operations · `CLN` cleanup · `DOC` docs · `ROAD` roadmap features · `DEMO` client demo validation. The UX IDs (X, SA, A, M, E) come from the 2026-12-05 flow review and are kept so older notes still match.
+**ID prefixes:** `X` cross-cutting UX · `SA` Super Admin · `A` Admin · `M` Manager · `E` Employee (web and agent) · `DEC` decisions · `UX` UI/UX audit findings (written by the audit agents) · `ENV` environment · `REL` agent release · `OPS` platform operations · `CLN` cleanup · `DOC` docs · `ROAD` roadmap features · `DEMO` client demo validation on one PC · `FIELD` hosted server (on hold) · `PC` demo on two PCs with no hosting. The UX IDs (X, SA, A, M, E) come from the 2026-12-05 flow review and are kept so older notes still match.
 
 ---
 
 ## 2. Board: Now / Next / Later
 
-**Client demo:** do DEMO-1 to DEMO-16 first, in sequence (the epic below).
+**Client demo:** do the PC tickets in sequence (PC-1 and PC-2 are done; PC-4 is dropped; PC-17 is done). The FIELD tickets wait until you decide to host the product.
 
 | Now (this week) | Next (onboarding sprint) | Later |
 |---|---|---|
@@ -312,6 +312,450 @@
   - [ ] You do not show reports, attendance records or notifications as complete functions. They are not built.
   - [ ] You tell the client that remote desktop sessions are not monitored.
   - [ ] After the demo, you stop ngrok.
+
+---
+
+## Epic PC: demo on two PCs, with no hosting
+
+**Why this epic:** the client demo uses two Windows PCs. The server and the tunnel run on PC 1. Nothing is hosted or deployed. Do the tickets in sequence. Written in ASD-STE100 style (AL-20261210-18).
+
+**Words:** *PC 1* = your development PC. It is the server and the PC of employee 1. *PC 2* = a Windows PC with no source code and no Python. It is the PC of employee 2.
+
+**Connection:** use the ngrok tunnel. PC 2 then needs no certificate file and no manual configuration. The data goes through a third-party service, so use test data only. A local network without the tunnel needs a certificate file on PC 2.
+
+**If a step fails:** stop. Write down the ticket number, the PC, the step, the result and the time. Fix the defect before you continue.
+
+### Phase A: fix the defects and add the missing functions
+
+#### PC-1 · WinAgent uses the Admin's sample interval and idle threshold
+`P0` · `Bug` · `Done` (AL-20261210-20)
+- **Why:** `bootstrap.py` gives both monitors the local values (30 s and 300 s). A sample interval of 5 s records 30 s for each sample: the test recorded 1260 s of events in 240 s. An interval of more than 30 s records too little. The idle threshold on the web page has no effect.
+- **Checked with:** tests that run the real launcher and monitors with simulated Windows calls. PC-12 checks it on the two PCs.
+- **Tasks:**
+  1. Give the policy values to the two monitors after each policy refresh.
+  2. Add tests for 5 s, 30 s and 120 s.
+- **Acceptance:**
+  - [x] The duration of each sample is equal to the policy sample interval.
+  - [x] Idle state starts after the policy idle threshold.
+  - [x] The sum of application time agrees with the clock to within 10 percent.
+
+#### PC-2 · Decide how consent and stop work
+`P0` · `Decision` · `Done` (AL-20261210-19)
+- **Decision (owner, 2026-12-10):** keep the current behaviour. The Admin starts monitoring. The employee is not asked and cannot reject a start (AL-20261208-05).
+
+#### PC-3 · The Admin can stop monitoring
+`P0` · `Feature` · `Todo` · Owner: Claude
+- **Why:** No button stops monitoring for one person. The Admin can only revoke the PC, or turn monitoring off for all persons.
+- **Tasks:**
+  1. Add **Stop monitoring** on the person page, with a confirmation.
+  2. Send the stop to WinAgent in the heartbeat reply.
+  3. Write an audit entry.
+  4. Add tests.
+- **Acceptance:**
+  - [ ] WinAgent stops data and screenshots in less than 90 seconds.
+  - [ ] The PC stays connected.
+  - [ ] The other PC continues.
+  - [ ] The Admin can start again with no new installation.
+
+#### PC-4 · The employee can approve or reject monitoring
+`P0` · `Feature` · `Dropped` (PC-2, AL-20261210-19)
+- The owner decided not to build this.
+
+#### PC-5 · Fix the defects that show with two PCs
+`P0` · `Bug` · `Todo` · Owner: Claude
+- **Why:** A revoke removes the pairing requests of all employees (A18). Two pages show wrong email text (SA1, A6). A page refresh replaces the token (A17).
+- **Tasks:**
+  1. Fix A18, SA1, A6 and A17.
+  2. Add tests.
+- **Acceptance:**
+  - [ ] Each ticket passes its acceptance lines.
+
+#### PC-6 · WinAgent continues when the user is away
+`P0` · `Bug` · `Todo` · Owner: Claude and you
+- **Why:** In one of three test runs, the real WinAgent stopped after approximately 70 seconds and wrote no error. The cause is not known. Possibly Windows suspended it while the screen was off.
+- **Tasks:**
+  1. Install WinAgent. Do not touch PC 1 for 30 minutes. Let the screen go off.
+  2. Look at the times of the data in the Admin window.
+  3. If data stops, give Claude `agent.log` and `health.json`.
+  4. Repeat on PC 2 with the lid closed and then open.
+- **Acceptance:**
+  - [ ] Data continues while the screen is off and the PC does not sleep.
+  - [ ] After sleep, data starts again with no action.
+  - [ ] The cause of the stop is recorded.
+
+#### PC-7 · Build the new installer
+`P0` · `Ops` · `Todo` · Owner: Claude
+- **Why:** PC-1 and PC-6 change WinAgent. The old installer does not have the changes.
+- **Tasks:**
+  1. Make sure that `AGENT_BASE_URL` and `SITE_URL` contain the tunnel address.
+  2. Run `agent\build.ps1`.
+- **Note:** the installer was built on 2026-12-10 with PC-1 and PC-17 (AL-20261210-20). Build it again after PC-6.
+- **Acceptance:**
+  - [ ] `monitoring-platform\agent_dist\WinAgentSetup.exe` has a new date.
+  - [ ] All agent tests pass.
+
+#### PC-17 · The installer upgrades a PC where WinAgent runs
+`P0` · `Bug` · `Done` (AL-20261210-22)
+- **Why:** On the second PC, setup showed "DeleteFile failed; code 32" because WinAgent still held its files.
+- **Tasks:**
+  1. Before setup replaces files, stop WinAgent and wait until its files are free (about 20 seconds at most).
+  2. If Windows refuses to stop WinAgent, ask for administrator permission once.
+  3. If a file stays in use, stop setup with a message that gives the reason and the stop result.
+- **Acceptance:**
+  - [x] A file that is locked for a short time does not stop setup.
+  - [x] A file that stays locked gives the message, and no file changes.
+  - [x] The new installer works on the second PC (reported by the owner, 2026-12-10).
+
+### Phase B: set up the two PCs
+
+#### PC-8 · Start the demo server on PC 1
+`P0` · `Ops` · `Todo` · Owner: you
+- **Why:** Both PCs need the server and the tunnel.
+- **Tasks:**
+  1. Do DEMO-3.
+  2. Set PC 1 to never sleep while it has power.
+  3. Make a new organization. Do DEMO-5 to DEMO-7 with two employees.
+  4. Check the request limit of your ngrok plan.
+- **Acceptance:**
+  - [ ] The sign-in page opens on PC 2 from the tunnel address.
+  - [ ] Each person can sign in.
+
+#### PC-9 · Install WinAgent on PC 1
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** The real installer was not tested with the new database. The automated test started `winagent.exe` directly.
+- **Tasks:**
+  1. Do DEMO-8 for employee 1. Finish this before you start PC 2.
+- **Acceptance:**
+  - [ ] The tray icon shows.
+  - [ ] The Admin sees PC 1 for employee 1.
+
+#### PC-10 · Install WinAgent on PC 2
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** PC 2 shows if the product needs the development environment. Only one setup window can be open at a time.
+- **Tasks:**
+  1. Sign in on PC 2 as employee 2 at the tunnel address.
+  2. Download and run the installer. Do not install other software.
+  3. Record each Windows or antivirus warning.
+  4. Approve the PC.
+- **Acceptance:**
+  - [ ] Installation needs no Python, no configuration file and no administrator password.
+  - [ ] The tray icon shows.
+  - [ ] The **Deployment** page shows both PCs, each with the correct employee.
+
+### Phase C: prove the workflow
+
+#### PC-11 · Start and stop monitoring on both PCs
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** This is the main part of the demo. Tell the client that the employee approves the PC once, and is not asked at each start.
+- **Tasks:**
+  1. Start monitoring for employee 1.
+  2. Start monitoring for employee 2.
+  3. Stop monitoring for employee 1. Then start it again.
+  4. Do these steps with a timer.
+- **Acceptance:**
+  - [ ] Each state shows correctly for the Admin and the employee in less than 90 seconds.
+  - [ ] A stop on one PC has no effect on the other.
+  - [ ] The audit log shows each action.
+
+#### PC-12 · Check the accuracy of the data
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** The client compares the screen with the numbers.
+- **Tasks:**
+  1. On each PC, use Notepad for 3 minutes, then a browser for 3 minutes.
+  2. Then do not touch the PC for 3 minutes.
+  3. Write down your start and end times.
+- **Acceptance:**
+  - [ ] Application time agrees with your times to within 1 minute.
+  - [ ] Idle time agrees to within 1 minute.
+  - [ ] Each application is correct.
+
+#### PC-13 · Check screenshots from both PCs
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** Screenshots through the tunnel were not tested. WinAgent captures the primary screen only.
+- **Tasks:**
+  1. Close private applications.
+  2. Turn on screenshots with an interval of 60 seconds.
+  3. Open images from both PCs.
+- **Acceptance:**
+  - [ ] Both PCs upload images.
+  - [ ] Each image belongs to the correct employee.
+  - [ ] The images are not cut.
+  - [ ] The audit log shows each view.
+
+#### PC-14 · Check the dashboards
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** Each employee must see only their own data.
+- **Tasks:**
+  1. Do DEMO-12 and DEMO-13 with both employees.
+- **Acceptance:**
+  - [ ] The data of each employee is correct on all pages.
+  - [ ] An employee cannot open the data of the other employee.
+
+#### PC-15 · Check recovery on both PCs
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** A restart or a network problem can occur during the demo.
+- **Tasks:**
+  1. Restart each PC.
+  2. Disconnect the network of PC 2 for 3 minutes.
+  3. Stop ngrok for 2 minutes.
+- **Acceptance:**
+  - [ ] WinAgent starts again with no approval of the PC.
+  - [ ] The data from the offline time shows, with no double records.
+
+#### PC-16 · Do the full demo two times
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** You must know the time and the limits.
+- **Tasks:**
+  1. Uninstall WinAgent on both PCs. Make a new organization.
+  2. Do PC-9 to PC-14 two times with a timer.
+- **Acceptance:**
+  - [ ] Both runs pass with no workaround.
+  - [ ] You tell the client the limits: no website tracking, no blur, primary screen only, remote desktop is not monitored.
+
+---
+
+## Epic FIELD: the product works on other PCs
+
+**Why this epic:** the client demo must work away from the development PC. Epic DEMO proves the workflow on one PC. This epic puts the server on the internet and WinAgent on other PCs. Do the tickets in sequence. Written in ASD-STE100 style (AL-20261210-17).
+
+**If a step fails:** stop. Write down the ticket number, the PC, the step, the result and the time. Fix the defect before you continue.
+
+**Words:** *Server* = the hosted web application. *Test PC* = a Windows PC that does not have the source code, Python or developer tools. *Client PC* = a PC that the client owns.
+
+**Privacy:** use test persons and test data only. Do not monitor a real person of the client before the client gives written approval and the person gets a notice.
+
+### Phase A: base and decisions
+
+#### FIELD-1 · Pass the workflow on one PC
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** A defect that shows on one PC also shows on all PCs.
+- **Tasks:**
+  1. Do DEMO-3 and DEMO-5 to DEMO-15.
+- **Acceptance:**
+  - [ ] All these tickets pass.
+  - [ ] You recorded each defect.
+
+#### FIELD-2 · Make the demo decisions
+`P0` · `Decision` · `Todo` · Owner: you
+- **Why:** The next tickets need these answers. Claude must not select them.
+- **Tasks:**
+  1. Select the server host. Recommendation: Render with a paid web service and PostgreSQL. A free service can stop or sleep.
+  2. Select the server address (host name).
+  3. Select the screenshot storage. Recommendation: a private Amazon S3 bucket. Select the region (DEC-14).
+  4. Select the email provider and the sender address (DEC-13). Recommendation: Brevo.
+  5. Decide if you buy a code-signing certificate (DEC-02). Recommendation: buy it if the client PCs are company managed.
+  6. Ask the client: Windows version, 32 or 64 bit, antivirus, proxy, who can install software (DEC-01).
+  7. Decide the number of test PCs. Recommendation: two or more.
+- **Acceptance:**
+  - [ ] Each answer is in this ticket.
+  - [ ] Architecture §9 shows the decisions.
+
+### Phase B: hosted server
+
+#### FIELD-3 · Complete the production settings
+`P0` · `Feature` · `Todo` · Owner: Claude, you approve
+- **Why:** `settings.py` has no host name, site address, agent address or database. The server cannot start on a host (OPS-2).
+- **Tasks:**
+  1. Add the values from FIELD-2 to the production settings or to host environment variables.
+  2. Add a deployment configuration to the repository.
+  3. Add the scheduled jobs: `build_summaries` each minute and `cleanup_screenshots` each day.
+  4. Add tests.
+- **Acceptance:**
+  - [ ] `manage.py check --deploy` shows no error with the production settings.
+  - [ ] No secret value is in the repository.
+  - [ ] All tests pass.
+
+#### FIELD-4 · Make the screenshot storage
+`P0` · `Ops` · `Todo` · Owner: you
+- **Why:** The production server uses S3. Real S3 has not been tested.
+- **Tasks:**
+  1. Make a private S3 bucket and an access key with access to this bucket only.
+  2. Add the `S3_*` values to the host.
+  3. Run `manage.py init_storage`.
+- **Acceptance:**
+  - [ ] The bucket blocks all public access.
+  - [ ] A link without a signature returns "Access Denied".
+
+#### FIELD-5 · Set up production email
+`P0` · `Ops` · `Todo` · Owner: you
+- **Why:** Without email, no person can activate an account.
+- **Tasks:**
+  1. Make the sender address and verify it with the provider.
+  2. Add the key and the sender to the host.
+  3. Send a test invitation to two different mail services.
+- **Acceptance:**
+  - [ ] Each email arrives in less than 2 minutes.
+  - [ ] The email does not go to the spam folder.
+  - [ ] The link opens the server address.
+
+#### FIELD-6 · Deploy the server and check it
+`P0` · `Ops` · `Todo` · Owner: you
+- **Why:** The client demo uses this server.
+- **Tasks:**
+  1. Deploy the application.
+  2. Make the first Super Admin. Then delete the initial password from the host.
+  3. Open the server address on a phone with mobile data.
+- **Acceptance:**
+  - [ ] The pages open with HTTPS and no certificate warning.
+  - [ ] Styles and charts show.
+  - [ ] An unknown address shows no internal details.
+  - [ ] The dashboard totals change in less than 2 minutes after new data.
+  - [ ] The server stays on after 1 hour with no use.
+
+### Phase C: installer
+
+#### FIELD-7 · Fix the defects that show with more than one PC
+`P0` · `Bug` · `Todo` · Owner: Claude, you approve
+- **Why:** One revoke removes the pairing requests of all employees (A18). Two pages show wrong email text (SA1, A6). A page refresh replaces the installer token (A17).
+- **Tasks:**
+  1. Fix A18, SA1, A6 and A17.
+  2. Add tests.
+- **Acceptance:**
+  - [ ] Each of these four tickets passes its acceptance lines.
+
+#### FIELD-8 · Sign the installer (only if FIELD-2 says yes)
+`P1` · `Ops` · `Todo` · Owner: you
+- **Why:** Windows can block an unsigned file (REL-2).
+- **Tasks:**
+  1. Get the certificate.
+  2. Set `PFX_PATH`, `PFX_PASSWORD` and `TIMESTAMP_URL` before the build.
+- **Acceptance:**
+  - [ ] Windows shows the publisher name for the installer and for `winagent.exe`.
+
+#### FIELD-9 · Build the installer for the server and publish it
+`P0` · `Ops` · `Todo` · Owner: you and Claude
+- **Why:** The installer contains the server address. The current installer points to your tunnel. Git does not include `agent_dist`, so a new server has no installer.
+- **Tasks:**
+  1. Set `WINAGENT_API_URL` to `https://<server>/api/agent/v1`.
+  2. Do not set `WINAGENT_CA_FILE`.
+  3. Run `agent\build.ps1`.
+  4. Add a repeatable method that puts the installer on the server. Claude must show the options first.
+- **Acceptance:**
+  - [ ] The employee download gives the new installer after a server restart and after a new deployment.
+  - [ ] The installed `config.toml` shows the server address and no `ca_bundle`.
+
+### Phase D: other PCs
+
+#### FIELD-10 · Install on a clean Windows 11 PC
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** A developer PC has files that a client PC does not have. This also completes REL-1 and check M19.
+- **Tasks:**
+  1. Use a Test PC with a standard user account, not an administrator.
+  2. Do DEMO-8 and DEMO-9 against the server.
+  3. Record each Windows or antivirus warning.
+  4. Restart the PC.
+- **Acceptance:**
+  - [ ] Installation needs no administrator password and no Python.
+  - [ ] No command window shows.
+  - [ ] The tray icon shows after the restart.
+  - [ ] Monitoring continues with no new approval.
+
+#### FIELD-11 · Check the data from the Test PC
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** Screen size, scale and number of screens are different on each PC.
+- **Tasks:**
+  1. Do DEMO-10, DEMO-11 and DEMO-14 on the Test PC.
+  2. Repeat the screenshot check at 150% or 200% scale.
+  3. Repeat it with two screens.
+- **Acceptance:**
+  - [ ] Times agree with your clock to within 1 minute.
+  - [ ] The screenshot shows the full primary screen and is not cut.
+  - [ ] Screenshots upload to S3.
+  - [ ] You know that WinAgent captures the primary screen only.
+
+#### FIELD-12 · Install on Windows 10 (only if the client uses it)
+`P1` · `Validation` · `Todo` · Owner: you
+- **Why:** The product was tested on Windows 11 only.
+- **Tasks:**
+  1. Do FIELD-10 and FIELD-11 on a Windows 10 64-bit PC.
+- **Acceptance:**
+  - [ ] All acceptance lines pass.
+  - [ ] If the client uses 32-bit Windows, you tell the client that it is not supported.
+
+#### FIELD-13 · Use two PCs and two employees
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** Only one setup window can be open for each organization. An employee can see the pending PCs of other employees (A16).
+- **Tasks:**
+  1. Set up the first employee. Then set up the second employee.
+  2. Give the two PCs different Windows names.
+  3. Revoke one PC. Then check the other PC.
+- **Acceptance:**
+  - [ ] Each PC shows for the correct employee only.
+  - [ ] Each employee sees only their own data.
+  - [ ] The revoke does not stop the other PC.
+  - [ ] You set up the PCs one at a time, with a written procedure.
+
+#### FIELD-14 · Check the client network
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** A company proxy, a firewall or TLS inspection can stop WinAgent. WinAgent does not use the Windows certificate store.
+- **Tasks:**
+  1. Ask the client to open the server, the S3 address and `cdnjs.cloudflare.com`.
+  2. Install on one Test PC in the client network, or in a network with the same rules.
+  3. If WinAgent cannot connect, read `%LOCALAPPDATA%\WinAgent\logs\agent.log`.
+- **Acceptance:**
+  - [ ] The PC connects, sends activity and uploads a screenshot.
+  - [ ] If a certificate or proxy error shows, you have a ticket and a solution before the demo.
+
+#### FIELD-15 · Check recovery on the Test PC
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** Laptops sleep and networks change.
+- **Tasks:**
+  1. Put the PC to sleep for 30 minutes.
+  2. Change from Wi-Fi to a phone hotspot.
+  3. Disconnect the network for 10 minutes.
+  4. Sign out and sign in with a second Windows user.
+- **Acceptance:**
+  - [ ] Activity continues with no double records.
+  - [ ] WinAgent needs no new installation.
+  - [ ] Data of the second Windows user does not show for the employee.
+
+#### FIELD-16 · Run one full working day
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** Some defects show only after hours.
+- **Tasks:**
+  1. Use one Test PC for 8 hours or more.
+  2. Run `agent\scripts\measure_usage.py`, or record processor and memory use from Task Manager.
+- **Acceptance:**
+  - [ ] WinAgent does not stop.
+  - [ ] Memory stays less than 150 MB.
+  - [ ] The dashboard totals are correct.
+  - [ ] You know that monitoring stops after 480 minutes until the Admin starts it again.
+
+### Phase E: release for the demo
+
+#### FIELD-17 · Review security and privacy
+`P0` · `Validation` · `Todo` · Owner: Claude, you approve
+- **Why:** The server is on the public internet.
+- **Tasks:**
+  1. Run the security review, the backend permission review and the agent review.
+  2. Do DEMO-13 on the server.
+- **Acceptance:**
+  - [ ] No review shows a blocker.
+  - [ ] No person can see data of another organization.
+
+#### FIELD-18 · Write the install and support sheet
+`P1` · `Docs` · `Todo` · Owner: Claude
+- **Why:** You must solve a problem while the client waits.
+- **Tasks:**
+  1. Write one page: install, approve, start, check, uninstall, and the log location.
+  2. Include the common errors and their solutions.
+  3. Put it in `agent/README.md`.
+- **Acceptance:**
+  - [ ] A person who does not know the product installs it with this page only.
+  - [ ] Uninstall removes the start-up entry.
+
+#### FIELD-19 · Do a full practice demo and freeze the version
+`P0` · `Validation` · `Todo` · Owner: you
+- **Why:** A change after the test can break the demo.
+- **Tasks:**
+  1. Do the full demo two times from an empty organization, with a timer.
+  2. Tag the tested version in Git. Keep the installer file.
+  3. Prepare a recorded video or screenshots as a backup.
+  4. Do not deploy a change after this ticket.
+- **Acceptance:**
+  - [ ] The two practice demos pass with no workaround.
+  - [ ] You have a backup network (phone hotspot).
+  - [ ] You tell the client the limits in DEMO-16.
 
 ---
 

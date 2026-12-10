@@ -63,6 +63,10 @@ class AppMonitor:
         lowered = title.lower()
         return any(keyword in lowered for keyword in self._title_keywords)
 
+    def set_interval(self, sample_interval_seconds: int) -> None:
+        """Each sample claims this much time, so it must be the same as the time between samples."""
+        self._interval = sample_interval_seconds
+
     def set_excluded(self, apps: frozenset[str]) -> None:
         """Called on each policy refresh so the server's exclusion list takes effect."""
         self._excluded = frozenset(name.lower() for name in apps)
