@@ -1,0 +1,25 @@
+{% load analytics_extras %}
+{# Gaps in the records inside monitoring hours (analytics/no_data.py). #}
+{% if no_data.counted %}
+  {% if not no_data.checked %}
+    <p class="muted">There is no monitoring time to check in these dates.</p>
+  {% elif not no_data.periods %}
+    <p class="muted">No gaps of 5 minutes or more in monitoring hours.</p>
+  {% else %}
+    <p><strong>{{ no_data.seconds|duration }}</strong> with no data in monitoring hours.</p>
+    <p class="muted">The PC may have been asleep or shut down, monitoring may not have been running, or the records may not be uploaded yet. Gaps under 5 minutes are not counted, and this time is not part of active or idle time.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <tr><th scope="col">Date</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Length</th></tr>
+        {% for period in no_data.periods %}
+          <tr><td data-label="Date">{{ period.day|date:"j M" }}</td><td data-label="From">{{ period.start }}</td><td data-label="To">{{ period.end }}</td><td data-label="Length">{{ period.seconds|duration }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% if no_data.total_periods > no_data.periods|length %}<p class="muted">Showing the latest {{ no_data.periods|length }} of {{ no_data.total_periods }} periods.</p>{% endif %}
+  {% endif %}
+  {% if no_data.counted_from %}<p class="muted">Counted from {{ no_data.counted_from|date:"j M Y" }}, when the first PC was connected.</p>{% endif %}
+  {% if no_data.shortened %}<p class="muted">Only the latest {{ no_data.max_days }} days of this range are counted here.</p>{% endif %}
+{% else %}
+  <p class="muted">Not counted: no PC has been connected, or monitoring is turned off.</p>
+{% endif %}

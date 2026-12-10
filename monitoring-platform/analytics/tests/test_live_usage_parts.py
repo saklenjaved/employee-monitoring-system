@@ -29,10 +29,14 @@ class LivePartTests(TestCase):
 
     def test_admin_view_of_one_person(self):
         url = reverse("dashboard_employee", args=[self.employee.pk])
-        self.assertEqual(self.parts(self.admin, url), {"live-stats", "live-split", "live-active"})
+        self.assertEqual(self.parts(self.admin, url), {
+            "live-stats", "live-split", "live-active", "live-no-data", "live-timeline",
+            "live-count-screenshots", "live-count-timeline", "live-count-attendance",
+            "panel-screenshots", "panel-attendance", "panel-apps",
+        })
 
     def test_the_employees_own_dashboard(self):
-        self.assertEqual(self.parts(self.employee, reverse("dashboard_me")), {"live-stats", "live-apps", "live-websites"})
+        self.assertEqual(self.parts(self.employee, reverse("dashboard_me")), {"live-stats", "live-apps", "live-websites", "live-no-data"})
 
     def test_a_team_page(self):
         url = reverse("dashboard_team", args=[self.team.pk])

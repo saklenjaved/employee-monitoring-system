@@ -176,6 +176,36 @@
 
 ## Log
 
+### AL-20261210-31 · UX-366, UX-367: reviews of "No data" and the refresh
+- **Date:** 2026-12-10
+- **Who:** the `backend-permission-reviewer` and `ui-consistency-auditor` agents (reviews), Claude (fixes), on the owner's request.
+- **Type:** Fix, Review
+- **Ticket:** UX-366, UX-367
+- **Review result:** no Blocker; no tenant, role or privacy problem. Two Majors, both fixed.
+- **What:** the person page's Screenshots, Timeline, Attendance, Applications and Websites tabs and tab counts now refresh with the rest, and the timeline filter stays applied. The "No data" card says when there was nothing to check, when there are no gaps, and from which date it counts.
+- **Verification:** full backend suite 2664 pass. In the running app on a throwaway copy, a refresh happened with no errors and the filter held.
+- **Left open:** UX-368 and UX-369 (also applies to focus on screenshot links); the absence between deactivation and rejoining counts as "No data", as does time before monitoring was started; the Admin view of a person still gives a 500 for the date 9999-12-31 (older than UX-365); one 30-day "No data" calculation took about 0.8 s and reruns on each refresh. Dark mode and keyboard were not checked; `ui-ux-auditor` was not run.
+
+### AL-20261210-30 · UX-365: five bugs found by the adversarial tester, fixed
+- **Date:** 2026-12-10
+- **Who:** the `adversarial-tester` agent (tests), Claude (fixes), on the owner's request.
+- **Type:** Fix, Verification
+- **Ticket:** UX-365
+- **What was wrong:** overnight hours used the start day's weekday; a gap over midnight (IST) was cut in two before the 5-minute rule; a range ending in the future showed 0; the first or last calendar date gave a 500 on My dashboard; a daylight saving night was measured by the clock.
+- **What:** all fixed in `analytics/no_data.py`. A period that ends on a later day now says which day.
+- **Verification:** full backend suite 2661 pass, 24 of them new in `analytics/tests/test_no_data_adversarial.py` and 1 in `test_no_data.py`; commit gate passes.
+- **Left as is:** changed hours apply to past days; turning monitoring off hides past gaps; the days between revoking one PC and connecting another count as "No data". Page speed over 31 days was not measured.
+
+### AL-20261210-29 · UX-365: "No data" time for the Admin and the employee
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request (option 1).
+- **Type:** Feature, Verification
+- **Ticket:** UX-365
+- **What:** `analytics/no_data.py` works out gaps between activity and application samples inside the monitoring hours. Shown on `analytics/employee.html` (both views). No agent, contract or data model change.
+- **Choices made:** gaps under 5 minutes are ignored; counting starts when the first PC was connected; the newest 3 minutes (at default intervals) are not judged; at most 31 days are counted and 20 periods listed. Today's monitoring hours are applied to past days too.
+- **Verification:** full backend suite passes. In the running app on a throwaway copy of the demo database, one PC showed two periods of 47 and 43 minutes; 375 px has no sideways scrolling.
+- **Review:** checked inline (tenant scope, roles, 375 px). No reviewer or auditor agents were run; dark mode and keyboard were not checked.
+
 ### AL-20261210-28 · UX-363: `runserver` sends the scripts with DEBUG off
 - **Date:** 2026-12-10
 - **Who:** Claude, after the owner saw no graph or table.

@@ -211,9 +211,9 @@
 
   <nav class="tabs" role="tablist" aria-label="Monitoring sections">
     <button class="preset" role="tab" type="button" data-tab="overview" id="tab-overview" aria-controls="panel-overview">Overview</button>
-    <button class="preset" role="tab" type="button" data-tab="screenshots" id="tab-screenshots" aria-controls="panel-screenshots">Screenshots <span class="tab-count">{{ screenshot_total }}</span></button>
-    <button class="preset" role="tab" type="button" data-tab="timeline" id="tab-timeline" aria-controls="panel-timeline">Timeline <span class="tab-count">{{ timeline|length }}</span></button>
-    <button class="preset" role="tab" type="button" data-tab="attendance" id="tab-attendance" aria-controls="panel-attendance">Attendance <span class="tab-count">{{ attendance|length }}</span></button>
+    <button class="preset" role="tab" type="button" data-tab="screenshots" id="tab-screenshots" aria-controls="panel-screenshots">Screenshots <span class="tab-count" id="live-count-screenshots" data-live>{{ screenshot_total }}</span></button>
+    <button class="preset" role="tab" type="button" data-tab="timeline" id="tab-timeline" aria-controls="panel-timeline">Timeline <span class="tab-count" id="live-count-timeline" data-live>{{ timeline|length }}</span></button>
+    <button class="preset" role="tab" type="button" data-tab="attendance" id="tab-attendance" aria-controls="panel-attendance">Attendance <span class="tab-count" id="live-count-attendance" data-live>{{ attendance|length }}</span></button>
     <button class="preset" role="tab" type="button" data-tab="apps" id="tab-apps" aria-controls="panel-apps">Apps &amp; Websites</button>
   </nav>
 
@@ -253,6 +253,13 @@
     </div>
 
     <div class="emp-card ov-full">
+      <h2>No data (times in {{ zone_label }})</h2>
+      <div id="live-no-data" data-live>
+        {% include "analytics/_no_data.html" %}
+      </div>
+    </div>
+
+    <div class="emp-card ov-full">
       <h2>Application time per day</h2>
       {% url 'trend_employee' employee.pk as trend_url %}
       {% include "analytics/_trend.html" with url=trend_url|add:"?"|add:request.GET.urlencode %}
@@ -277,7 +284,7 @@
 
   </div>
 
-  <div role="tabpanel" id="panel-screenshots" data-panel="screenshots" aria-labelledby="tab-screenshots" class="emp-card" hidden>
+  <div role="tabpanel" id="panel-screenshots" data-panel="screenshots" aria-labelledby="tab-screenshots" class="emp-card" data-live hidden>
     <div class="toolrow">
       <h2>Screenshots</h2>
       <p class="muted" style="margin:0">{% if screenshot_total > screenshots|length %}Showing the latest {{ screenshots|length }} of {{ screenshot_total }}.{% else %}{{ screenshot_total }} in these dates.{% endif %}</p>
@@ -309,7 +316,7 @@
       <input type="search" id="timeline-filter" placeholder="Filter by application" aria-label="Filter timeline by application">
     </div>
     <p class="muted">Application changes, newest first, in {{ zone_label }}. Up to 200 shown.</p>
-    <div class="table-wrap">
+    <div class="table-wrap" id="live-timeline" data-live>
       <table class="chart-table" id="timeline-list">
         <tr><th scope="col">Time</th><th scope="col">Application</th><th scope="col">Length</th><th scope="col">State</th></tr>
         {% for row in timeline %}
@@ -326,7 +333,7 @@
     </div>
   </div>
 
-  <div role="tabpanel" id="panel-attendance" data-panel="attendance" aria-labelledby="tab-attendance" class="emp-card" hidden>
+  <div role="tabpanel" id="panel-attendance" data-panel="attendance" aria-labelledby="tab-attendance" class="emp-card" data-live hidden>
     <h2>Attendance</h2>
     <p class="muted">First and last activity each day, from monitoring data in {{ zone_label }}. Not an HR attendance record.</p>
     <div class="table-scroll">
@@ -345,7 +352,7 @@
     </div>
   </div>
 
-  <div role="tabpanel" id="panel-apps" data-panel="apps" aria-labelledby="tab-apps" class="pair" hidden>
+  <div role="tabpanel" id="panel-apps" data-panel="apps" aria-labelledby="tab-apps" class="pair" data-live hidden>
     <div class="emp-card">
       <h2>Applications</h2>
       {% include "analytics/_items.html" with items=report.apps empty="No applications recorded." %}
@@ -390,6 +397,8 @@
 
     var filter = document.getElementById('timeline-filter');
     if (filter) {
+      // A refresh brings new rows, which the filter has to hide again.
+      document.addEventListener('usage:refreshed', function () { filter.dispatchEvent(new Event('input')); });
       filter.addEventListener('input', function () {
         var text = filter.value.trim().toLowerCase();
         root.querySelectorAll('#timeline-list tr[data-app]').forEach(function (item) {

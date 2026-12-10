@@ -127,6 +127,7 @@
           if (!next) throw new Error("missing " + part.id);
           if (part.innerHTML !== next.innerHTML) part.innerHTML = next.innerHTML;
         });
+        document.dispatchEvent(new CustomEvent("usage:refreshed"));
         showStaleNote(parts[0], false);
       })
       .catch(function () { showStaleNote(parts[0], true); });

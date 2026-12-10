@@ -367,6 +367,7 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Website tracking | Stub 🔒 | agent `website_monitor` | Needs a browser decision (Chrome extension is a later phase). | DEC-03 |
 | Screenshots capture and upload | Built | agent `screenshots/`, `screenshots` app | Blur is a placeholder. | DEC-05 |
 | Usage summaries | Partial | `build_summaries` | On a developer computer `manage.py runserver` runs it every 15 s. A real server needs a scheduled run. | X10 |
+| No data time | Built | `analytics/no_data.py`: gaps of 5 minutes or more inside monitoring hours, on a person's page and the employee's dashboard | Cannot tell sleep, shutdown, a stopped agent or records not yet uploaded apart. | UX-365 |
 | Organization dashboard | Built | `/dashboard/organization/` | The attention badge and tile count the rows of "Needs attention". The "not signed in" figure is still wrong (A23). Times are labelled IST. PCs waiting for a monitoring start have their own row and a link on the "Monitoring active" tile. Starts not confirmed in time have their own row. | A23, X2 |
 | Team dashboards (Manager) | Built | `/dashboard/teams/`, `/dashboard/teams/<pk>/` | No live roster. | M3, M4, M5 |
 | Employee monitoring page | Partial | `/dashboard/employees/<pk>/` | Not in the nav; Admins reach it from People and the dashboard, Managers from their team page. It shows the person's own monitoring state (the same as People) and their account state. Profile button for Admins only. | A24 |

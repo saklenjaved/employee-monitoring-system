@@ -25,6 +25,7 @@ from screenshots.services import can_view_screenshots, visible_screenshots
 from workforce.services import invited_employees, is_pending_activation, visible_employees, visible_teams
 
 from .forms import DateRangeForm
+from .no_data import no_data
 from .summaries import totals_freshness
 from .services import (
     MONITORING_GROUPS,
@@ -122,6 +123,8 @@ def my_dashboard(request):
         return {
             "employee": user,
             "report": usage_for(user, user, start, end),
+            "no_data": no_data(user, start, end),
+            **zone_context(user.organization),
             "own": True,
             "connection": connection,
             "sync": sync,
@@ -180,6 +183,7 @@ def employee_dashboard(request, pk):
         return {
             "employee": employee,
             "report": usage_for(request.user, employee, start, end),
+            "no_data": no_data(employee, start, end),
             "own": False,
             "live": employee_live(employee),
             "monitoring_window": _monitoring_window(request.user.organization),

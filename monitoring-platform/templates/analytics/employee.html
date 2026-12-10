@@ -100,6 +100,13 @@
 </div>
 
 <div class="card">
+  <div class="section-title"><h2>No data (times in {{ zone_label }})</h2></div>
+  <div id="live-no-data" data-live>
+    {% include "analytics/_no_data.html" %}
+  </div>
+</div>
+
+<div class="card">
   <div class="section-title"><h2>Application time per day</h2></div>
   {% if own %}{% url 'trend_me' as trend_url %}{% else %}{% url 'trend_employee' employee.pk as trend_url %}{% endif %}
   {% include "analytics/_trend.html" with url=trend_url|add:"?"|add:request.GET.urlencode %}
