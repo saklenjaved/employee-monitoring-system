@@ -1417,6 +1417,7 @@ Written by the `ui-ux-auditor` and `ui-consistency-auditor` agents, one line per
     - [ ] The message does not claim a cause the server cannot know, and uses no developer terms (no port, address or setting name).
     - [ ] It is not shown before a download, while a PC waits for approval, or after the PC is approved.
     - [ ] It appears on the self-refreshing card without a page reload and is announced to screen readers once, not on every refresh.
+- [x] **UX-362** `P1` `S` **Done (AL-20261210-25).** Admin dashboard, People table: show each person's active time (hours, minutes, seconds) beside application time. *Why:* the Admin saw only the active share in percent, not the working time (owner, 2026-12-10).
 - [x] **UX-338** `P1` `M` **Done (AL-20261210-04, -05, -08).** Admin dashboard: show up-to-date activity time. *Why:* the totals came only from `build_summaries`; when it was not running the dashboard showed old or no time, with nothing saying so, and times over an hour hid the seconds (owner, 2026-12-10). *Rule:* ui-ux-standard §0.3 (one definition per figure), §3 (feedback).
   - **Acceptance:**
     - [x] Activity times show hours, minutes and seconds (for example `2h 05m 09s`), the same on every page.

@@ -13,7 +13,7 @@ from accounts.tests.factories import make_user
 from analytics.tests.helpers import make_device
 from analytics.tests.test_dashboards import RANGE, DashboardTestCase
 
-COLUMN_COUNT = 7
+COLUMN_COUNT = 8
 OWN_NAMES = ("Erin One", "Eli Two", "Eve Three", "Ed Four")
 
 

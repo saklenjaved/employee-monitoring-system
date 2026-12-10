@@ -19,7 +19,7 @@ from analytics.tests.helpers import make_device
 from analytics.tests.test_dashboards import RANGE, DashboardTestCase
 
 # Hand-written from the screen: the name cell is the row's heading, the other six need a label.
-LABELS = [None, "Status", "Current window", "Last seen", "Application time", "Productive", "Activity"]
+LABELS = [None, "Status", "Current window", "Last seen", "Application time", "Active time", "Productive", "Activity"]
 HEADERS = ["Person"] + LABELS[1:]
 
 
@@ -164,7 +164,7 @@ class StackedRowLabelTests(LayoutTestCase):
             rows = EmployeesTable(html).body
             self.assertEqual(len(rows), 1)
             (attrs, _), = rows[0]
-            self.assertEqual(attrs.get("colspan"), "7")
+            self.assertEqual(attrs.get("colspan"), "8")
             self.assertNotIn("data-label", attrs)
 
 
@@ -209,7 +209,7 @@ class NarrowBoxStyleTests(LayoutTestCase):
 class AcceptanceFailureTests(LayoutTestCase):
     def empty_row(self, **query):
         html = self.html(**query)
-        return re.search(r'<td colspan="7"[^>]*>(.*?)</td>', html, re.S).group(1)
+        return re.search(r'<td colspan="8"[^>]*>(.*?)</td>', html, re.S).group(1)
 
     def test_an_empty_group_does_not_claim_there_are_no_employees(self):
         # Nobody has a PC here, so no one is being monitored or paused.

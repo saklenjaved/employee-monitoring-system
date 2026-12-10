@@ -176,6 +176,16 @@
 
 ## Log
 
+### AL-20261210-25 · UX-362: active time on the Admin dashboard
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Feature, Diagnosis
+- **Ticket:** UX-362
+- **Why:** the owner could not see working time on the Admin dashboard.
+- **What:** two causes. The People table had no active time column, so one was added. The totals had not been built since 11:18 UTC because the server ran with `manage.py runserver` alone; `build_summaries` was run once on the local demo database (2 employee-days).
+- **Verification:** full backend suite 2606 pass, including `test_dashboard_active_time.py`. Running app on a throwaway database: no sideways scroll at 1440, 1280 and 375 px. Review agents not run.
+- **Follow-ups:** run the server with `start_local.ps1`, which builds the totals every 15 seconds.
+
 ### AL-20261210-24 · UX-341: old totals are a "Needs attention" row
 - **Date:** 2026-12-10
 - **Who:** Owner decision, built by Claude.

@@ -113,7 +113,7 @@ class StatusWordsTests(LayoutTestCase):
         self.add_every_pc_state()
         invite(self.e4, self.org_a)
         for row in EmployeesTable(self.html()).body:
-            self.assertEqual(len(row), 7)
+            self.assertEqual(len(row), 8)
             self.assertEqual([a.get("data-label") for a, _ in row].count("Status"), 1)
 
     def test_old_column_words_are_gone_from_the_whole_page(self):
