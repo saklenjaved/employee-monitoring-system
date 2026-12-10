@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}This form could not be sent{% endblock %}
+{% block content %}
+{% include "includes/_error_card.html" with heading="This form could not be sent" reason="The page was open too long, or you signed in or out in another tab. Go back, reload the page and try again." %}
+{% endblock %}

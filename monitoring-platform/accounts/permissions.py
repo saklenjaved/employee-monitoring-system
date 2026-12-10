@@ -8,6 +8,8 @@ from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
 from django.shortcuts import resolve_url
 
+from . import signout
+
 
 def sign_in_redirect(request):
     """Send the visitor to the sign-in page.
@@ -56,6 +58,7 @@ def role_required(*roles):
                 return sign_in_redirect(request)
             if user.organization_id and not user.organization.is_active:
                 logout(request)
+                signout.remember(request, signout.ORGANIZATION)
                 return sign_in_redirect(request)
             if roles and user.role not in roles:
                 raise PermissionDenied

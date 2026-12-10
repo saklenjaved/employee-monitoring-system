@@ -1,0 +1,9 @@
+{# The 403 and 404 pages. Use: {% include "includes/_error_card.html" with heading="..." reason="..." %}. Never pass the address or exception text. #}
+<div class="card">
+  <h1>{{ heading }}</h1>
+  <p>{{ reason }}</p>
+  <div class="actions">
+    {% if user.is_authenticated %}<a class="button" href="{% url 'dashboard' %}">Go to your dashboard</a>
+    {% else %}<a class="button" href="{% url 'login' %}">Go to sign in</a>{% endif %}
+  </div>
+</div>

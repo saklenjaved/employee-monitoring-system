@@ -179,7 +179,7 @@ One Django project and one deployable application. The apps are **not** microser
 | Manager | Assigned teams only. Screenshots if `managers_can_view` is set; download only with `managers_can_download`. | `/dashboard/teams/` |
 | Employee | Own usage, attendance and timeline. Never screenshots. | `/dashboard/me/` |
 
-The landing pages come from `HOME_BY_ROLE` in `analytics/dashboards.py`. Access is enforced by `accounts/permissions.py: role_required` and the scoped querysets in `workforce/services.py`. The sidebar in `templates/base.html` is cosmetic only. A denied request returns 403 or 404, never the data.
+The landing pages come from `HOME_BY_ROLE` in `analytics/dashboards.py`. Access is enforced by `accounts/permissions.py: role_required` and the scoped querysets in `workforce/services.py`. The sidebar in `templates/base.html` is cosmetic only. A denied request returns 403 or 404, never the data. The web shows both on a product-styled page (`templates/403.html`, `404.html`, `403_csrf.html`) that never prints the address or exception text.
 
 ### 3.3 Multi-organization data design (TAD 5)
 
@@ -345,7 +345,7 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Feature | Status | Where | Notes | Todo |
 |---|---|---|---|---|
 | Activation by 8-digit code | Built | `/activate/` | Valid 24 h, locks after 5 tries. Only the inviter can resend. | E1 |
-| Login, rate limit, password reset | Built | `/login/`, `/password-reset/` | 10 failures per email or 30 per IP in 15 min. Reset link valid 72 h. Pending accounts silently get no reset email. No link to `/activate/`. | E1, X5 |
+| Login, rate limit, password reset | Built | `/login/`, `/password-reset/` | 10 failures per email or 30 per IP in 15 min. Reset link valid 72 h. Pending accounts silently get no reset email. No link to `/activate/`. After a forced sign-out the page says why (organization deactivated, access ended, signed out); a session that only expired shows nothing. | E1 |
 | Profile and password change | Built | `/account/`, `/account/password/` | Only the name can be edited (audited). | — |
 | Departments | Partial | `/workforce/departments/` | No rename or delete. | A10 |
 | Teams and manager assignment | Partial | `/workforce/teams/` | The only place to give a Manager teams. No delete or counts. | A8, A10 |

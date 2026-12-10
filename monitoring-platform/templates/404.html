@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+{% include "includes/_error_card.html" with heading="Page not found" reason="The link may be wrong, the item may be gone, or your account may not be able to see it." %}
+{% endblock %}

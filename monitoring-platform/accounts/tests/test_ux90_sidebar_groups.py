@@ -105,7 +105,7 @@ class RulesPageReachesUnclassified(TestCase):
             for name in ("rule_list", "unclassified_list"):
                 response = self.client.get(reverse(name))
                 self.assertEqual(response.status_code, 403, (user.role, name))
-                self.assertNotIn("sub-nav", response.content.decode())
+                self.assertNotIn('<nav class="sub-nav"', response.content.decode())
 
 
 class OtherRolesKeepTheirSidebar(TestCase):

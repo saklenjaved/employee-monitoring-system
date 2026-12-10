@@ -176,6 +176,46 @@
 
 ## Log
 
+### AL-20261211-05 · X4, X5: reviews run, a lost sign-out message fixed, committed
+- **Date:** 2026-12-11
+- **Who:** saklen asked to run the reviewers and commit.
+- **Type:** Fix
+- **Ticket:** X4, X5, UX-399
+- **Why:** the UX audit lost the sign-out message when dashboard refreshes arrived together: the late request deleted the new session cookie.
+- **What:** `accounts/signout.py` keeps the reason in its own signed cookie. This closes the limit noted in the two earlier entries.
+- **Verification:** accounts tests 309 pass, including a late request that carries the old session. Permission reviewer: no Blocker or Major. The fix was not tried again in a browser. The pre-commit gate ran with the commit.
+- **Follow-ups:** UX-381, UX-382, UX-398, UX-400, UX-401 (all P2, open).
+
+### AL-20261211-01 · X4, X5: acceptance check in the running app, all lines passed
+- **Date:** 2026-12-11
+- **Who:** saklen asked for the acceptance-verifier.
+- **Type:** Verification
+- **Ticket:** X4, X5
+- **Why:** to check each Acceptance line in the running app.
+- **What:** no code changed. Run on a freshly seeded demo database in a scratch folder, with DEBUG off.
+- **Verification:** all six lines passed, including all three sign-out messages and a session that expired with time. Not covered by this run: 375 px and dark theme.
+- **Follow-ups:** none. The overlapping-requests limit in the earlier test entry still applies.
+
+### AL-20261210-48 · X4, X5: adversarial tests, no bugs found
+- **Date:** 2026-12-10
+- **Who:** saklen asked for the adversarial-tester.
+- **Type:** Test
+- **Ticket:** X4, X5
+- **Why:** to try to break the error pages and the sign-out messages.
+- **What:** 18 tests in `accounts/tests/test_x4_x5_adversarial.py`. No product code changed.
+- **Verification:** the tester reports the full backend suite passing (2827 tests). Not run: agent suite, commit coverage gate, real-browser check by the tester.
+- **Follow-ups:** none. Known limit, not fixed: if two requests are in flight when a session ends, the second can drop the new cookie, and `/login/` then shows no message.
+
+### AL-20261210-47 · X4, X5: product error pages and a reason after a forced sign-out
+- **Date:** 2026-12-10
+- **Who:** saklen asked; Claude did the work.
+- **Type:** Feature
+- **Ticket:** X4, X5
+- **Why:** 403 and 404 were Django's plain pages, and people were signed out with no explanation.
+- **What:** `templates/403.html`, `404.html`, `403_csrf.html` with `includes/_error_card.html`. `accounts/signout.py` keeps the reason in the browser's new session; the middleware and `role_required` set it; `/login/` shows it once. Fixed a crash found by the tests: `base.html` failed on an unknown address for a signed-in user. Two UX-90 tests updated because the 403 page now uses the shared layout.
+- **Verification:** new tests in `accounts/tests/test_x4_x5_errors_and_signout.py`; accounts tests 288 pass; the four changed Python files in `accounts` had 100% line and branch coverage before the review fixes. The permission reviewer found one Major (a background request could use up the sign-out message) and two Minors; all three fixed. The full suite was not rerun after those fixes. Full backend suite: 5 failures left, all in the uncommitted `organizations/tests/test_sa_onboarding_attacks.py` from other work in the same tree. Checked in the running app: 403, 404, sign-out message after turning an account off, 375 px, both themes. Not run: agent suite, UI auditor agents, keyboard-only pass.
+- **Follow-ups:** None. Not committed.
+
 ### AL-20261210-46 · Reviews of UX-370 to UX-372 and UX-380, UX-373 fixed, committed
 - **Date:** 2026-12-10
 - **Who:** the `backend-permission-reviewer`, `agent-reviewer` and `ui-consistency-auditor` agents, Claude, on the owner's request.

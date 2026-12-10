@@ -3,6 +3,7 @@
 {% block content %}
 <div class="card">
   <h1>Sign in</h1>
+  {% if signed_out_message %}<p class="notice" role="status">{{ signed_out_message }}</p>{% endif %}
   <p class="muted">Sign in with the work email your administrator gave you.</p>
   <form method="post" id="login-form" data-password-toggle data-busy-text="Signing in…">
     {% csrf_token %}

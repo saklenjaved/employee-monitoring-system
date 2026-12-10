@@ -10,7 +10,7 @@ from django.shortcuts import redirect, render
 
 from .permissions import role_required
 
-from . import services
+from . import services, signout
 from .forms import ActivationForm, OrganizationLoginForm, ProfileForm
 from .ratelimit import client_ip, hit, key_for, too_many
 
@@ -85,6 +85,13 @@ class LimitedLoginView(auth_views.LoginView):
     authentication_form = OrganizationLoginForm
     redirect_authenticated_user = True
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # A script or image that follows a redirect to this page must not use up the message unseen.
+        if self.request.method == "GET" and self.request.headers.get("Sec-Fetch-Dest", "document") == "document":
+            context["signed_out_message"] = signout.take_message(self.request)
+        return context
+
     def _keys(self, request):
         email = request.POST.get("username", "")
         return key_for("login-fail-email", email), f"login-fail-ip:{client_ip(request)}"
@@ -104,6 +111,7 @@ class LimitedLoginView(auth_views.LoginView):
         return super().form_invalid(form)
 
     def form_valid(self, form):
+        signout.forget(self.request)
         cache.delete(self._keys(self.request)[0])
         return super().form_valid(form)
 

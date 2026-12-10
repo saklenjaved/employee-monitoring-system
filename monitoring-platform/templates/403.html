@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}You cannot open this page{% endblock %}
+{% block content %}
+{% include "includes/_error_card.html" with heading="You cannot open this page" reason="Your account does not have permission for this page or action. If you need it, contact your administrator." %}
+{% endblock %}

@@ -104,7 +104,7 @@ class OtherViewersGetNoTabsOrSidebar(TestCase):
         for name in ("rule_list", "unclassified_list"):
             response = self.client.get(reverse(name))
             self.assertEqual(response.status_code, 302, name)
-            self.assertNotIn("sub-nav", response.content.decode())
+            self.assertNotIn('<nav class="sub-nav"', response.content.decode())
 
     def test_manager_employee_super_admin_get_403_without_tabs_or_admin_sidebar(self):
         users = (make_user("m@ux90v.test", Role.MANAGER, self.org),
@@ -113,7 +113,9 @@ class OtherViewersGetNoTabsOrSidebar(TestCase):
             self.client.force_login(user)
             for name in ("rule_list", "unclassified_list"):
                 body = self.client.get(reverse(name)).content.decode()
-                self.assertNotIn("sub-nav", body)
+                # The 403 page uses the shared layout (X4); its style block names features in comments.
+                body = re.sub(r"<style>.*?</style>", "", body, flags=re.S)
+                self.assertNotIn('<nav class="sub-nav"', body)
                 self.assertNotIn("Unclassified", body)
                 self.assertNotIn("Monitoring settings", body)
 
@@ -138,7 +140,7 @@ class OtherViewersGetNoTabsOrSidebar(TestCase):
         for name in ("rule_list", "unclassified_list"):
             response = self.client.get(reverse(name))
             self.assertEqual(response.status_code, 302, name)
-            self.assertNotIn("sub-nav", response.content.decode())
+            self.assertNotIn('<nav class="sub-nav"', response.content.decode())
             self.client.force_login(admin)
 
     def test_other_organizations_rule_is_404_on_rule_change_with_admin_sidebar_not_leaking_name(self):
