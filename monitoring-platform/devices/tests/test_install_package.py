@@ -3,6 +3,7 @@ import re
 import tempfile
 from datetime import timedelta
 from pathlib import Path
+from unittest import mock
 
 from django.core.cache import cache
 from django.core.signals import request_finished
@@ -155,6 +156,44 @@ class InstallPackageTests(TestCase):
         with self.with_installer(), override_settings(AGENT_BASE_URL="https://agents.example.test/api/agent/v1"):
             self.download()
         self.assertTrue(AuditLog.objects.filter(action="setup.install_package_downloaded", actor=self.emp).exists())
+
+    def test_a_refused_download_opens_no_window_and_blocks_nobody(self):
+        good = {"AGENT_BASE_URL": "https://agents.example.test/api/agent/v1",
+                "AGENT_INSTALLER_PATH": str(self.installer), "DEV_MODE": False}
+        refused = [
+            ("no consent", good, {"consent": None}),
+            ("wrong consent value", good, {"consent": "no"}),
+            ("no installer", {**good, "AGENT_INSTALLER_PATH": str(self.installer) + ".missing"}, {}),
+            ("http dashboard", good, {"secure": False}),
+            ("http agent address", {**good, "AGENT_BASE_URL": "http://agents.example.test/api/agent/v1"}, {}),
+        ]
+        for name, settings_values, request_values in refused:
+            with self.subTest(name), override_settings(**settings_values):
+                self.client.force_login(self.emp)
+                self.assertRedirects(self.download(**request_values), reverse("dashboard_me"),
+                                     fetch_redirect_response=False)
+                self.assertEqual(SetupWindow.objects.count(), 0)
+        with override_settings(**good):
+            self.client.force_login(self.other)
+            self.assertEqual(self.download().status_code, 200)
+
+    def test_a_refused_download_does_not_extend_an_open_window(self):
+        window, _ = open_setup_window(self.admin, self.emp)
+        self.client.force_login(self.emp)
+        with self.with_installer():
+            self.download(consent=None)
+        self.assertEqual(SetupWindow.objects.get().expires_at, window.expires_at)
+
+    def test_an_unfinished_setup_blocks_others_for_two_minutes_only(self):
+        with self.with_installer(), override_settings(AGENT_BASE_URL="https://agents.example.test/api/agent/v1"):
+            start = timezone.now()
+            self.client.force_login(self.emp)
+            self.assertEqual(self.download().status_code, 200)
+            self.client.force_login(self.other)
+            with mock.patch("django.utils.timezone.now", return_value=start + timedelta(minutes=1)):
+                self.assertEqual(self.download().status_code, 302)
+            with mock.patch("django.utils.timezone.now", return_value=start + timedelta(minutes=3)):
+                self.assertEqual(self.download().status_code, 200)
 
     def test_the_dashboard_shows_the_download_until_a_pc_is_connected(self):
         self.client.force_login(self.emp)

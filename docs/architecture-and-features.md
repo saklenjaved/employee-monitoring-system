@@ -269,7 +269,7 @@ Decided design (implemented). It replaced the registration code typed by the emp
 
 1. IT installs WinAgent silently, or the employee downloads a **personal installer** from `/dashboard/me/` after ticking consent to install. The installer carries a secret: the **organization enrollment token** (`/ORGTOKEN`) or the employee's personal install token, which today travels in the file name (`WinAgentSetup-<token>.exe`).
 2. The agent has no credential, so it creates a **pairing request** (PC name, OS, agent version; no employee identity) and polls every 15 s. The request expires after **10 min**. There is one open request per PC name.
-3. While a **setup window** is open (Admin "Start Monitoring Setup" or "Send setup link", **30 min**, currently **one per organization**), the employee's dashboard shows **"Approve this PC?"**. The employee enters their **account password** (decided: required) and approves.
+3. While a **setup window** is open (Admin "Start Monitoring Setup" or "Send setup link", **2 min** since UX-361, currently **one per organization**), the employee's dashboard shows **"Approve this PC?"**. The employee enters their **account password** (decided: required) and approves.
 4. The server creates the device under the employee's active membership. The agent polls, receives its credential **once**, and stores it with DPAPI. Credentials expire after `AGENT_CREDENTIAL_DAYS` and are renewed with `POST /devices/credential/renew/`.
 5. Audited: setup started, pairing requested, approved (with PC name), expired, device revoked.
 
@@ -420,7 +420,7 @@ Off until the Admin chooses an **interval, retention and blur** (no defaults on 
 
 | Setting | Value |
 |---|---|
-| `SETUP_WINDOW_MINUTES` | 30 |
+| `SETUP_WINDOW_MINUTES` | 2 |
 | `PAIRING_REQUEST_MINUTES` | 10 |
 | `MONITORING_START_TIMEOUT_SECONDS` | 600 |
 | `MONITORING_APPROVAL_TIMEOUT_SECONDS` | 86400 |
@@ -654,7 +654,7 @@ Handoffs: Super Admin → Admin (email), Admin → Employee (email), Employee �
 | Enrollment token, org token | Organization secret passed to the installer (`/ORGTOKEN`) so a PC may ask to pair |
 | Install token | Per-employee token in the personal installer downloaded from `/dashboard/me/` |
 | Pairing request | A PC with no credential asking to connect. Expires after 10 min |
-| Setup window | 30-min period, opened by the Admin, in which the employee can approve a PC |
+| Setup window | 2-min period, opened by the Admin or by the employee's own download, in which the employee can approve a PC |
 | Monitoring start | The Admin's start that authorizes monitoring for 480 min |
 | Device credential | Bearer token issued once at pairing, stored with DPAPI, renewable |
 | Policy | Organization monitoring and screenshot settings the agent downloads from `/config/` |

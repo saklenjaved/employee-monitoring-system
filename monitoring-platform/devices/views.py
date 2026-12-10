@@ -531,10 +531,8 @@ def install_package(request):
     Each download opens a short approval window (for the one password step) and gets a new token.
     The token is never logged or audited.
     """
-    window = ensure_setup_window(request.user)
-    if window is None:
-        messages.error(request, "Another employee is connecting a PC right now. Try again in a few minutes.")
-        return redirect("dashboard_me")
+    # Every check comes before the window is opened: an open window blocks the other employees,
+    # so a request that gives no file must not open one.
     # The employee must approve the installation first. Nothing is issued without it.
     if request.POST.get("consent") != "yes":
         messages.error(request, "Tick the box to approve installing WinAgent on this PC.")
@@ -550,6 +548,10 @@ def install_package(request):
     api_url = _agent_api_url(request)
     if api_url is None:
         messages.error(request, "The server's https address for agents is not set. Ask your Admin (AGENT_BASE_URL).")
+        return redirect("dashboard_me")
+    window = ensure_setup_window(request.user)
+    if window is None:
+        messages.error(request, "Another employee is connecting a PC right now. Try again in a few minutes.")
         return redirect("dashboard_me")
     token = issue_install_token(window)
     record_event(request.user, "setup.install_package_downloaded", organization=request.user.organization, target=window)

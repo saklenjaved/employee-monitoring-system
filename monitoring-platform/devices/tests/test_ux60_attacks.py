@@ -9,6 +9,7 @@ import secrets
 from datetime import timedelta
 from unittest import mock
 
+from django.conf import settings
 from django.apps import apps
 from django.core import mail
 from django.test import TestCase
@@ -228,13 +229,15 @@ class ResendEdgeTests(TestCase):
         self.client.force_login(self.admin)
         return self.client.post(reverse("monitoring_setup_start", args=[person.pk]), follow=True)
 
-    def test_resend_restarts_the_full_30_minutes_from_the_resend(self):
-        opened = timezone.now() - timedelta(minutes=29)
+    def test_resend_restarts_the_full_window_from_the_resend(self):
+        full = timedelta(minutes=settings.SETUP_WINDOW_MINUTES)
+        almost_over = full - timedelta(minutes=1)
+        opened = timezone.now() - almost_over
         open_setup_window(self.admin, self.emp, now=opened)
-        again = opened + timedelta(minutes=29)
+        again = opened + almost_over
         window, error = open_setup_window(self.admin, self.emp, now=again)
         self.assertIsNone(error)
-        self.assertEqual(SetupWindow.objects.get().expires_at, again + timedelta(minutes=30))
+        self.assertEqual(SetupWindow.objects.get().expires_at, again + full)
         self.assertEqual(window.opened_at, opened)
 
     def test_resend_does_not_break_the_installer_the_employee_already_downloaded(self):

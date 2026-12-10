@@ -25,6 +25,24 @@
 - **Verification:** `manage.py test` (full backend suite): 2554 pass after updating about 60 old assertions that checked "Attention required", "N open" and "kinds of issue", plus 7 new tests in `analytics/tests/test_ux286_317_319_attention_tile.py`. Not run: agent suite, acceptance verifier, UI reviews and a look at the running page (375 px, both themes), the commit coverage gate (no Python code changed, only templates and tests).
 - **Follow-ups:** Remove the dead `.attn-count.has` rule together with its contrast tests when the owner agrees. The documentation does not name the tile, so the architecture file is unchanged.
 
+### AL-20261210-13 · UX-361: setup window set to 2 minutes
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Default change
+- **Ticket:** UX-361
+- **Why:** the owner wants an unfinished setup to block others for 2 minutes, not 10.
+- **What:** `SETUP_WINDOW_MINUTES` 10 → 2. Download, install and password approval must fit in 2 minutes.
+- **Verification:** backend suite: 2616 tests OK. A real install within 2 minutes: not verified.
+
+### AL-20261210-12 · UX-361: setup window cut to 10 minutes; a refused download no longer opens it
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Bug fix and default change
+- **Ticket:** UX-361
+- **Why:** one employee's unfinished setup blocked others for 30 minutes, and pressing Download without consent opened that window while giving no file.
+- **What:** `SETUP_WINDOW_MINUTES` 30 → 10 (owner's choice; also applies to the Admin's setup link). `install_package` now runs the consent, installer and https checks before it opens a window.
+- **Verification:** 3 new tests; one old test now reads the setting instead of 30. Backend suite: 2616 tests OK. Not done: reviewer agent, check in the running app.
+
 ### AL-20261210-08 · UX-338: review round, two fixes, committed on feature/admin
 - **Date:** 2026-12-10
 - **Who:** Claude (four review agents, then fixes), on the owner's request.

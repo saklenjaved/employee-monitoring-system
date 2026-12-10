@@ -218,7 +218,7 @@ MONITORING_APPROVAL_TIMEOUT_SECONDS = 24 * 60 * 60
 # How long a confirmed monitoring start collects is set by the Admin in Screenshot settings (monitoring_minutes).
 
 # Employee pairing (docs/architecture-and-features.md, section 5.3). Both values are defaults to confirm.
-SETUP_WINDOW_MINUTES = 30  # how long an Admin's "Start Monitoring Setup" lets the employee approve a PC
+SETUP_WINDOW_MINUTES = 2  # how long a setup window lets the employee approve a PC; it blocks other employees meanwhile
 PAIRING_REQUEST_MINUTES = 10  # how long a PC's pairing request waits for approval
 
 # The built installer (agent/build.ps1 copies it here). Served only to logged-in users, never as a public static file. Unsigned unless agent/build.ps1 signed it.
