@@ -15,6 +15,51 @@
 ### Entry template
 
 ```markdown
+### AL-20261210-13 · UX-361: setup window set to 2 minutes
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Default change
+- **Ticket:** UX-361
+- **Why:** the owner wants an unfinished setup to block others for 2 minutes, not 10.
+- **What:** `SETUP_WINDOW_MINUTES` 10 → 2. Download, install and password approval must fit in 2 minutes.
+- **Verification:** backend suite: 2616 tests OK. A real install within 2 minutes: not verified.
+
+### AL-20261210-12 · UX-361: setup window cut to 10 minutes; a refused download no longer opens it
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Bug fix and default change
+- **Ticket:** UX-361
+- **Why:** one employee's unfinished setup blocked others for 30 minutes, and pressing Download without consent opened that window while giving no file.
+- **What:** `SETUP_WINDOW_MINUTES` 30 → 10 (owner's choice; also applies to the Admin's setup link). `install_package` now runs the consent, installer and https checks before it opens a window.
+- **Verification:** 3 new tests; one old test now reads the setting instead of 30. Backend suite: 2616 tests OK. Not done: reviewer agent, check in the running app.
+
+### AL-20261210-11 · Manual close of one open PC connection window (local database)
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Environment change
+- **Ticket:** REL-1
+- **Why:** one employee's unfinished setup blocked another employee's WinAgent download.
+- **What:** set `closed_at` on that one open `SetupWindow` through the Django shell. Nothing deleted, no product file changed. The product wrote no audit entry for this manual change.
+- **Verification:** no open window left in the organization. Download and install on the second PC: not yet verified.
+
+### AL-20261210-10 · Local `.env` now points the installer at the ngrok address
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Environment change
+- **Ticket:** REL-1
+- **Why:** so a plain build does not bring back the install error in AL-20261210-09.
+- **What:** in `monitoring-platform/.env` (not committed), `AGENT_BASE_URL` is the ngrok address and `AGENT_CA_BUNDLE` is commented out. This replaces "`.env` is unchanged" in AL-20261210-09.
+- **Verification:** read back with the same line matching `build.ps1` uses: ngrok address, no CA file. No build or server restart since the change.
+
+### AL-20261210-09 · Installer rebuilt for the ngrok address: install on a second PC failed on a local CA path
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's request.
+- **Type:** Environment fix
+- **Ticket:** REL-1
+- **Why:** on another PC, Setup stopped with "The /CAFILE path does not exist". A build that reads `.env` puts in `AGENT_BASE_URL` (`127.0.0.1`) and the local `rootCA.pem` path, which only work on the server PC.
+- **What:** no product file changed. Ran `agent/build.ps1` with `WINAGENT_API_URL` set to the ngrok address and no CA file. `.env` is unchanged, so a plain build brings the problem back.
+- **Verification:** agent tests passed (237, 6 deselected); the build printed the ngrok address and no CA file line; the ngrok address answered with a valid certificate. Install on the second PC: not yet verified. Screenshot upload through ngrok: not checked.
+
 ### AL-20261210-08 · REL-1: M19 allows the browser that opens the dashboard after a silent install
 - **Date:** 2026-12-10
 - **Who:** The owner, asked by Claude.

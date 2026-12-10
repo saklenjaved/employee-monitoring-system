@@ -620,3 +620,4 @@ Kept for two weeks after completion, then the action log is the record.
 - [x] **2026-12-05** Agent moved into `agent/`, stale ADRs and contract fixed, both suites green (AL-20261205-04).
 - [x] **2026-12-05** `.env` Brevo key name fixed (AL-20261205-03). Sending is still unverified: ENV-1.
 - [x] **2026-12-06** ENV-1 done: Brevo delivers the invitation email (AL-20261206-03). ngrok installed for ENV-6.
+- [x] **2026-12-10** UX-361: the setup window is 2 minutes (was 30), and a refused WinAgent download (no consent, no installer, no https) no longer opens it (AL-20261210-12, AL-20261210-13).
