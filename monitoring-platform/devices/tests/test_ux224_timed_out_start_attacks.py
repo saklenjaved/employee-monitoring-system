@@ -22,6 +22,7 @@ from workforce.services import set_person_active
 from .test_error_pc_list_attacks import pc
 from .test_ready_to_start_attacks import ready, start
 from .test_ux224_timed_out_start import TimedOutStartTests, timed_out
+from analytics.tests.helpers import with_fresh_totals
 
 PENDING = MonitoringStart.Status.PENDING
 ALL_CLEAR = "Nothing needs your attention"
@@ -46,6 +47,7 @@ for _name in [name for name in vars(TimedOutStartTests) if name.startswith("test
 del TimedOutStartTests
 
 
+@with_fresh_totals
 class ClockAndAgentTests(Helpers):
     def test_the_row_appears_at_the_tenth_minute_and_not_a_second_before(self):
         user = self.signed_in("Tom Timeout")

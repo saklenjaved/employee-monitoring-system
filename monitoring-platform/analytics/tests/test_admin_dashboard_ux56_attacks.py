@@ -25,7 +25,7 @@ from devices.models import PairingRequest
 from monitoring.models import MonitoringPolicy
 from workforce.models import Team, UserTeam
 
-from analytics.tests.helpers import make_device
+from analytics.tests.helpers import make_device, with_fresh_totals
 
 DAY = "2026-11-02"
 RANGE_QUERY = {"start": DAY, "end": DAY}
@@ -112,6 +112,7 @@ class AccessAttacks(AdminDashboardUx56AttackBase):
         self.assertNotIn(b"Needs attention", response.content)
 
 
+@with_fresh_totals
 class TenantAttacks(AdminDashboardUx56AttackBase):
     def test_other_organizations_people_pcs_and_apps_do_not_show(self):
         org_b = make_org("UX56 Org B")
@@ -223,6 +224,7 @@ class LayoutAttacks(AdminDashboardUx56AttackBase):
         self.assertNotIn("<h2>Departments</h2>", page)
 
 
+@with_fresh_totals
 class WidgetCountAttacks(AdminDashboardUx56AttackBase):
     LABELS = (
         'aria-label="Key numbers"',
@@ -277,6 +279,7 @@ class WidgetCountAttacks(AdminDashboardUx56AttackBase):
         self.assertEqual(_attention_count_text(page), "")
 
 
+@with_fresh_totals
 class HtmlStructureAttacks(AdminDashboardUx56AttackBase):
     def test_structural_tags_are_balanced(self):
         page = self.page()
@@ -310,6 +313,7 @@ class HtmlStructureAttacks(AdminDashboardUx56AttackBase):
         self.assertEqual(duplicates, [])
 
 
+@with_fresh_totals
 class AttentionCorrectnessAttacks(AdminDashboardUx56AttackBase):
     def test_empty_organization_shows_all_clear_in_the_badge_and_the_list(self):
         page = self.page()

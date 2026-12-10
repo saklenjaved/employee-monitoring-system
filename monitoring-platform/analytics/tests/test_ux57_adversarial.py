@@ -17,6 +17,7 @@ from devices.services import revoke_device
 from devices.tests.test_dashboard_deployment_figure_attacks import KPI, pc
 from devices.tests.test_not_connected_filter import make_device
 from workforce.services import set_person_active
+from analytics.tests.helpers import with_fresh_totals
 
 # Any anchor: its attributes and its visible text.
 ANCHOR = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.S)
@@ -78,6 +79,7 @@ class Ux57TestCase(TestCase):
         return sorted(name.strip() for name in PC_ROW.findall(self.page(url, admin)))
 
 
+@with_fresh_totals
 class TileMarkupTests(Ux57TestCase):
     def test_each_tile_holds_its_own_link_and_it_goes_to_the_right_place(self):
         expected = {

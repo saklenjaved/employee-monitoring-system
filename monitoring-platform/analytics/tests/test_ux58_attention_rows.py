@@ -19,6 +19,7 @@ from devices.tests.test_error_pc_list_attacks import pc
 from devices.tests.test_ready_to_start_attacks import ready, start
 from monitoring.models import MonitoringPolicy
 from monitoring.services import report_zone
+from analytics.tests.helpers import with_fresh_totals
 
 HOUR = timedelta(hours=1)
 
@@ -171,6 +172,7 @@ class Ux58Base(TestCase):
         })
 
 
+@with_fresh_totals
 class AllNineRowsTests(Ux58Base):
     @classmethod
     def setUpTestData(cls):
@@ -207,6 +209,7 @@ class AllNineRowsTests(Ux58Base):
         self.assertEqual(figures, (9, "", 9))
 
 
+@with_fresh_totals
 class EachRowAloneTests(Ux58Base):
     """Three items of one kind are one row. A row that the count forgets, or counts by items, fails here."""
 
@@ -247,6 +250,7 @@ class EachRowAloneTests(Ux58Base):
         self.assert_figures(world, 2)  # "with status Device offline" and "with status Connection failed"
 
 
+@with_fresh_totals
 class NoRowsTests(Ux58Base):
     def assert_all_clear(self, world):
         page = self.page(world)
@@ -274,6 +278,7 @@ class NoRowsTests(Ux58Base):
         self.assert_all_clear(world)
 
 
+@with_fresh_totals
 class LiveRefreshTests(Ux58Base):
     def test_the_tile_follows_rows_and_ignores_items_as_things_change(self):
         world = World("Changing")
@@ -287,6 +292,7 @@ class LiveRefreshTests(Ux58Base):
         self.assertEqual(self.tile(self.live(world)), 1)
 
 
+@with_fresh_totals
 class TenantAndRoleTests(Ux58Base):
     @classmethod
     def setUpTestData(cls):

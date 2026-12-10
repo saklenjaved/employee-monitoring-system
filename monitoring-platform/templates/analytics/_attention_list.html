@@ -5,6 +5,9 @@
   {% if live.monitoring_off %}
     <li class="bad"><span>Monitoring is turned off, so nothing is being collected.</span><a id="attn-go-monitoring-off" class="go" href="{% url 'policy_settings' %}">Open Monitoring settings</a></li>
   {% endif %}
+  {% if live.totals_stale %}
+    <li class="bad"><span>Usage totals are out of date, so time figures may be wrong. Ask the person who runs the server to check the totals job.</span></li>
+  {% endif %}
   {% if live.timed_out_start_count %}
     <li class="bad"><span>{{ live.timed_out_start_count }} PC{{ live.timed_out_start_count|pluralize }} with status Start timed out. Start monitoring again.</span><a id="attn-go-timed-out" class="go" href="{% url 'deployment' %}?connection=start_timed_out#employees">Show Start timed out</a></li>
   {% endif %}

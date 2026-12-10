@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from accounts.models import Role, User
 from accounts.tests.factories import make_org, make_user
-from analytics.tests.helpers import make_device
+from analytics.tests.helpers import make_device, with_fresh_totals
 from analytics.tests.test_dashboards import DashboardTestCase
 from devices.models import Device, MonitoringStart
 
@@ -31,6 +31,7 @@ def summary_line(response):
     return re.search(r"<summary[^>]*>(.*?)</summary>", attention(response)).group(1)
 
 
+@with_fresh_totals
 class AttentionAfterTheBarTests(DashboardTestCase):
     """Organization A is healthy to start with: everyone signed in, and each employee has one online PC."""
 
@@ -198,6 +199,7 @@ class AttentionAfterTheBarTests(DashboardTestCase):
         self.assert_no_bar(panel)
 
 
+@with_fresh_totals
 class EmptyOrganizationDashboardTests(DashboardTestCase):
     """A brand new organization: one Admin, no people, no PCs, no data."""
 

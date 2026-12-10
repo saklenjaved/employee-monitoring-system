@@ -10,6 +10,7 @@ from accounts.models import Role
 from accounts.tests.factories import make_super_admin
 from analytics.tests.test_ux59_attention_links_adversarial import EveryRowBase
 from devices.tests.test_error_pc_list_attacks import Base
+from analytics.tests.helpers import with_fresh_totals
 
 
 def heading_levels(page):
@@ -84,6 +85,7 @@ class DashboardWithRowsTests(EveryRowBase):
         self.assertNotIn("18", self.summary())
 
 
+@with_fresh_totals
 class AllClearTests(Base):
     def test_all_clear_keeps_the_h2_and_shows_the_words_all_clear_outside_it(self):
         page = self.dashboard().content.decode()

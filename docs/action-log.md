@@ -176,6 +176,27 @@
 
 ## Log
 
+### AL-20261210-24 · UX-341: old totals are a "Needs attention" row
+- **Date:** 2026-12-10
+- **Who:** Owner decision, built by Claude.
+- **Type:** Fix
+- **Ticket:** UX-341
+- **Why:** the Admin dashboard could say "All clear" while its usage totals were old.
+- **What:** totals older than 2 minutes, or never built, add one attention row that names who can fix it. The row has no link: no other page shows the totals job, and UX-59 forbids links that jump inside the dashboard. Existing attention tests now state that totals are fresh.
+- **Verification:** full backend suite 2603 pass and coverage gate passed, including new `test_ux341_stale_totals_attention.py`. This change was not looked at in the browser. Review agents not run.
+- **Follow-ups:** UX-351 is open.
+
+### AL-20261210-23 · UX-339, 340, 349, 359, 360: Admin dashboard refresh follow-ups
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's approval.
+- **Type:** Fix
+- **Ticket:** UX-339, UX-340, UX-349, UX-359, UX-360
+- **Why:** open follow-ups from the UX-338 review.
+- **What:** the "Totals updated" line is above the chart and names what it covers; the chart reloads when newer totals arrive; the refresh-failed note shows at that line; refreshed cards do not fade in again; a focused scroll list keeps focus.
+- **Verification:** analytics tests 1050 pass, including new `test_ux339_totals_line.py`. Running app on a throwaway demo database: chart reload, kept focus, note placement, no animation, 375 px with no sideways scroll, dark theme. The script behaviour has no automated test. Review agents not run.
+- **UI review:** no Blocker or Major finding on the changed parts.
+- **Follow-ups:** UX-341 needs the owner's decision; UX-351 (other pages) is open.
+
 ### AL-20261210-22 · PC-17: the installation works on the second PC
 - **Date:** 2026-12-10
 - **Who:** Owner, recorded by Claude.

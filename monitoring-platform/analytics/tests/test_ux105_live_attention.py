@@ -10,6 +10,7 @@ from devices.models import PairingRequest
 from monitoring.models import MonitoringPolicy
 
 from .test_ux58_attention_rows import Ux58Base, World
+from analytics.tests.helpers import with_fresh_totals
 
 SLOTS = ("attn-state", "attn-body")
 VOID = {"br", "hr", "img", "input", "link", "meta", "source", "wbr", "path", "circle", "line", "rect", "polyline"}
@@ -64,6 +65,7 @@ def after_refresh(page, live):
     return page
 
 
+@with_fresh_totals
 class LiveAttentionTests(Ux58Base):
     def assert_all_show(self, html, expected):
         label = "" if expected else "All clear"

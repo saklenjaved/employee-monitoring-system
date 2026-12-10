@@ -20,6 +20,7 @@ from devices.models import Device, MonitoringStart, SetupWindow
 from devices.services import record_heartbeat
 from workforce.lifecycle import complete_transfer, remove_person
 from workforce.services import set_person_active
+from analytics.tests.helpers import with_fresh_totals
 
 
 def pc(user, name, error="sync_failed", seen_ago=timedelta(0), active=True, organization=None):
@@ -72,6 +73,7 @@ class Base(TestCase):
         return int(found.group(1)) if found else 0
 
 
+@with_fresh_totals
 class CountAndListAgreeTests(Base):
     def test_every_kind_of_owner_is_counted_and_listed_once_per_broken_pc(self):
         many = self.person("Mona Many")

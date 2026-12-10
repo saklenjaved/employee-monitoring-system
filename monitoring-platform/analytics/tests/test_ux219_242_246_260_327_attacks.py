@@ -23,6 +23,7 @@ from devices.tests.test_error_pc_list_attacks import pc
 from devices.tests.test_ready_to_start_attacks import ready, start
 
 from .test_ux58_attention_rows import World
+from analytics.tests.helpers import with_fresh_totals
 
 HOUR = timedelta(hours=1)
 NO_PC_TEXT = re.compile(r"(\d+) active (?:person|people) with no PC set up\.")
@@ -61,6 +62,7 @@ class Base(TestCase):
         return int(found.group(1)) if found else 0
 
 
+@with_fresh_totals
 class NoOverlapTests(Base):
     def test_an_active_person_with_an_offline_pc_is_counted_only_under_offline(self):
         ready(self.world.person(), "OFF-PC", seen_ago=HOUR)
@@ -249,6 +251,7 @@ class PeopleListNoPcFilterTests(Base):
         self.assertEqual(len(response.context["listing"]["page"]), 2)
 
 
+@with_fresh_totals
 class RowOrderAndLinkNameTests(Base):
     def setUp(self):
         super().setUp()

@@ -99,6 +99,6 @@ class DashboardNoteTests(TestCase):
 
     def test_every_swapped_region_exists_exactly_once(self):
         html = self.page().content.decode()
-        self.assertIn('hx-select-oob="#team-performance,#top-applications"', html)
+        self.assertIn('hx-select-oob="#totals-freshness,#team-performance,#top-applications"', html)
         for element in ("team-performance", "top-applications", "employee-monitoring"):
             self.assertEqual(html.count(f'id="{element}"'), 1, element)

@@ -26,11 +26,13 @@
     kept = null;
     if (!event.detail.shouldSwap) return;
     var active = document.activeElement;
-    kept = { tops: {}, panel: null, href: null };
+    kept = { tops: {}, panel: null, href: null, scroller: null };
     LIVE_PANELS.forEach(function (id) {
       var list = document.querySelector("#" + id + " .scroll-y");
       if (list) kept.tops[id] = list.scrollTop;
       var panel = document.getElementById(id);
+      // A scrolling list can itself have focus (arrow keys scroll it). Remember that too.
+      if (panel && panel.contains(active) && active.matches(".scroll-y, .emp-scroll")) kept.scroller = id;
       if (panel && panel.contains(active) && active.getAttribute("href")) {
         kept.panel = id;
         kept.href = active.getAttribute("href");
@@ -44,6 +46,10 @@
       var list = document.querySelector("#" + id + " .scroll-y");
       if (list) list.scrollTop = kept.tops[id];
     });
+    if (kept.scroller) {
+      var scroller = document.querySelector("#" + kept.scroller + " .scroll-y, #" + kept.scroller + " .emp-scroll");
+      if (scroller) scroller.focus({ preventScroll: true });
+    }
     if (kept.panel) {
       var links = document.querySelectorAll("#" + kept.panel + " a[href]");
       Array.prototype.forEach.call(links, function (link) {
@@ -94,22 +100,44 @@
     table.innerHTML = head + rows.join("");
   }
 
+  // The time the stored totals were built, where a page shows it (Admin dashboard). Elsewhere it is empty.
+  function totalsBuilt() {
+    var note = document.getElementById("totals-freshness");
+    return note ? note.dataset.built : "";
+  }
+
   function drawTrend(box) {
     if (box.dataset.ready || typeof Chart === "undefined") return;
     box.dataset.ready = "1";
+    loadTrend(box);
+  }
+
+  // The chart reads the same stored totals as the cards, so draw it again when newer totals arrive.
+  document.addEventListener("htmx:afterSettle", function () {
+    var built = totalsBuilt();
+    document.querySelectorAll("[data-trend-url]").forEach(function (box) {
+      if (box.dataset.ready && box.dataset.built !== undefined && box.dataset.built !== built) loadTrend(box);
+    });
+  });
+
+  function loadTrend(box) {
+    var built = totalsBuilt();
+    var drawn = box.dataset.built !== undefined;
+    box.dataset.built = built;
     fetch(box.dataset.trendUrl, { headers: { Accept: "application/json" }, credentials: "same-origin" })
       .then(function (response) { if (!response.ok) throw new Error(response.status); return response.json(); })
       .then(function (data) {
+        var empty = box.querySelector(".chart-empty");
         fillTable(box.querySelector("table"), data);
         var total = CATEGORIES.reduce(function (sum, c) { return sum + data.series[c[0]].reduce(function (a, b) { return a + b; }, 0); }, 0);
+        if (box.chart) { box.chart.destroy(); box.chart = null; }
+        box.querySelector(".chart-box").hidden = !total;
+        empty.hidden = !!total;
         if (!total) {
-          box.querySelector(".chart-box").hidden = true;
-          var empty = box.querySelector(".chart-empty");
           var first = shortDate(data.labels[0]);
           var last = shortDate(data.labels[data.labels.length - 1]);
           empty.textContent = "No application time was recorded from " + first + " to " + last + ". " +
             "Time shows here once an agent uploads its usage. Use the date filter above to choose other days.";
-          empty.hidden = false;
           return;
         }
         var surface = cssVar("--color-surface");
@@ -119,7 +147,7 @@
           borderColor: cssVar("--color-muted"), backgroundColor: cssVar("--color-muted"),
           borderWidth: 2, pointRadius: 2, tension: 0.3,
         };
-        new Chart(box.querySelector("canvas"), {
+        box.chart = new Chart(box.querySelector("canvas"), {
           type: "bar",
           data: {
             labels: data.labels.map(shortDate),
@@ -137,6 +165,8 @@
             }).concat([idleLine]),
           },
           options: {
+            // A redraw after a refresh appears at once, without growing from zero again.
+            animation: drawn ? false : undefined,
             maintainAspectRatio: false,
             interaction: { mode: "index", intersect: false },
             scales: {
@@ -173,6 +203,8 @@
         });
       })
       .catch(function () {
+        // A failed redraw keeps the chart on screen and tries again at the next refresh.
+        if (drawn) { box.dataset.built = "retry"; return; }
         box.querySelector(".chart-box").hidden = true;
         var empty = box.querySelector(".chart-empty");
         empty.textContent = "The chart could not be loaded. Reload the page to try again.";
@@ -316,6 +348,8 @@
     var detail = event.detail || {};
     var panel = detail.target || detail.elt || event.target;
     if (!panel || !panel.matches || !panel.matches('[hx-trigger*="every"]')) return;
+    // The Admin dashboard refresh feeds several cards, so its note goes above the first of them.
+    if (panel.id === "employee-monitoring") panel = document.getElementById("totals-freshness") || panel;
     if (panel.querySelector(":scope > .refresh-note")) return;
     var note = document.createElement("p");
     note.className = "refresh-note";

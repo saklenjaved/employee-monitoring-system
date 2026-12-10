@@ -17,8 +17,10 @@ from django.utils import timezone
 from accounts.models import Role
 from accounts.tests.factories import make_org, make_user
 from devices.models import Device
+from analytics.tests.helpers import with_fresh_totals
 
 
+@with_fresh_totals
 class AdminDashboardUx56Tests(TestCase):
     @classmethod
     def setUpTestData(cls):

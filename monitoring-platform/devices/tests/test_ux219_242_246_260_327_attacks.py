@@ -16,6 +16,7 @@ from devices.start import request_start
 
 from .test_error_pc_list_attacks import Base
 from .test_ready_to_start_attacks import ready, start
+from analytics.tests.helpers import with_fresh_totals
 
 SENTENCE = "The last start ran out. Start again when the PC is online."
 PLAIN_OFFLINE = "Waiting for the PC to come online."
@@ -219,6 +220,7 @@ class SentenceAcrossOrganizationsTests(Helpers):
         self.assertNotContains(self.deployment(), SENTENCE)
 
 
+@with_fresh_totals
 class DashboardCountUnchangedTests(Helpers):
     def test_the_dashboard_still_counts_it_as_offline_and_not_as_timed_out(self):
         self.offline_ran_out()

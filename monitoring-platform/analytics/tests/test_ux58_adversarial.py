@@ -19,6 +19,7 @@ from devices.models import Device
 from devices.tests.test_error_pc_list_attacks import pc
 
 from .test_ux58_attention_rows import EVERY_ROW_TEXT, HOUR, Ux58Base, World
+from analytics.tests.helpers import with_fresh_totals
 
 
 def row_texts(html):
@@ -29,6 +30,7 @@ def row_texts(html):
     return [" ".join(text.split()) for text in re.findall(r"<li\b[^>]*>\s*<span>(.*?)</span>", found.group(1), re.S)]
 
 
+@with_fresh_totals
 class WhichRowIsCountedTests(Ux58Base):
     """A single row of the right kind, not only "some one row"."""
 
@@ -55,6 +57,7 @@ class WhichRowIsCountedTests(Ux58Base):
                 self.assertEqual(self.tile(page), 1)
 
 
+@with_fresh_totals
 class OnePcSeveralRowsTests(Ux58Base):
     def test_one_broken_offline_pc_of_one_employee_is_two_rows_and_the_figure_is_two(self):
         world = World("One bad PC")
@@ -68,6 +71,7 @@ class OnePcSeveralRowsTests(Ux58Base):
         self.assertEqual(row_texts(self.page(world)), ["1 device with status Device offline."])
 
 
+@with_fresh_totals
 class OtherOrganizationTests(Ux58Base):
     def test_open_rows_hold_only_the_viewers_own_items(self):
         # The viewer has one item of every kind. The other organization has 2 to 8 of each.
@@ -88,6 +92,7 @@ class OtherOrganizationTests(Ux58Base):
         self.assert_figures(mine, 9)
 
 
+@with_fresh_totals
 class PageFilterTests(Ux58Base):
     def test_filters_and_presets_on_the_page_change_neither_rows_nor_figures(self):
         world = World("Filtered")
