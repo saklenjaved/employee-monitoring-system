@@ -28,7 +28,7 @@ from monitoring.services import report_zone
 from monitoring.validation import MAX_DURATION_SECONDS
 from productivity.models import ItemType
 
-from .models import ActivityDaily, ItemUsageDaily
+from .models import ActivityDaily, ItemUsageDaily, SummaryRun
 
 # An event captured shortly after midnight can cover time before it. Events are checked on arrival
 # to cover at most MAX_DURATION_SECONDS, so this is how far past the day's end to look.
@@ -180,7 +180,13 @@ def rebuild_recent(since_hours=72):
     Late events (sent from an offline queue) change old days, so this goes by when the
     event arrived, not when it was captured. Returns the number of employee-days rebuilt.
     """
-    cutoff = timezone.now() - timedelta(hours=since_hours)
+    started_at = timezone.now()
+    cutoff = started_at - timedelta(hours=since_hours)
+    # If the last successful pass is older than the window, go back to it. Otherwise events received while
+    # the builder was stopped would never be counted, and the dashboard would still call the totals current.
+    last_run = SummaryRun.objects.filter(pk=1).first()
+    if last_run:
+        cutoff = min(cutoff, last_run.started_at)
     # One row per employee and hour is enough to know which days to rebuild.
     recent = list(
         MonitoringEvent.objects.filter(received_at__gte=cutoff)
@@ -200,4 +206,19 @@ def rebuild_recent(since_hours=72):
             wanted.add((user_id, (moment - LOOKAHEAD).astimezone(tz).date()))
     for user_id, day in sorted(wanted):
         rebuild_day(users[user_id], day)
+    # Written only after every day is rebuilt, so a failed pass leaves the old time and the dashboard warns.
+    # It holds the START of the pass: the totals are only as new as the moment the events were first read.
+    SummaryRun.objects.update_or_create(pk=1, defaults={"started_at": started_at})
     return len(wanted)
+
+
+# Totals older than this are shown with a warning.
+STALE_AFTER = timedelta(minutes=2)
+
+
+def totals_freshness(now=None):
+    """When the totals were last built, and whether that is too long ago. `updated_at` is None if never."""
+    run = SummaryRun.objects.filter(pk=1).first()
+    updated_at = run.started_at if run else None
+    now = now or timezone.now()
+    return {"updated_at": updated_at, "stale": updated_at is None or now - updated_at > STALE_AFTER}

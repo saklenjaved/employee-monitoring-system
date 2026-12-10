@@ -25,6 +25,7 @@ from screenshots.services import can_view_screenshots, visible_screenshots
 from workforce.services import invited_employees, is_pending_activation, visible_employees, visible_teams
 
 from .forms import DateRangeForm
+from .summaries import totals_freshness
 from .services import (
     MONITORING_GROUPS,
     activity_timeline,
@@ -273,6 +274,7 @@ def organization_dashboard(request):
             "monitoring_group": request.GET.get("group", "") if request.GET.get("group") in MONITORING_GROUPS else "",
             "monitoring_group_label": MONITORING_GROUPS.get(request.GET.get("group", ""), ""),
             "command": command_center(request.user, start, end),
+            "totals": totals_freshness(),
             "policy": policy,
             "policy_days": ", ".join(calendar.day_abbr[day] for day in sorted(policy.days)),
             **zone_context(organization),

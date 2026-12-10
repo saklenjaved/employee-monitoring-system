@@ -1,4 +1,4 @@
-# Runs "manage.py build_summaries" every 5 minutes, so the dashboards show new activity.
+# Runs "manage.py build_summaries" every minute, so the dashboards show new activity.
 # The dashboards read daily totals, and this command builds them from the raw events.
 #
 #   .\monitoring-platform\scripts\schedule_summaries.ps1            create the task (runs as you, only while you are signed in)
@@ -24,8 +24,9 @@ if (-not (Test-Path $Python)) { throw "Virtual environment not found. Create it 
 # manage.py uses the local settings, the same as the development server. A real server uses its own environment instead.
 $Command = "`"$Python`" manage.py build_summaries"
 $Action = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c $Command" -WorkingDirectory $Server
-$Trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
-$Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 4)
+$Trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 1)
+$Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 4) `
+    -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName $TaskName -Action $Action -Trigger $Trigger -Settings $Settings -Force | Out-Null
-Write-Host "Created the $TaskName task. It runs build_summaries every 5 minutes while you are signed in."
+Write-Host "Created the $TaskName task. It runs build_summaries every minute while you are signed in."
 Write-Host "Remove it with: .\monitoring-platform\scripts\schedule_summaries.ps1 -Remove"

@@ -352,7 +352,7 @@ class TemplateFilterTests(SimpleTestCase):
     def test_duration(self):
         self.assertEqual(
             [duration(v) for v in (0, 45, 185, 3600, 7500, None, 44.6)],
-            ["0s", "45s", "3m 05s", "1h 00m", "2h 05m", "-", "45s"],
+            ["0s", "45s", "3m 05s", "1h 00m 00s", "2h 05m 00s", "-", "45s"],
         )
 
     def test_percent(self):

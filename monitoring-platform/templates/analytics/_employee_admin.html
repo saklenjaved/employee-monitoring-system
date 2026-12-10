@@ -316,7 +316,7 @@
           <tr data-app="{{ row.app|lower }}">
             <td>{{ row.time|date:"j M, H:i:s" }}</td>
             <td class="tl-app" title="{{ row.app }}">{{ row.app|default:"—" }}</td>
-            <td>{{ row.seconds|floatformat:0 }} s</td>
+            <td>{{ row.seconds|duration }}</td>
             <td>{% if row.state == "active" %}<span class="badge state-active">Active</span>{% elif row.state == "idle" %}<span class="badge state-idle">Idle</span>{% else %}<span class="muted">—</span>{% endif %}</td>
           </tr>
         {% empty %}

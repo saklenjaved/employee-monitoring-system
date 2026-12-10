@@ -25,6 +25,36 @@
 - **Verification:** `manage.py test` (full backend suite): 2554 pass after updating about 60 old assertions that checked "Attention required", "N open" and "kinds of issue", plus 7 new tests in `analytics/tests/test_ux286_317_319_attention_tile.py`. Not run: agent suite, acceptance verifier, UI reviews and a look at the running page (375 px, both themes), the commit coverage gate (no Python code changed, only templates and tests).
 - **Follow-ups:** Remove the dead `.attn-count.has` rule together with its contrast tests when the owner agrees. The documentation does not name the tile, so the architecture file is unchanged.
 
+### AL-20261210-08 · UX-338: review round, two fixes, committed on feature/admin
+- **Date:** 2026-12-10
+- **Who:** Claude (four review agents, then fixes), on the owner's request.
+- **Type:** Verification, Fix
+- **Ticket:** UX-338, UX-350
+- **Why:** the backend review found one Major bug: after the builder was stopped for over 72 hours, older events were never counted although the dashboard said the totals were updated.
+- **What:** a pass now reaches back to the last successful one; a failed 30 s refresh no longer keeps old scroll and focus (UX-350). Reviewers raised UX-339 to UX-341, UX-349 to UX-351, UX-359 and UX-360 (all P2). IDs AL-20261210-04 and -05 are also used by REL-1 entries written the same day.
+- **Verification:** full backend suite 2613 pass; scroll and focus rechecked in the running app. No tenant, role or privacy finding. Dark theme checked on the dashboard.
+- **Follow-ups:** the open tickets above.
+
+### AL-20261210-05 · UX-338: adversarial testing found four bugs, all fixed; corrects AL-20261210-04
+- **Date:** 2026-12-10
+- **Who:** Claude (adversarial-tester agent, then fixes), on the owner's request.
+- **Type:** Fix, Verification
+- **Ticket:** UX-338
+- **Why:** AL-20261210-04 said durations show seconds on every page. The chart table and tooltips and the employee activity timeline did not.
+- **What:** `static/js/app.js` and `_employee_admin.html` use the same time format as the server; the stored summary time is now the START of the pass (`SummaryRun.started_at`), so a slow pass cannot look up to date; the scheduled task also runs on battery; the 30 s refresh keeps scroll position and keyboard focus.
+- **Verification:** full backend suite 2610 pass. In the running app: seconds in the chart table, scroll and focus kept across a refresh. The focus and scroll script has no automated test. Dark theme not checked.
+- **Follow-ups:** re-run `schedule_summaries.ps1` if the task was already registered. Untested: two builders at once on PostgreSQL.
+
+### AL-20261210-04 · UX-338: the Admin dashboard shows how fresh its activity totals are
+- **Date:** 2026-12-10
+- **Who:** Claude, on the owner's approval of the proposed ticket.
+- **Type:** Feature
+- **Ticket:** UX-338
+- **Why:** totals stopped updating when `build_summaries` was not running, with no sign on the page, and times over an hour hid seconds.
+- **What:** durations show seconds on every page. New one-row `analytics.SummaryRun` table (migration 0003) records each successful pass; the Admin dashboard shows that time and warns after 2 minutes. People, Top applications and Team performance refresh together. `start_local.ps1` builds every 15 s, the scheduled task and the Render start command every 1 minute (was 5). Totals stay in a background command.
+- **Verification:** full backend suite 2592 pass, including 10 new tests. Checked in the running app on demo data: times with seconds, the "Totals updated" line, panels replaced on refresh, no sideways scroll at 375 px. Dark theme not checked. Warning state covered by tests. No review agents were run.
+- **Follow-ups:** restart any `build_summaries --every` that started before this change. Deployed servers need `migrate`.
+
 ### AL-20261209-35 · UX-219, UX-242, UX-246, UX-260, UX-327: Needs attention rows no longer overlap, red rows come first, every link has its own name
 - **Date:** 2026-12-09
 - **Who:** Claude, on the owner's request to work on UX-219, UX-242, UX-246, UX-260 and UX-327.

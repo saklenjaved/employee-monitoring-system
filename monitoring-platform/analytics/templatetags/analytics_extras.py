@@ -13,14 +13,14 @@ CATEGORY_LABELS = {
 
 @register.filter
 def duration(seconds):
-    """Seconds as a short text: 45s, 3m 05s, 2h 05m."""
+    """Seconds as a short text: 45s, 3m 05s, 2h 05m 09s."""
     if seconds is None:
         return "-"
     seconds = int(round(seconds))
     hours, rest = divmod(seconds, 3600)
     minutes, secs = divmod(rest, 60)
     if hours:
-        return f"{hours}h {minutes:02d}m"
+        return f"{hours}h {minutes:02d}m {secs:02d}s"
     if minutes:
         return f"{minutes}m {secs:02d}s"
     return f"{secs}s"

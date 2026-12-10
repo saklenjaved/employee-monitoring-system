@@ -26,6 +26,12 @@ class ItemUsageDaily(models.Model):
         indexes = [models.Index(fields=["organization", "date"])]
 
 
+class SummaryRun(models.Model):
+    """When the last successful build of the daily totals began. One row for the whole server; no organization data."""
+
+    started_at = models.DateTimeField()
+
+
 class ActivityDaily(models.Model):
     """Active and idle seconds of one employee on one day."""
 

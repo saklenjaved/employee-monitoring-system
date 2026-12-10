@@ -9,7 +9,7 @@ from analytics.summaries import rebuild_recent
 class Command(BaseCommand):
     help = (
         "Rebuild the daily usage and activity totals for every employee-day that received "
-        "events recently. Run it on a schedule, for example every 5 minutes, or with --every."
+        "events recently. Run it on a schedule, for example every minute, or with --every."
     )
 
     def add_arguments(self, parser):

@@ -15,6 +15,44 @@
     });
   }
 
+  // The Admin dashboard replaces three panels while the page stays open. Keep each list where the
+  // reader scrolled it, and keep keyboard focus on the same link.
+  var LIVE_PANELS = ["employee-monitoring", "team-performance", "top-applications"];
+  var kept = null;
+
+  document.addEventListener("htmx:beforeSwap", function (event) {
+    if (!event.detail.target || event.detail.target.id !== "employee-monitoring") return;
+    // A failed refresh replaces nothing, so nothing is kept for a later, unrelated update to apply.
+    kept = null;
+    if (!event.detail.shouldSwap) return;
+    var active = document.activeElement;
+    kept = { tops: {}, panel: null, href: null };
+    LIVE_PANELS.forEach(function (id) {
+      var list = document.querySelector("#" + id + " .scroll-y");
+      if (list) kept.tops[id] = list.scrollTop;
+      var panel = document.getElementById(id);
+      if (panel && panel.contains(active) && active.getAttribute("href")) {
+        kept.panel = id;
+        kept.href = active.getAttribute("href");
+      }
+    });
+  });
+
+  document.addEventListener("htmx:afterSettle", function () {
+    if (!kept) return;
+    Object.keys(kept.tops).forEach(function (id) {
+      var list = document.querySelector("#" + id + " .scroll-y");
+      if (list) list.scrollTop = kept.tops[id];
+    });
+    if (kept.panel) {
+      var links = document.querySelectorAll("#" + kept.panel + " a[href]");
+      Array.prototype.forEach.call(links, function (link) {
+        if (link.getAttribute("href") === kept.href) link.focus({ preventScroll: true });
+      });
+    }
+    kept = null;
+  });
+
   // Category order and labels match analytics.services.CATEGORY_KEYS.
   var CATEGORIES = [
     ["productive", "Productive"],
@@ -35,9 +73,13 @@
   }
 
   function hours(value) {
-    // Round to whole minutes first, so 59.6 minutes shows as 1h 00m and never as 0h 60m.
-    var minutes = Math.round(value * 60);
-    return Math.floor(minutes / 60) + "h " + String(minutes % 60).padStart(2, "0") + "m";
+    // The same text as the server's "duration" filter. Round to whole seconds first, so it never shows 60s.
+    var total = Math.round(value * 3600);
+    var h = Math.floor(total / 3600), m = Math.floor(total / 60) % 60, s = total % 60;
+    var two = function (n) { return String(n).padStart(2, "0"); };
+    if (h) return h + "h " + two(m) + "m " + two(s) + "s";
+    if (m) return m + "m " + two(s) + "s";
+    return s + "s";
   }
 
   function fillTable(table, data) {
