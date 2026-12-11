@@ -20,5 +20,6 @@ urlpatterns = [
     path("organization/trend.json", dashboards.organization_trend, name="trend_organization"),
     path("organization/live/", dashboards.organization_live, name="dashboard_live"),
     path("organization/hide-getting-started/", dashboards.hide_getting_started, name="hide_getting_started"),
+    path("organization/show-getting-started/", dashboards.show_getting_started, name="show_getting_started"),
     path("organization/monitoring.csv", dashboards.organization_monitoring_export, name="dashboard_organization_export"),
 ]

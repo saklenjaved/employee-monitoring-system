@@ -293,7 +293,7 @@
   <details class="attn-details">
     <summary class="attn-summary">
       <span class="attn-title" id="attention-title">Needs attention</span>
-      <span class="attn-count{% if live.attention_count %} has{% endif %}">{% if live.attention_count %}{{ live.attention_count }} open{% elif no_data_yet %}No data yet{% else %}All clear{% endif %}</span>
+      <span class="attn-count{% if live.attention_count %} has{% endif %}">{% if live.attention_count %}{{ live.attention_count }} open{% elif no_data_yet %}No data yet{% elif to_connect.count or command.devices.with_errors or report.unclassified_count %}See details{% else %}All clear{% endif %}</span>
       <span class="attn-toggle">View details</span>
     </summary>
   {% with pending=live.pending_approvals not_signed=live.not_signed_in_count offline=command.devices.offline invited=live.invitation_pending_count %}
@@ -679,7 +679,14 @@
   {% if command.devices.offline or command.devices.with_errors %}
     <div class="status-bar warn"><span>Some devices need attention. See Needs attention above.</span><span class="meta">Checked {{ live.checked_at|time:"H:i:s" }} {{ zone_label }}</span></div>
   {% elif no_data_yet %}
-    <div class="status-bar warn"><span>No activity has arrived yet.{% if checklist %} See Getting started above.{% endif %}</span></div>
+    <div class="status-bar warn"><span>No activity has arrived yet.{% if checklist %} See Getting started above.{% endif %}</span>
+      {% if user.organization.setup_checklist_hidden %}
+        <form method="post" action="{% url 'show_getting_started' %}">
+          {% csrf_token %}
+          <button type="submit" class="secondary">Show setup steps</button>
+        </form>
+      {% endif %}
+    </div>
   {% else %}
     <div class="status-bar ok"><span>All systems are running smoothly.</span><span class="meta">Checked {{ live.checked_at|time:"H:i:s" }} {{ zone_label }} · Monitoring starts: {{ command.monitoring.starts_requested }} requested, {{ command.monitoring.starts_confirmed }} confirmed</span></div>
   {% endif %}

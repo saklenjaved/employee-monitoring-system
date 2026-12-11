@@ -19,7 +19,7 @@
         <thead><tr><th scope="col">Row</th><th scope="col">Email</th><th scope="col">Problem</th></tr></thead>
         <tbody>
           {% for row in refused %}
-            <tr><td data-label="Row">{{ row.number }}</td><td data-label="Email">{{ row.email|default:"-" }}</td><td data-label="Problem">{{ row.errors|join:" " }}</td></tr>
+            <tr><td data-label="Row">{{ row.number }}</td><td data-label="Email" class="wrap">{{ row.email|default:"-" }}</td><td data-label="Problem">{{ row.errors|join:" " }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -29,17 +29,17 @@
   {% elif results %}
     <p role="status"><strong>{{ ready }} of {{ results|length }} row{{ results|length|pluralize }} can be invited.</strong></p>
     <table class="data-table">
-      <thead><tr><th scope="col">Row</th><th scope="col">Email</th><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Team</th><th scope="col">Department</th><th scope="col">Check</th></tr></thead>
+      <thead><tr><th scope="col">Row</th><th scope="col">Check</th><th scope="col">Email</th><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Team</th><th scope="col">Department</th></tr></thead>
       <tbody>
         {% for row in results %}
           <tr>
             <td data-label="Row">{{ row.number }}</td>
-            <td data-label="Email">{{ row.email|default:"-" }}</td>
+            <td data-label="Check">{% if row.errors %}<span class="status bad">Not ready</span><p class="field-error">{{ row.errors|join:" " }}</p>{% else %}<span class="status ok">Ready</span>{% endif %}</td>
+            <td data-label="Email" class="wrap">{{ row.email|default:"-" }}</td>
             <td data-label="Name">{{ row.name|default:"-" }}</td>
             <td data-label="Role">{{ row.role_label|default:"-" }}</td>
             <td data-label="Team">{{ row.team.name|default:"-" }}</td>
             <td data-label="Department">{{ row.department.name|default:"-" }}</td>
-            <td data-label="Check">{% if row.errors %}<span class="status bad">Not ready</span><p class="field-error">{{ row.errors|join:" " }}</p>{% else %}<span class="status ok">Ready</span>{% endif %}</td>
           </tr>
         {% endfor %}
       </tbody>

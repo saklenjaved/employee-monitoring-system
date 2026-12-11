@@ -33,6 +33,15 @@
 
 ## Log
 
+### AL-20261211-99 · UI review fixes on the onboarding screens
+- **Date:** 2026-12-11
+- **Who:** saklen (asked). Claude (did the work) after the UI auditor agents and the permission reviewer.
+- **Type:** Fix
+- **Ticket:** A1, A7, A16, X6
+- **What:** opening a notification marks it read; the invite preview shows the check result second and wraps long addresses; a hidden Getting started list says so and can be shown again (audited); a wrong password on "Approve this PC" shows at the field; the weekly summary says "have not connected a PC yet" so it is not read as the dashboard's "no connected PC"; the dashboard says "See details", not "All clear", when its list is not empty.
+- **Verification:** 1,225 backend tests pass. Browser, demo database: mark read on open, hide and show, invite preview at 768 px. The password error and "See details" are covered by tests, not checked in the browser.
+- **Follow-ups:** older findings not fixed: repeated dashboard widgets; invisible screenshot status and low-contrast chips on the employee page; permission review minor points. No `UX-` tickets written to `todo.md`.
+
 ### AL-20261211-98 · P0 Admin fixes (A6, A15, A17, A18, A22, A23), review fixes, committed with the onboarding work
 - **Date:** 2026-12-11
 - **Who:** saklen (asked, and asked for the reviews and the commit). Claude and the test, acceptance and review agents.

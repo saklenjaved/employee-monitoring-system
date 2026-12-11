@@ -15,7 +15,7 @@
     {% include "includes/_list_head.html" %}
     {% for item in listing.page %}
       <tr>
-        <td data-label="Message">{% if not item.read_at %}<span class="status wait">New</span> {% endif %}<a href="{{ item.path }}">{{ item.message }}</a></td>
+        <td data-label="Message">{% if not item.read_at %}<span class="status wait">New</span> {% endif %}<a href="{% url 'notification_open' item.pk %}">{{ item.message }}</a></td>
         <td data-label="When">{{ item.created_at|date:"j M Y, H:i" }} IST</td>
       </tr>
     {% empty %}

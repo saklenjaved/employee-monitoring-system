@@ -17,7 +17,8 @@
   <form method="post" action="{% url 'pairing_approve' pc.pk %}" class="pc-action">
     {% csrf_token %}
     <label for="approve-password-{{ pc.pk }}">Your password</label>
-    <input id="approve-password-{{ pc.pk }}" type="password" name="current_password" autocomplete="current-password" required>
+    <input id="approve-password-{{ pc.pk }}" type="password" name="current_password" autocomplete="current-password" required{% if pc.password_error %} aria-invalid="true" aria-describedby="approve-error-{{ pc.pk }}" autofocus{% endif %}>
+    {% if pc.password_error %}<p class="field-error" id="approve-error-{{ pc.pk }}" role="alert">{{ pc.password_error }}</p>{% endif %}
     <button type="submit">Approve this PC</button>
   </form>
 </div>

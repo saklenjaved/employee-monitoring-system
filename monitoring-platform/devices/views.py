@@ -37,6 +37,7 @@ from .services import issue_registration_code, revoke_device, send_setup_invitat
 
 # Guesses per network address per hour, on top of the per-employee lock in accounts.pin.
 MONITORING_START_PER_IP_PER_HOUR = 30
+APPROVE_ERROR_KEY = "approve_pc_error"
 NEW_TOKEN_SESSION_KEY = "new_installer_token"
 
 PAIRING_MESSAGES = {
@@ -493,7 +494,10 @@ def pairing_approve(request, request_id):
     """Employee: approve one waiting PC after re-entering the account password."""
     form = PairingApproveForm(request.POST, user=request.user)
     if not form.is_valid():
-        messages.error(request, form.errors["current_password"][0])
+        error = form.errors["current_password"][0]
+        messages.error(request, error)
+        # The dashboard also shows it next to the password field it belongs to.
+        request.session[APPROVE_ERROR_KEY] = {"pc": str(request_id), "message": error}
         return redirect("dashboard_me")
     try:
         device = approve_request(request.user, request_id)

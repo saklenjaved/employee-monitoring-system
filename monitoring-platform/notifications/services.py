@@ -64,5 +64,14 @@ def unread_for(user):
     return Notification.objects.filter(recipient=user, organization=user.organization, read_at__isnull=True)
 
 
+def open_for(user, pk):
+    """Mark one of this person's notifications read and return it, or None when it is not theirs."""
+    notification = Notification.objects.filter(pk=pk, recipient=user, organization=user.organization).first()
+    if notification is not None and notification.read_at is None:
+        notification.read_at = timezone.now()
+        notification.save(update_fields=["read_at"])
+    return notification
+
+
 def mark_all_read(user):
     unread_for(user).update(read_at=timezone.now())

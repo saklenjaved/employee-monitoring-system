@@ -35,7 +35,8 @@ def send_offline_notices(organization, now):
 
 
 def send_weekly_summary(organization, now):
-    """Once a week: how many employees have no connected PC. Nothing is sent when all are connected."""
+    """Once a week: how many employees have never connected a PC. A PC that is only switched off counts as
+    connected, unlike the dashboard's "no connected PC", so the words differ. Nothing is sent when all have."""
     employees = User.objects.filter(organization=organization, role=Role.EMPLOYEE, is_active=True)
     total = employees.count()
     connected = (
@@ -51,7 +52,7 @@ def send_weekly_summary(organization, now):
     year, week, _ = now.isocalendar()
     notify_admins(
         organization,
-        f"Weekly setup summary: {total - connected} of {total} employees have no connected PC.",
+        f"Weekly setup summary: {total - connected} of {total} employees have not connected a PC yet.",
         reverse("deployment"),
         dedupe_key=f"weekly:{year}-{week}",
     )

@@ -95,7 +95,7 @@ class GettingStartedTests(TestCase):
     def test_hiding_it_is_per_organization(self):
         self.assertEqual(self.client.get(reverse("hide_getting_started")).status_code, 405)
         self.client.post(reverse("hide_getting_started"))
-        self.assertNotContains(self.client.get(reverse(URL)), "Getting started")
+        self.assertNotContains(self.client.get(reverse(URL)), "steps done")
         self.other_org.refresh_from_db()
         self.assertFalse(self.other_org.setup_checklist_hidden)
 

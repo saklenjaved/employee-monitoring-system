@@ -112,7 +112,7 @@ class NotificationTests(TestCase):
         send_all()
         send_all()
         summaries = Notification.objects.filter(organization=self.org, message__contains="Weekly")
-        self.assertEqual([n.message for n in summaries], ["Weekly setup summary: 1 of 2 employees have no connected PC."])
+        self.assertEqual([n.message for n in summaries], ["Weekly setup summary: 1 of 2 employees have not connected a PC yet."])
 
     def test_nothing_goes_to_a_deactivated_account_or_organization(self):
         self.employee.is_active = False

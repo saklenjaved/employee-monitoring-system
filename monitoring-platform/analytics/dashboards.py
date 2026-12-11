@@ -8,6 +8,7 @@ import csv
 from urllib.parse import urlencode
 from datetime import timedelta
 
+from django.contrib import messages
 from django.db import transaction
 from django.db.models import Q
 from django.urls import reverse
@@ -117,6 +118,12 @@ def my_dashboard(request):
         connection = connection_state(user)
         sync = sync_status(user)
         waiting = list(waiting_pcs_for(user))
+        # A wrong password on "Approve this PC" is shown once, next to that PC's field.
+        approve_error = request.session.pop("approve_pc_error", None)
+        if approve_error:
+            for pc in waiting:
+                if str(pc.pk) == approve_error["pc"]:
+                    pc.password_error = approve_error["message"]
         setup_open = open_window_for(user) is not None
         # A PC is being connected: the installer was downloaded (setup is open) or a PC is waiting, and no PC is
         # connected yet, or the PC was just approved and its agent has not checked in yet. The card then
@@ -327,6 +334,18 @@ def hide_getting_started(request):
     with transaction.atomic():
         Organization.objects.filter(pk=organization.pk).update(setup_checklist_hidden=True)
         record_event(request.user, "organization.checklist_hidden", organization=organization, target=organization)
+    messages.success(request, "Getting started is hidden. You can show it again at the bottom of this page.")
+    return redirect("dashboard_organization")
+
+
+@role_required(Role.ADMIN)
+@require_POST
+def show_getting_started(request):
+    """Admin: bring back a hidden Getting started checklist."""
+    organization = request.user.organization
+    with transaction.atomic():
+        Organization.objects.filter(pk=organization.pk).update(setup_checklist_hidden=False)
+        record_event(request.user, "organization.checklist_shown", organization=organization, target=organization)
     return redirect("dashboard_organization")
 
 

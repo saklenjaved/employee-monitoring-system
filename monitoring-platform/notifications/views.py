@@ -1,3 +1,4 @@
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
@@ -19,6 +20,15 @@ def notification_list(request):
         request, rows, COLUMNS, search_fields=("message",), default_sort="when", default_descending=True
     )
     return render(request, "notifications/list.html", {"listing": listing})
+
+
+@role_required(*NOTIFIED_ROLES)
+def notification_open(request, pk):
+    """Go to the page a notification is about. The path was set by the server when it was created."""
+    notification = services.open_for(request.user, pk)
+    if notification is None:
+        raise Http404
+    return redirect(notification.path)
 
 
 @role_required(*NOTIFIED_ROLES)
