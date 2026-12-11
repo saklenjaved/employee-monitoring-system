@@ -14,5 +14,6 @@ urlpatterns = [
     path("screenshots/", include("screenshots.urls")),
     path("storage/", include("screenshots.local_urls")),  # development-only local image storage; 404 unless it is in use
     path("audit/", include("audit.urls")),
+    path("notifications/", include("notifications.urls")),
     path("", include("accounts.urls")),
 ]

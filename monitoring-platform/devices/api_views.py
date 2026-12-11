@@ -10,7 +10,7 @@ from monitoring.ingestion import MAX_EVENTS_PER_BATCH, ingest_events
 from screenshots import services as screenshot_services
 
 from .authentication import DeviceAuthentication
-from .pairing import create_pairing_request, organization_for_token, poll_pairing, renew_credential
+from .pairing import create_pairing_request, owner_for_token, poll_pairing, renew_credential
 from .serializers import (
     PairingRequestSerializer,
     HeartbeatSerializer,
@@ -200,11 +200,11 @@ class PairingRequestView(APIView):
         serializer = PairingRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         details = dict(serializer.validated_data)
-        organization = organization_for_token(details.pop("org_token"))
+        organization, intended_user = owner_for_token(details.pop("org_token"))
         if organization is None:
             # The same message for a wrong or retired token, so the reply does not reveal which one it was.
             raise exceptions.ValidationError({"org_token": "invalid"})
-        pairing, token = create_pairing_request(details, organization)
+        pairing, token = create_pairing_request(details, organization, intended_user)
         body = {
             "request_id": str(pairing.id),
             "poll_token": token,

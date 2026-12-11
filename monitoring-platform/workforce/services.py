@@ -165,7 +165,7 @@ def update_team(actor, team, name, department, managers, employees):
     return team
 
 
-def create_person(actor, organization, email, full_name, role, employee_code, department, request):
+def create_person(actor, organization, email, full_name, role, employee_code, department, request, team=None):
     """Invite an Employee or Manager and email them an activation code. Returns (user, email_sent).
 
     A person who worked here before gets their old employee record back with the new details.
@@ -173,7 +173,7 @@ def create_person(actor, organization, email, full_name, role, employee_code, de
     """
     if role not in PERSON_ROLES:
         raise ValueError("Only Employee and Manager accounts are created here.")
-    _same_organization(organization, department)
+    _same_organization(organization, department, team)
     with transaction.atomic():
         user, membership, code = open_invitation(actor, organization, email, full_name, role)
         EmployeeProfile.objects.update_or_create(
@@ -181,6 +181,12 @@ def create_person(actor, organization, email, full_name, role, employee_code, de
             organization=organization,
             defaults={"department": department, "employee_code": employee_code},
         )
+        if team is not None:
+            _, added = UserTeam.objects.get_or_create(organization=organization, team=team, user=user)
+            if added:
+                record_event(
+                    actor, "team.updated", organization=organization, target=team, detail=_member_note([user.pk], [])
+                )
     # Sent after the commit, so a rolled-back invitation never emails a code.
     return user, send_activation_code(request, membership, code)
 

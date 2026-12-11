@@ -37,30 +37,22 @@ class SetupWindowTests(TestCase):
         cls.emp_b = make_user("e@b.test", Role.EMPLOYEE, cls.org_b)
 
     def test_opening_a_window_gives_the_employee_a_limited_time(self):
-        window, error = open_setup_window(self.admin_a, self.emp_a)
-        self.assertIsNone(error)
+        window = open_setup_window(self.admin_a, self.emp_a)
         self.assertEqual(window.user, self.emp_a)
         self.assertEqual(window.expires_at - window.opened_at, timedelta(minutes=settings.SETUP_WINDOW_MINUTES))
         self.assertTrue(AuditLog.objects.filter(action="setup_window.opened", target_id=str(window.id)).exists())
 
-    def test_only_one_window_is_open_per_organization(self):
-        open_setup_window(self.admin_a, self.emp_a)
-        window, error = open_setup_window(self.admin_a, self.other_a)
-        self.assertIsNone(window)
-        self.assertEqual(error, "another_open")
-
-    def test_an_expired_window_no_longer_blocks_a_new_one(self):
-        now = timezone.now()
-        open_setup_window(self.admin_a, self.emp_a, now=now)
-        later = now + timedelta(minutes=settings.SETUP_WINDOW_MINUTES + 1)
-        window, error = open_setup_window(self.admin_a, self.other_a, now=later)
-        self.assertIsNone(error)
-        self.assertEqual(window.user, self.other_a)
+    def test_two_employees_can_have_a_window_at_the_same_time(self):
+        first = open_setup_window(self.admin_a, self.emp_a)
+        second = open_setup_window(self.admin_a, self.other_a)
+        first.refresh_from_db()
+        self.assertIsNone(first.closed_at)
+        self.assertEqual(second.user, self.other_a)
 
     def test_another_organization_can_open_its_own_window(self):
         open_setup_window(self.admin_a, self.emp_a)
-        _, error = open_setup_window(make_user("admin@b.test", Role.ADMIN, self.org_b), self.emp_b)
-        self.assertIsNone(error)
+        window = open_setup_window(make_user("admin@b.test", Role.ADMIN, self.org_b), self.emp_b)
+        self.assertEqual(window.organization, self.org_b)
 
     def test_a_window_is_seen_only_by_its_employee(self):
         create_pairing_request(PC, self.org_a)
@@ -86,7 +78,7 @@ class WaitingPcTests(TestCase):
         self.assertEqual(waiting_pcs_for(self.emp).count(), 0)
 
     def test_a_pc_asking_during_the_window_is_shown(self):
-        window, _ = open_setup_window(self.admin, self.emp)
+        window = open_setup_window(self.admin, self.emp)
         create_pairing_request(PC, self.org)
         self.assertEqual(waiting_pcs_for(self.emp).get().device_name, "LAPTOP-7")
 
@@ -116,7 +108,7 @@ class ApprovalWebTests(TestCase):
 
     def setUp(self):
         cache.clear()
-        self.window, _ = open_setup_window(self.admin, self.emp)
+        self.window = open_setup_window(self.admin, self.emp)
         self.request, self.token = create_pairing_request(PC, self.org)
         self.client.force_login(self.emp)
 
@@ -245,7 +237,7 @@ class PollApiTests(TestCase):
     def setUp(self):
         cache.clear()
         self.api = APIClient()
-        self.window, _ = open_setup_window(self.admin, self.emp)
+        self.window = open_setup_window(self.admin, self.emp)
         self.enrollment_token = issue_enrollment_token(self.org)
 
     def create(self):

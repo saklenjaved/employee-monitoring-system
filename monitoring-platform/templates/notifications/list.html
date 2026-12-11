@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block crumbs %}<a href="{% url 'dashboard' %}">Dashboard</a><span class="sep">/</span>Notifications{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Notifications</h1>
+  {% if unread_notification_count %}
+    <form method="post" action="{% url 'notification_read_all' %}">
+      {% csrf_token %}
+      <button type="submit" class="secondary">Mark all as read</button>
+    </form>
+  {% endif %}
+  {% include "includes/_list_bar.html" %}
+  <table class="data-table">
+    {% include "includes/_list_head.html" %}
+    {% for item in listing.page %}
+      <tr>
+        <td data-label="Message">{% if not item.read_at %}<span class="status wait">New</span> {% endif %}<a href="{{ item.path }}">{{ item.message }}</a></td>
+        <td data-label="When">{{ item.created_at|date:"j M Y, H:i" }} IST</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="2" class="muted">{% if listing.filtered %}Nothing matches your search. <a href="{{ request.path }}">Clear search</a>.{% else %}No notifications yet. You will see setup updates here.{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  {% include "includes/_list_footer.html" %}
+</div>
+{% endblock %}

@@ -16,8 +16,8 @@
   .emp-admin .pills { display: flex; flex-wrap: wrap; gap: 6px; }
   .emp-admin .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: .76em; font-weight: 600; background: var(--c-surface-2); border: 1px solid var(--c-border); white-space: nowrap; }
   .emp-admin .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-  .emp-admin .pill.ok { color: var(--c-success); background: var(--c-success-bg); border-color: transparent; }
-  .emp-admin .pill.bad { color: var(--c-danger); background: var(--c-danger-bg); border-color: transparent; }
+  .emp-admin .pill.ok { color: var(--c-success-text); background: var(--c-success-bg); border-color: transparent; }
+  .emp-admin .pill.bad { color: var(--c-danger-text); background: var(--c-danger-bg); border-color: transparent; }
   .emp-admin .pill.wait { color: #b45309; background: #fef3c7; border-color: transparent; }
   :root[data-theme="dark"] .emp-admin .pill.wait { color: #fbbf24; background: #3a2a0c; }
   .emp-admin .actions { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -78,7 +78,9 @@
   .emp-admin .live-facts dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
   .emp-admin .live-facts .live-wrap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .emp-admin .live-state { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: .9em; background: var(--c-surface-2); color: var(--c-muted); transition: background .4s ease, color .4s ease; }
-  .emp-admin .live-state.ok { color: var(--c-success); background: var(--c-success-bg); }
+  .emp-admin .live-state.ok { color: var(--c-success-text); background: var(--c-success-bg); }
+  .emp-admin .live-state.wait { color: #b45309; background: #fef3c7; }
+  :root[data-theme="dark"] .emp-admin .live-state.wait { color: #fbbf24; background: #3a2a0c; }
   @keyframes live-in { from { opacity: .4; } to { opacity: 1; } }
   @keyframes live-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-success) 45%, transparent); } 50% { box-shadow: 0 0 0 4px transparent; } }
   .emp-admin .legend-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -171,8 +173,8 @@
       {% if live.agent.state == "up_to_date" or live.agent.state == "uploading" %}<span class="pill ok">PC online</span>
       {% elif live.agent.state == "offline" %}<span class="pill bad">PC offline</span>
       {% else %}<span class="pill wait">No PC connected</span>{% endif %}
-      {% if monitoring_window.enabled %}<span class="pill ok">Monitoring on</span>{% else %}<span class="pill">Monitoring off</span>{% endif %}
-      {% if employee.is_active %}<span class="pill ok">Active</span>{% else %}<span class="pill bad">Deactivated</span>{% endif %}
+      <span class="pill {{ live.monitoring.tone }}">{{ live.monitoring.label }}</span>
+      {% if invitation_pending %}<span class="pill wait">Pending activation</span>{% elif employee.is_active %}<span class="pill ok">Active</span>{% else %}<span class="pill bad">Deactivated</span>{% endif %}
     </div>
     <div class="actions">
       {% if can_view_screenshots %}<a class="button" href="{% url 'screenshot_list' %}?employee={{ employee.pk }}&amp;start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}">Screenshots</a>{% endif %}
@@ -229,7 +231,7 @@
         <div><dt>Name</dt><dd>{{ employee.full_name|default:"—" }}</dd></div>
         <div><dt>Email</dt><dd>{{ employee.email }}</dd></div>
         <div><dt>Role</dt><dd>{{ employee.get_role_display }}</dd></div>
-        <div><dt>Account</dt><dd>{% if employee.is_active %}Active{% else %}Deactivated{% endif %}</dd></div>
+        <div><dt>Account</dt><dd>{% if invitation_pending %}Pending activation{% elif employee.is_active %}Active{% else %}Deactivated{% endif %}</dd></div>
       </dl>
     </section>
 
@@ -266,7 +268,7 @@
           <div><dt>Monitored days</dt><dd>{{ monitoring_window.days }}</dd></div>
           <div><dt>Monitored hours</dt><dd>{{ monitoring_window.start }}&ndash;{{ monitoring_window.end }}</dd></div>
           <div><dt>Time zone</dt><dd>{{ monitoring_window.timezone }}</dd></div>
-          <div><dt>Monitoring</dt><dd>{% if monitoring_window.enabled %}On{% else %}Off{% endif %}</dd></div>
+          <div><dt>Organization monitoring</dt><dd>{% if monitoring_window.enabled %}On{% else %}Off{% endif %}</dd></div>
         </dl>
       </div>
       {% endif %}

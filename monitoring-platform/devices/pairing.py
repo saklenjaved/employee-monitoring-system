@@ -7,16 +7,20 @@ monitoring. The agent then collects its credential once, using a secret token it
 """
 import hashlib
 import hmac
+import re
 import secrets
 from datetime import timedelta
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import F, Q
+from django.urls import reverse
 from django.utils import timezone
 
+from accounts.models import Role
 from accounts.services import active_membership
 from audit.services import record_event
+from notifications.services import notify, notify_admins
 from organizations.models import Organization
 
 from .models import Device, MonitoringStart, PairingRequest, SetupWindow
@@ -31,62 +35,66 @@ class PairingError(Exception):
         self.code = code
 
 
+def _close_expired_windows(organization, now):
+    SetupWindow.objects.filter(organization=organization, closed_at__isnull=True, expires_at__lte=now).update(
+        closed_at=now
+    )
+
+
+def _own_window(user, opened_by, now):
+    """The employee's open window, or a new one. Each employee has at most one open window."""
+    window = SetupWindow.objects.select_for_update().filter(
+        organization=user.organization, user=user, closed_at__isnull=True
+    ).first()
+    if window is not None:
+        return window, False
+    # The employee's install token carries over, so an installed PC keeps its token across setup windows.
+    # Only a new download replaces it.
+    previous = SetupWindow.objects.filter(organization=user.organization, user=user).order_by("-opened_at").first()
+    try:
+        with transaction.atomic():
+            window = SetupWindow.objects.create(
+                organization=user.organization,
+                user=user,
+                install_token_hash=previous.install_token_hash if previous else "",
+                opened_by=opened_by,
+                opened_at=now,
+                expires_at=now + timedelta(minutes=settings.SETUP_WINDOW_MINUTES),
+            )
+    except IntegrityError:
+        # A double click: the other request made the window first.
+        return SetupWindow.objects.get(user=user, closed_at__isnull=True), False
+    return window, True
+
+
 def open_setup_window(actor, employee, now=None):
-    """Open a setup window for `employee`. Returns (window, None) or (None, "another_open")."""
+    """An Admin opens a setup window for `employee`, or gives their open one a fresh full time."""
     now = now or timezone.now()
-    organization = employee.organization
     with transaction.atomic():
-        SetupWindow.objects.filter(
-            organization=organization, closed_at__isnull=True, expires_at__lte=now
-        ).update(closed_at=now)
-        # The employee's install token carries over, so an installed PC keeps its token across setup windows.
-        # Only a new download replaces it.
-        previous = SetupWindow.objects.filter(user=employee).order_by("-opened_at").first()
-        try:
-            with transaction.atomic():
-                window = SetupWindow.objects.create(
-                    organization=organization,
-                    user=employee,
-                    install_token_hash=previous.install_token_hash if previous else "",
-                    opened_by=actor,
-                    opened_at=now,
-                    expires_at=now + timedelta(minutes=settings.SETUP_WINDOW_MINUTES),
-                )
-        except IntegrityError:
-            return None, "another_open"
-        record_event(actor, "setup_window.opened", organization=organization, target=window)
-    return window, None
+        _close_expired_windows(employee.organization, now)
+        window, created = _own_window(employee, actor, now)
+        if not created:
+            window.opened_by = actor
+            window.expires_at = now + timedelta(minutes=settings.SETUP_WINDOW_MINUTES)
+            window.save(update_fields=["opened_by", "expires_at"])
+        record_event(actor, "setup_window.opened", organization=employee.organization, target=window)
+    return window
 
 
 def ensure_setup_window(user, now=None):
-    """Open an approval window for this employee's own download. Returns the window, or None.
-
-    None means another employee's window is open right now. Only one window is open per organization,
-    so a waiting PC is never shown to the wrong employee. The employee tries again in a few minutes.
-    """
+    """The approval window for this employee's own download. Other employees' windows do not block it."""
     now = now or timezone.now()
-    organization = user.organization
     with transaction.atomic():
-        SetupWindow.objects.filter(organization=organization, closed_at__isnull=True, expires_at__lte=now).update(
-            closed_at=now
-        )
-        open_now = SetupWindow.objects.filter(organization=organization, closed_at__isnull=True).first()
-        if open_now is not None:
-            return open_now if open_now.user_id == user.pk else None
-        previous = SetupWindow.objects.filter(user=user).order_by("-opened_at").first()
-        return SetupWindow.objects.create(
-            organization=organization,
-            user=user,
-            install_token_hash=previous.install_token_hash if previous else "",
-            opened_by=user,
-            opened_at=now,
-            expires_at=now + timedelta(minutes=settings.SETUP_WINDOW_MINUTES),
-        )
+        _close_expired_windows(user.organization, now)
+        window, _ = _own_window(user, user, now)
+    return window
 
 
 def open_window_for(user, now=None):
     now = now or timezone.now()
-    return SetupWindow.objects.filter(user=user, closed_at__isnull=True, expires_at__gt=now).first()
+    return SetupWindow.objects.filter(
+        organization=user.organization, user=user, closed_at__isnull=True, expires_at__gt=now
+    ).first()
 
 
 def issue_enrollment_token(organization):
@@ -97,28 +105,36 @@ def issue_enrollment_token(organization):
     return token
 
 
-def organization_for_token(token):
-    """The active organization that owns this enrollment token, or None.
+def owner_for_token(token):
+    """Who this enrollment token belongs to: (organization, employee).
 
-    Two kinds of token work: an organization's installer token, and the token in an employee's install
-    package. That token keeps working after its setup window closes or a newer window opens, so an installed
-    PC can ask to connect again. It stops only when the employee downloads a new installer. Approval still
-    needs an open window and the employee's password.
+    Two kinds of token work. An organization's installer token names no employee: (organization, None).
+    The token in an employee's install package names that employee. It keeps working after its setup window
+    closes, so an installed PC can ask to connect again. It stops only when the employee downloads a new
+    installer. Approval still needs an open window and the employee's password. An unknown token gives
+    (None, None).
     """
     if not token:
-        return None
+        return None, None
     token_hash = hash_secret(token)
     organization = Organization.objects.filter(enrollment_token_hash=token_hash, is_active=True).first()
     if organization is not None:
-        return organization
+        return organization, None
     window = SetupWindow.objects.filter(
         install_token_hash=token_hash, organization__is_active=True, user__is_active=True
     ).select_related("organization", "user").order_by("-opened_at").first()
     if window is None:
-        return None
+        return None, None
     # Only the employee's current token counts. An older download's token stops with the next download.
     current = SetupWindow.objects.filter(user=window.user).order_by("-opened_at").first()
-    return window.organization if current is not None and current.install_token_hash == token_hash else None
+    if current is None or current.install_token_hash != token_hash:
+        return None, None
+    return window.organization, window.user
+
+
+def organization_for_token(token):
+    """The active organization that owns this enrollment token, or None."""
+    return owner_for_token(token)[0]
 
 
 def issue_install_token(window):
@@ -129,7 +145,7 @@ def issue_install_token(window):
     return token
 
 
-def create_pairing_request(details, organization, now=None):
+def create_pairing_request(details, organization, intended_user=None, now=None):
     """A PC asks to connect. Returns (request, poll_token). The token is shown once, to the agent.
 
     A PC that asks again while its earlier request is still waiting gets that same request back, with a new
@@ -142,6 +158,7 @@ def create_pairing_request(details, organization, now=None):
             PairingRequest.objects.select_for_update()
             .filter(
                 organization=organization,
+                intended_user=intended_user,
                 device_name=details["device_name"],
                 status=PairingRequest.Status.PENDING,
                 expires_at__gt=now,
@@ -150,7 +167,9 @@ def create_pairing_request(details, organization, now=None):
             .first()
         )
         if request is None:
-            request = PairingRequest(organization=organization, device_name=details["device_name"])
+            request = PairingRequest(
+                organization=organization, intended_user=intended_user, device_name=details["device_name"]
+            )
         # The newest request wins. The old poll token stops working, and the agent that asked gets the new one.
         request.poll_token_hash = hash_secret(token)
         request.os_version = details["os_version"]
@@ -159,18 +178,65 @@ def create_pairing_request(details, organization, now=None):
         request.requested_at = now
         request.expires_at = now + timedelta(minutes=settings.PAIRING_REQUEST_MINUTES)
         request.save()
+        _tell_employee_pc_is_ready(request, now)
     return request, token
 
 
+def _tell_employee_pc_is_ready(request, now):
+    """Notify the employee who can approve this PC right now. Nobody is told when no employee can see it."""
+    employee = request.intended_user
+    if employee is None:
+        # An organization-token PC: the one employee with an Admin-opened window, if there is only one.
+        window = SetupWindow.objects.filter(
+            organization=request.organization,
+            closed_at__isnull=True,
+            expires_at__gt=now,
+            opened_by__role=Role.ADMIN,
+        ).first()
+        employee = window.user if window else None
+    if employee is None or not waiting_pcs_for(employee, now).filter(pk=request.pk).exists():
+        return
+    # The name comes from the PC and goes into an email, so spaces and symbols that could form a message are dropped.
+    name = re.sub(r"[^A-Za-z0-9._-]", "", request.device_name)[:63]
+    if request.intended_user_id is None:
+        # An organization-token PC names nobody, so it is never called "your PC".
+        message = f"A PC named {name} is waiting to connect. Approve it on your dashboard only if it is your computer."
+    else:
+        message = f"Your PC {name} is ready. Approve it on your dashboard."
+    notify(
+        employee,
+        message,
+        reverse("dashboard_me"),
+        dedupe_key=f"pc:{request.pk}",
+    )
+
+
 def waiting_pcs_for(user, now=None):
-    """PCs the employee may approve right now: open window, and requests still waiting since it opened."""
+    """PCs the employee may approve right now: open window, and requests still waiting since it opened.
+
+    A PC from the employee's own installer is shown only to that employee. A PC installed with the
+    organization's token names nobody, so it is shown only when this employee's window was opened by an
+    Admin and no other Admin-opened window exists. Otherwise one person could approve another's PC.
+    """
     now = now or timezone.now()
     window = open_window_for(user, now)
     if window is None:
         return PairingRequest.objects.none()
+    shown = Q(intended_user=user)
+    admin_windows = list(
+        SetupWindow.objects.filter(
+            organization=window.organization,
+            closed_at__isnull=True,
+            expires_at__gt=now,
+            opened_by__role=Role.ADMIN,
+        ).values_list("pk", flat=True)[:2]
+    )
+    if admin_windows == [window.pk]:
+        shown |= Q(intended_user__isnull=True)
     # A PC that asked a few minutes before the window opened is still shown, since its request is not yet expired.
     earliest = window.opened_at - timedelta(minutes=settings.PAIRING_REQUEST_MINUTES)
     return PairingRequest.objects.filter(
+        shown,
         organization=window.organization,
         status=PairingRequest.Status.PENDING,
         expires_at__gt=now,
@@ -241,6 +307,12 @@ def approve_request(user, request_id, now=None):
         window.closed_at = now
         window.save(update_fields=["closed_at"])
         record_event(user, "device.pairing_approved", organization=user.organization, target=device)
+        notify_admins(
+            user.organization,
+            f"{user.full_name}'s PC {device.name} is connected. You can start monitoring.",
+            reverse("person_detail", args=[user.pk]),
+            dedupe_key=f"connected:{request.pk}",
+        )
         # Approving the PC only registers it. Monitoring starts later: the Admin asks, then the employee confirms.
         # A start left pending from an earlier approval of this PC is replaced, so only one stays pending.
         MonitoringStart.objects.filter(device=device, status=MonitoringStart.Status.PENDING).update(

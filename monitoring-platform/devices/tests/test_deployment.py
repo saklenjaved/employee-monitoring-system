@@ -49,7 +49,7 @@ class DeploymentTests(TestCase):
 
     def test_making_a_token_shows_it_once_and_it_works_for_this_organization(self):
         self.client.force_login(self.admin_a)
-        response = self.client.post(reverse("deployment_token_new"))
+        response = self.client.post(reverse("deployment_token_new"), follow=True)
         token = response.context["token"]
         self.assertContains(response, token)
         self.assertEqual(organization_for_token(token), self.org_a)
@@ -58,18 +58,18 @@ class DeploymentTests(TestCase):
 
     def test_the_token_is_audited_without_its_value(self):
         self.client.force_login(self.admin_a)
-        token = self.client.post(reverse("deployment_token_new")).context["token"]
+        token = self.client.post(reverse("deployment_token_new"), follow=True).context["token"]
         entry = AuditLog.objects.get(action="enrollment_token.issued")
         self.assertNotIn(token, f"{entry.detail}{entry.actor_email}")
 
     def test_a_new_token_stops_the_old_one_and_stays_inside_the_organization(self):
         self.client.force_login(self.admin_a)
-        old = self.client.post(reverse("deployment_token_new")).context["token"]
-        new = self.client.post(reverse("deployment_token_new")).context["token"]
+        old = self.client.post(reverse("deployment_token_new"), follow=True).context["token"]
+        new = self.client.post(reverse("deployment_token_new"), follow=True).context["token"]
         self.assertIsNone(organization_for_token(old))
         self.assertEqual(organization_for_token(new), self.org_a)
         self.client.force_login(self.admin_b)
-        other = self.client.post(reverse("deployment_token_new")).context["token"]
+        other = self.client.post(reverse("deployment_token_new"), follow=True).context["token"]
         self.assertEqual(organization_for_token(other), self.org_b)
         self.assertEqual(organization_for_token(new), self.org_a)
 

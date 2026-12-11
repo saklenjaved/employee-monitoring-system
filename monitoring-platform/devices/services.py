@@ -13,6 +13,7 @@ from django.core.mail import send_mail
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.db.models import Q
 from django.utils import timezone
 
 from accounts.services import active_membership
@@ -144,8 +145,12 @@ def reset_setup(user):
         user=user,
         status__in=[MonitoringStart.Status.AWAITING_CONSENT, MonitoringStart.Status.PENDING, MonitoringStart.Status.CONFIRMED],
     ).update(status=MonitoringStart.Status.EXPIRED, expires_at=now)
+    # Expire requests from this employee's installer, and ownerless requests from their own PCs (by name).
+    own_pc_names = Device.objects.filter(organization=user.organization, user=user).values_list("name", flat=True)
     PairingRequest.objects.filter(
-        organization=user.organization, status=PairingRequest.Status.PENDING
+        Q(device_name__in=own_pc_names, intended_user__isnull=True) | Q(intended_user=user),
+        organization=user.organization,
+        status=PairingRequest.Status.PENDING,
     ).update(status=PairingRequest.Status.EXPIRED, expires_at=now)
 
 

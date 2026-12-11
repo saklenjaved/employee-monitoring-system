@@ -8,15 +8,17 @@ import csv
 from urllib.parse import urlencode
 from datetime import timedelta
 
+from django.db import transaction
 from django.db.models import Q
 from django.urls import reverse
 from django.http import Http404, HttpResponse, JsonResponse
+from django.views.decorators.http import require_POST
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from accounts.permissions import role_required
 from audit.services import entries_about, record_event
-from accounts.models import Role
+from accounts.models import MembershipStatus, Role
 from monitoring.models import MonitoringPolicy
 from screenshots.models import ScreenshotPolicy
 from monitoring.services import get_policy, report_zone, zone_context
@@ -27,6 +29,9 @@ from devices.start import monitoring_status
 from screenshots.services import can_view_screenshots, visible_screenshots
 from workforce.services import visible_employees, visible_teams
 
+from organizations.models import Organization
+
+from . import getting_started
 from .forms import DateRangeForm
 from .services import (
     MONITORING_GROUPS,
@@ -173,6 +178,10 @@ def employee_dashboard(request, pk):
             "report": usage_for(request.user, employee, start, end),
             "own": False,
             "live": employee_live(employee),
+            # A person who has not activated yet is inactive too, but they were not deactivated.
+            "invitation_pending": employee.memberships.filter(
+                organization=employee.organization, status=MembershipStatus.PENDING
+            ).exists(),
             "monitoring_window": _monitoring_window(request.user.organization),
             "can_view_screenshots": can_view,
             "screenshots": shots,
@@ -282,6 +291,8 @@ def organization_dashboard(request):
             "report": report,
             "team_performance": team_performance,
             "live": live,
+            "checklist": getting_started.checklist(organization),
+            "no_data_yet": not getting_started.has_data(organization),
             "to_connect": employees_to_connect(request.user),
             "monitoring_rows": _filtered_rows(
                 monitoring_360_rows(report["employees"], live["employees"]), request.GET.get("group", "")
@@ -306,6 +317,17 @@ def organization_dashboard(request):
 def _filtered_rows(rows, group):
     """All rows, or only the ones in the chosen monitoring group (from the overview counts)."""
     return employees_in_group(rows, group) if group in MONITORING_GROUPS else rows
+
+
+@role_required(Role.ADMIN)
+@require_POST
+def hide_getting_started(request):
+    """Admin: close the Getting started checklist for the organization."""
+    organization = request.user.organization
+    with transaction.atomic():
+        Organization.objects.filter(pk=organization.pk).update(setup_checklist_hidden=True)
+        record_event(request.user, "organization.checklist_hidden", organization=organization, target=organization)
+    return redirect("dashboard_organization")
 
 
 @role_required(Role.ADMIN)

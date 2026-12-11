@@ -79,6 +79,7 @@ def settings_page(request):
         except ValueError as error:
             form.add_error(None, str(error))
         else:
+            services.mark_reviewed(organization)
             messages.success(request, "Settings saved. Each PC applies them within about a minute; the table below shows which PCs have them.")
             return redirect("screenshot_settings")
     return render(request, "screenshots/settings.html", {

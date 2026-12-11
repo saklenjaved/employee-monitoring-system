@@ -33,6 +33,48 @@
 
 ## Log
 
+### AL-20261211-98 · P0 Admin fixes (A6, A15, A17, A18, A22, A23), review fixes, committed with the onboarding work
+- **Date:** 2026-12-11
+- **Who:** saklen (asked, and asked for the reviews and the commit). Claude and the test, acceptance and review agents.
+- **Type:** Fix
+- **Ticket:** A6, A15, A17, A18, A22, A23
+- **Why:** each was a place where the Admin saw something wrong or untrue.
+- **What:** correct activation-code wording and no 500 on a double submit; "Resend link" works; the installer token is shown once after a redirect; revoking a PC no longer expires other people's pairing requests; the monitoring pill shows the person's own state ("Monitoring ended", "Pending activation" included); pending invitations are counted. After the reviews: an organization-token PC is never called "your PC", PC names are filtered in notices, hiding the checklist is audited, checklist styling, status contrast, one current setup step, and a correctable bulk-invite preview.
+- **Decision:** none. X2/A2 (time zones) deferred by saklen.
+- **Verification:** 1,220 backend tests pass. Acceptance check of the P0 lines before the review fixes: no failure; A18, A15 email and A22 Active/Paused not verified in the app. The review fixes were not checked in a browser. Agent tests not run (no agent change).
+- **Follow-ups:** open: the two pairing risks in architecture §5.3 (data can land in another person's account); minor UI findings (page and button names, mark-notification-read, phone target sizes). Ticket status in `todo.md` waits for the owner's yes.
+
+### AL-20261211-97 · Admins are told when a PC is approved
+- **Date:** 2026-12-11
+- **Who:** saklen (asked). Claude (did the work).
+- **Type:** Feature
+- **Ticket:** X6, A20
+- **Why:** after an employee approves a PC, the Admin had no way to know that monitoring can be started.
+- **What:** approving a PC notifies the organization's Admins in the app and by email, with a link to the person (`devices/pairing.py`). This answers the open question of AL-20261211-96: "PC ready" goes to the employee, and the Admins get this second notice.
+- **Verification:** backend tests pass, with two new ones. Not checked in the browser; email off.
+- **Follow-ups:** none.
+
+### AL-20261211-96 · Acceptance check for A1, A7, A16 + E4, X6 + A20; "PC ready" for IT-installed PCs
+- **Date:** 2026-12-11
+- **Who:** saklen (asked). Claude and the acceptance-verifier agent.
+- **Type:** Fix
+- **Ticket:** A1, A7, A16, E4, X6, A20
+- **Why:** check each Acceptance line in the running app.
+- **What:** A7 and A16 + E4 passed. One failure, fixed: an organization-token PC sent no "PC ready" notice; it now goes to the one employee who can approve it.
+- **Verification:** all backend tests pass after the fix; the fix is covered by three new tests, not rechecked in the browser. Not verified: A1 steps 2 to 5 ticking in the app (step 1 was seen), invitation accepted and every email (email off), the agent over HTTPS.
+- **Follow-ups:** confirm "PC ready" is meant for the employee, not the Admin.
+
+### AL-20261211-95 · A1, A7, A16 + E4, X6 + A20 built again from the tickets
+- **Date:** 2026-12-11
+- **Who:** saklen (asked, and approved the plan). Claude (did the work).
+- **Type:** Feature
+- **Ticket:** A1, A7, A16, E4, X6, A20
+- **Why:** each handoff in onboarding made someone wait or guess. An earlier build of these tickets is saved in a Git stash; the user asked for a new build, so it was not used. IDs below 95 are left free for that stash.
+- **What:** per-employee setup windows and pairing bound to the install token; "Invite many" (`workforce/bulk.py`); `notifications` app, top bar bell and `send_notifications` (added to `schedule_summaries.ps1`); Getting started checklist. Migrations: `devices.0010`, `monitoring.0006`, `screenshots.0004`, `organizations.0003`, `notifications.0001`. No agent or payload change. Also fixed in the uncommitted dashboard work: invited Managers are counted in "invitations pending".
+- **Decision:** approved plan: password approval stays; an organization-token PC shows only with exactly one Admin-opened window; 100 rows at most; no "set up monitoring after activation" box (needs DEC-17b); A1 built without X2.
+- **Verification:** 1,207 backend tests pass; changed-line coverage 97.3% (run on a temporary Git index, nothing staged). Adversarial tester found 2 bugs, both fixed. Permission review: no Blocker, 3 Major; the warning text was restored, the other two are open. Browser, demo database: checklist, a saved setting ticking its step, invite preview and result, phone width, notifications page in dark theme. Not checked in a browser: pairing, the employee's pages, real email. `ui-ux-review` and the UI auditor agents not run. Agent tests not run (no agent change).
+- **Follow-ups:** open decisions: the two pairing risks in architecture §5.3; sending bulk-invite emails outside the web request. Ticket status in `todo.md` waits for the owner's yes.
+
 ### AL-20261206-25 · UX-super-admin-ui merged into `feature/explore`; one log ID renumbered
 - **Date:** 2026-12-06
 - **Who:** Irfan (asked for the merge). Claude (merged). saklen did the work on `feature/UX-super-admin-ui`.

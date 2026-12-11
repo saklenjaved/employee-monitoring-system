@@ -323,6 +323,24 @@ LOCKED_MESSAGE = "This code is locked after too many wrong tries. Ask your admin
 PASSWORD_NEEDED_MESSAGE = "Choose a password to finish activation."
 
 
+def _tell_admins_about_activation(request, user, membership):
+    # Imported here: notifications reads accounts, so a top-level import would go in a circle.
+    from notifications.services import notify_admins
+
+    if membership.role == Role.ADMIN:
+        path = reverse("dashboard_organization")
+    else:
+        path = reverse("person_detail", args=[user.pk])
+    notify_admins(
+        membership.organization,
+        f"{user.full_name} accepted the invitation.",
+        path,
+        dedupe_key=f"accepted:{membership.pk}",
+        request=request,
+        except_user=user,
+    )
+
+
 def activate_membership(request, email, code, password=""):
     """Activate a pending invitation with its code. Returns (user, error_message); the message is "" on success.
 
@@ -377,4 +395,5 @@ def activate_membership(request, email, code, password=""):
         membership.activated_at = timezone.now()
         membership.save(update_fields=["status", "activated_at"])
         record_event(user, "user.activated", organization=membership.organization, target=user)
+        _tell_admins_about_activation(request, user, membership)
     return user, ""

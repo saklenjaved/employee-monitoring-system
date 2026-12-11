@@ -4,7 +4,7 @@
 {% block content %}
 <div class="card">
   <h1>New person</h1>
-  <p class="muted">The person receives an email with a link to choose a password.</p>
+  <p class="muted">The person receives an email with an 8-digit activation code.</p>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

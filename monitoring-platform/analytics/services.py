@@ -21,7 +21,15 @@ from accounts.services import platform_admins
 from audit.models import AuditLog
 from devices.models import Device, MonitoringStart
 from devices.services import sync_state, sync_status
-from devices.start import STATUS_ACTIVE, STATUS_PAUSED, monitoring_statuses
+from devices.start import (
+    STATUS_ACTIVE,
+    STATUS_AWAITING,
+    STATUS_NOT_CONNECTED,
+    STATUS_PAUSED,
+    STATUS_READY,
+    monitoring_status,
+    monitoring_statuses,
+)
 from monitoring.models import EventType, MonitoringEvent
 from monitoring.services import report_zone
 from organizations.models import Organization
@@ -29,7 +37,7 @@ from organizations.services import INVITATION_STALE_DAYS, attention_reasons
 from productivity.models import UNCLASSIFIED, Category, ItemType
 from productivity.services import Classifier, create_rule
 from workforce.models import EmployeeProfile, UserTeam
-from workforce.services import visible_employees, visible_teams
+from workforce.services import people_for, visible_employees, visible_teams
 
 from .models import ActivityDaily, ItemUsageDaily
 
@@ -503,9 +511,30 @@ def attendance_by_day(employee, start_date, end_date):
     return rows
 
 
+# This employee's own state. Anything not listed (starting, PC offline, error) reads "Monitoring not active".
+MONITORING_LABELS = {
+    STATUS_ACTIVE: ("Monitoring active", "ok"),
+    STATUS_PAUSED: ("Monitoring paused", "wait"),
+    STATUS_AWAITING: ("Waiting for employee", "wait"),
+    STATUS_READY: ("Monitoring not set up", ""),
+    STATUS_NOT_CONNECTED: ("Monitoring not set up", ""),
+}
+
+
 def employee_live(employee, now=None):
     """What the Admin or Manager sees on an employee's page: the agent's state, plus the latest activity."""
-    return {"agent": sync_status(employee, now), "recent": recent_activity(employee)}
+    status = monitoring_status(employee, now)
+    label, tone = MONITORING_LABELS.get(status, ("Monitoring not active", "wait"))
+    # A connected PC that was monitored before is not "not set up": its approval has ended.
+    if status == STATUS_READY and MonitoringStart.objects.filter(
+        organization=employee.organization, user=employee, device__is_active=True, confirmed_at__isnull=False
+    ).exists():
+        label = "Monitoring ended"
+    return {
+        "agent": sync_status(employee, now),
+        "recent": recent_activity(employee),
+        "monitoring": {"label": label, "tone": tone},
+    }
 
 
 def live_employee_rows(viewer, now=None):
@@ -618,6 +647,8 @@ def live_status(viewer):
         "employee_count": len(ids),
         "active_count": people.filter(is_active=True).count(),
         "inactive_count": people.filter(is_active=False).count(),
+        # Invited Managers are counted too: the same people as the "Open invitations" list that this number links to.
+        "invitation_pending_count": people_for(viewer).filter(has_pending_invite=True).count(),
         "not_signed_in_count": people.filter(is_active=True, last_login__isnull=True).count(),
         "registered_count": agents["total"] - agents["revoked"],
         "pending_approvals": PairingRequest.objects.filter(
@@ -630,8 +661,10 @@ def live_status(viewer):
         "employees": employees,
         "checked_at": timezone.now(),
     }
-    # Attention: PCs waiting for approval, devices that stopped reporting, and employees not signed in yet.
-    live["attention_count"] = live["pending_approvals"] + live["not_signed_in_count"] + agents["offline"]
+    # Attention: PCs waiting for approval, silent devices, open invitations and people who never signed in.
+    live["attention_count"] = (
+        live["pending_approvals"] + live["invitation_pending_count"] + live["not_signed_in_count"] + agents["offline"]
+    )
     live["monitoring_active_count"] = monitoring_overview(viewer)["active_count"]
     live["activity"] = live_activity(viewer)
     return live

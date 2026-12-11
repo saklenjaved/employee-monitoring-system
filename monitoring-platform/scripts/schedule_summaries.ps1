@@ -1,4 +1,5 @@
 # Runs "manage.py build_summaries" every 5 minutes, so the dashboards show new activity.
+# It also runs "manage.py send_notifications" (offline PCs and the weekly summary; it never sends twice).
 # The dashboards read daily totals, and this command builds them from the raw events.
 #
 #   .\monitoring-platform\scripts\schedule_summaries.ps1            create the task (runs as you, only while you are signed in)
@@ -22,7 +23,7 @@ if ($Remove) {
 if (-not (Test-Path $Python)) { throw "Virtual environment not found. Create it in monitoring-platform\.venv first (see monitoring-platform\README.md)." }
 
 # DJANGO_DEBUG=1 matches how the local development server runs. A real server uses its own environment instead.
-$Command = "set DJANGO_DEBUG=1&& `"$Python`" manage.py build_summaries"
+$Command = "set DJANGO_DEBUG=1&& `"$Python`" manage.py build_summaries & `"$Python`" manage.py send_notifications"
 $Action = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c $Command" -WorkingDirectory $Server
 $Trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
 $Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 4)

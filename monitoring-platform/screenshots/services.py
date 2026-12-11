@@ -65,6 +65,11 @@ def monitoring_seconds(organization):
     return (minutes or DEFAULT_MONITORING_MINUTES) * 60
 
 
+def mark_reviewed(organization):
+    """Remember that an Admin saved the settings. It changes no setting, so no version or audit entry."""
+    ScreenshotPolicy.objects.filter(organization=organization).update(reviewed=True)
+
+
 def update_policy(actor, organization, values):
     """Save new settings. Screenshots can only be switched on once the interval, retention and blur
     are all chosen. Nothing is written if nothing changed."""

@@ -9,6 +9,8 @@ class Organization(models.Model):
     # Only a hash of the enrollment token is stored. IT puts the token in the installer; PCs send it when they connect.
     enrollment_token_hash = models.CharField(max_length=64, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
+    # An Admin closed the Getting started checklist on their dashboard.
+    setup_checklist_hidden = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["name"]

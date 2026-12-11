@@ -26,7 +26,7 @@ class SetupCycleTests(TestCase):
         return self.client.post(reverse("agent_pairing_request"), {**DETAILS, "org_token": token}, content_type="application/json")
 
     def download(self):
-        window, _ = open_setup_window(self.admin, self.emp)
+        window = open_setup_window(self.admin, self.emp)
         return issue_install_token(window)
 
     def test_a_revoke_stops_the_old_agent_from_asking_to_connect_again(self):

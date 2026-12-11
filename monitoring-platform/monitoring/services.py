@@ -65,6 +65,11 @@ def is_within_monitoring_hours(organization, moment):
     return now_time >= policy.start_time or now_time < policy.end_time
 
 
+def mark_reviewed(organization):
+    """Remember that an Admin saved the settings. It changes no setting, so no version or audit entry."""
+    MonitoringPolicy.objects.filter(organization=organization).update(reviewed=True)
+
+
 def update_policy(actor, organization, values):
     """Save new values. Nothing is written if nothing changed."""
     get_policy(organization)  # make sure the row exists before it is locked

@@ -167,7 +167,7 @@ One Django project and one deployable application. The apps are **not** microser
 | `common` | Shared helpers | Built |
 | `attendance` | Attendance and break records | **Not built** (only the simple Attendance page in `analytics`) |
 | `reports` | Reports, scheduled CSV, export jobs | **Not built** (one audited CSV export on the organization dashboard) |
-| `notifications` | In-app and email notifications | **Not built** |
+| `notifications` | In-app and email notifications; `send_notifications` command for offline PCs and the weekly summary | Built |
 | `integrations` | External connectors | **Not built** (deferred, no providers chosen) |
 
 ### 3.2 Roles and access (PRD 2, TAD 4)
@@ -190,7 +190,7 @@ The landing pages come from `HOME_BY_ROLE` in `analytics/dashboards.py`. Access 
 - Every feature has a test proving that another organization cannot reach its data (skill `tenant-isolation-tests`).
 - The same email address can exist in several organizations. Login shows an organization picker when the email and password match more than one.
 
-Core entities (TAD 5): Organization, User, Role and Permission, Department, Team and UserTeam, Device and AgentRegistration, Application and Website, UsageRecord and ActivityRecord, Screenshot and ScreenshotPolicy, UsageCategory and ClassificationRule, AttendanceRecord and BreakRecord, UsageSummary, ExportJob, Notification, AuditLog, Integration, Goal, Subscription. The last row and the attendance, export and notification entities are not built yet.
+Core entities (TAD 5): Organization, User, Role and Permission, Department, Team and UserTeam, Device and AgentRegistration, Application and Website, UsageRecord and ActivityRecord, Screenshot and ScreenshotPolicy, UsageCategory and ClassificationRule, AttendanceRecord and BreakRecord, UsageSummary, ExportJob, Notification, AuditLog, Integration, Goal, Subscription. The last row and the attendance and export entities are not built yet.
 
 ### 3.4 Audit (PRD FR-21)
 
@@ -268,14 +268,14 @@ Health and the tray report one of these states: monitoring, `paused_hours`, `pau
 Decided design (implemented). It replaced the registration code typed by the employee.
 
 1. IT installs WinAgent silently, or the employee downloads a **personal installer** from `/dashboard/me/` after ticking consent to install. The installer carries a secret: the **organization enrollment token** (`/ORGTOKEN`) or the employee's personal install token, which today travels in the file name (`WinAgentSetup-<token>.exe`).
-2. The agent has no credential, so it creates a **pairing request** (PC name, OS, agent version; no employee identity) and polls every 15 s. The request expires after **10 min**. There is one open request per PC name.
-3. While a **setup window** is open (Admin "Start Monitoring Setup" or "Send setup link", **30 min**, currently **one per organization**), the employee's dashboard shows **"Approve this PC?"**. The employee enters their **account password** (decided: required) and approves.
+2. The agent has no credential, so it creates a **pairing request** (PC name, OS, agent version) and polls every 15 s. The server reads the employee from a personal install token; the organization token names nobody. The request expires after **10 min**. There is one open request per PC name and employee.
+3. While a **setup window** is open (Admin "Start Monitoring Setup" or "Send setup link", **30 min**, one per employee, any number at once), the employee's dashboard shows **"Approve this PC?"**. A PC from a personal installer is shown only to that employee. An organization-token PC is shown only when the employee's window was opened by an Admin and it is the only Admin-opened window. The employee enters their **account password** (decided: required) and approves.
 4. The server creates the device under the employee's active membership. The agent polls, receives its credential **once**, and stores it with DPAPI. Credentials expire after `AGENT_CREDENTIAL_DAYS` and are renewed with `POST /devices/credential/renew/`.
 5. Audited: setup started, pairing requested, approved (with PC name), expired, device revoked.
 
 Differences from the original plan: the monitoring PIN was dropped and replaced by the consent step in 5.4. The installer does carry a secret (the token).
 
-Known issues: today the employee sees **every** pending PC in the organization; one setup window per organization makes onboarding sequential; revoking one PC expires every pairing request in the organization. See todo A15, A16, A18 and E0.
+Known risks (owner decision open): a personal installer copied to a colleague's PC asks to connect as its owner, and an organization-token PC can be approved by whichever single employee has the only Admin-opened window. The password step and the "Approve only if this is your computer" text are the only guards. See todo E0.
 
 ### 5.4 Monitoring start and consent
 
@@ -350,7 +350,7 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Screenshot policy | Built | `/screenshots/settings/` | No defaults on purpose. Capture cannot be enabled until interval, retention and blur are set. Hosts the monitoring-duration setting by mistake. | A3 🔒, A4 |
 | Screenshot exclusions (team or employee) | Built | `/screenshots/exclusions/` | Not in the nav. Remove has no confirm. | A5 |
 | Classification rules and Unclassified | Partial | `/productivity/rules/`, `/analytics/unclassified/` | No delete button. Organization-level rules only from Unclassified. Empty without `build_summaries`. | A26, X10 |
-| Deployment page | Partial | `/devices/deployment/` | Token card, install command, installer and `Deploy-WinAgent.ps1` downloads, per-employee next step. Resend link fails. The token page can be re-posted. | A15, A17, A19 |
+| Deployment page | Partial | `/devices/deployment/` | Token card, install command, installer and `Deploy-WinAgent.ps1` downloads, per-employee next step. Resend link extends the employee's own setup window. A new token is shown once, after a redirect. | A19 |
 | Enrollment token | Built | Deployment page, `issue_enrollment_token --org` | Shown once. A new token replaces the old one. | — |
 
 ### 7.3 Monitoring and review
@@ -362,9 +362,9 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Website tracking | Stub 🔒 | agent `website_monitor` | Needs a browser decision (Chrome extension is a later phase). | DEC-03 |
 | Screenshots capture and upload | Built | agent `screenshots/`, `screenshots` app | Blur is a placeholder. | DEC-05 |
 | Usage summaries | Partial | `build_summaries` | Must be run or scheduled by hand. | X10 |
-| Organization dashboard | Built | `/dashboard/organization/` | "Needs attention" counts are wrong. Times are labelled IST. | A23, X2 |
+| Organization dashboard | Built | `/dashboard/organization/` | "Needs attention" counts pending invitations and never-signed-in people separately. Times are labelled IST. | X2 |
 | Team dashboards (Manager) | Built | `/dashboard/teams/`, `/dashboard/teams/<pk>/` | No live roster. | M3, M4, M5 |
-| Employee monitoring page | Partial | `/dashboard/employees/<pk>/` | Not in the nav. The "Monitoring on" pill shows the org policy. The Manager's Profile button gives a 403. | A22, A24, M1 |
+| Employee monitoring page | Partial | `/dashboard/employees/<pk>/` | Not in the nav. The monitoring pill shows the employee's own state. The Manager's Profile button gives a 403. | A24, M1 |
 | Employee self-view | Built | `/dashboard/me/`, Attendance, Audits | The Audits page text promises more than it shows. | E9 🔒 |
 | Screenshot gallery, view, download, delete | Partial | `/screenshots/` | Each thumbnail writes a view audit row. Managers see an empty page instead of "no permission". | A25 🔒, M2 |
 | CSV export | Partial | Organization dashboard employees table | Audited. No reports module. | ROAD-2 |
@@ -375,17 +375,19 @@ Status key: **Built** works end to end · **Partial** works with known gaps · *
 | Feature | Status | Where | Notes | Todo |
 |---|---|---|---|---|
 | Silent per-user installer | Partial | `agent/installer/winagent.iss`, `agent/build.ps1` | Not compiled or tested on Windows since the move to `agent/`. Unsigned. | REL-1, E6 🔒 |
-| Pairing with password approval | Partial | `devices/pairing.py`, agent `pairing.py` | Organization-wide list of pending PCs. Sequential onboarding. | A16, E0 🔒, E4 |
+| Pairing with password approval | Partial | `devices/pairing.py`, agent `pairing.py` | Shared installer and organization-token risks in §5.3. | E0 🔒 |
 | Monitoring start and consent | Partial | `devices/start.py` | 8 h expiry loop. | A13 🔒, A14 🔒 |
-| Revoke, deactivate, reactivate | Partial | `workforce/services.py`, `devices/services.py` | Revoke expires every org request. A revoked agent retries every 10 min forever. | A18, E15 |
+| Revoke, deactivate, reactivate | Partial | `workforce/services.py`, `devices/services.py` | A revoked agent retries every 10 min forever. | E15 |
 | Tray | Partial | `agent/winagent/tray.py` | Appears only after pairing. Minimal menu. | E12–E14, E16 |
 | Offline queue and retry | Built | `sqlite_queue.py`, `sync.py` | Approval of encryption and retention is open. | DEC-06 |
 | Remote and virtual desktop detection | Built | `platform_win.py` | Nothing is collected in those sessions. | DEC-09 |
-| Notifications | Not built | — | Every handoff relies on someone noticing. | X6, A20 |
+| Notifications | Partial | `notifications/` | Emails are sent inside the request. The scheduled command must be scheduled on the server. No screenshot or sync failure alerts. | ROAD-1 |
+| Bulk invite | Partial | `workforce/bulk.py` | At most 100 rows. Up to 100 emails are sent inside one request. | A7 |
+| Getting started checklist | Built | `analytics/getting_started.py` | Once hidden, it cannot be shown again. | A1 |
 
 ### 7.5 Roadmap features not built yet
 
-Attendance and breaks (proper records), productivity goals, scheduled daily, weekly and monthly reports, the notifications app, software utilization and license ROI, integrations, the Chrome extension for websites, advanced analytics and alerts (P2), and production hardening (EC2, PostgreSQL, S3, backups). See the `ROAD-*` tickets in [todo.md](todo.md).
+Attendance and breaks (proper records), productivity goals, scheduled daily, weekly and monthly reports, software utilization and license ROI, integrations, the Chrome extension for websites, advanced analytics and alerts (P2), and production hardening (EC2, PostgreSQL, S3, backups). See the `ROAD-*` tickets in [todo.md](todo.md).
 
 ---
 
@@ -601,15 +603,15 @@ Admin: /activate/ → empty dashboard ("All systems running smoothly")
    People → New person
    └─ email: 8-digit code
 Employee: /activate/ → /dashboard/me/ → tick consent → download WinAgentSetup-<token>.exe
-   run the unsigned installer (no wizard, no tray yet) → "Approve this PC?" (every pending PC in the org) + password
-   card: "Waiting for Admin Approval"                     ← the Admin is not notified
+   run the unsigned installer (no wizard, no tray yet) → "Approve this PC?" (their own PC) + password
+   card: "Waiting for Admin Approval"
 Admin: has to notice → Deployment → Start monitoring
-Employee: "Approve & Start Monitoring" → Monitoring Active  ← the employee is not notified
+Employee (notified): "Approve & Start Monitoring" → Monitoring Active  → Admins notified
 After 8 h the consent expires → repeat both steps.
 Dashboards stay empty unless build_summaries runs.
 ```
 
-Handoffs: Super Admin → Admin (email), Admin → Employee (email), Employee → Admin (**no notification**), Admin → Employee (**no notification**). The last two repeat every monitoring period.
+Handoffs: Super Admin → Admin (email), Admin → Employee (email), Employee → Admin and Admin → Employee (in-app and email notification). The last two repeat every monitoring period.
 
 ### 12.2 Flow metrics today and targets
 

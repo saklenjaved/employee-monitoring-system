@@ -184,6 +184,8 @@
     .icon-btn:hover { background: var(--c-surface-2); transform: none; box-shadow: none; }
     /* Theme toggle: the moon shows in Light mode, the sun in Dark mode. */
     .theme-toggle .i-sun { display: none; }
+    .bell { position: relative; }
+    .bell-count { position: absolute; top: -2px; right: -4px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--c-primary-solid); color: #fff; font-size: .7rem; font-weight: 700; line-height: 18px; text-align: center; }
     :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
     :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
     .auth-theme { position: fixed; top: 16px; right: 16px; z-index: 5; }
@@ -541,6 +543,8 @@
     /* Status pills, shared by pages and cards */
     .status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .78em; font-weight: 700; white-space: nowrap; }
     .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .steps { list-style: none; padding: 0; }
+    .steps li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
     .status.ok { color: var(--c-success-text); background: var(--c-success-bg); }
     .status.wait { color: #b45309; background: #fef3c7; }
     .status.bad { color: var(--c-danger-text); background: var(--c-danger-bg); }
@@ -565,6 +569,7 @@
   {% if user.is_authenticated and not public_page %}
   {% with current=nav_current|default:request.resolver_match.url_name %}
   <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 9"/></symbol>
     <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a6.5 6.5 0 0 1 3.5 6.5"/></symbol>
@@ -610,7 +615,7 @@
         <details class="nav-group" open>
           <summary><span>Workforce</span></summary>
           <ul class="nav-links">
-            <li><a href="{% url 'person_list' %}"{% if current == 'person_list' or current == 'person_create' or current == 'person_detail' %} aria-current="page"{% endif %} title="People"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="nav-label">People</span></a></li>
+            <li><a href="{% url 'person_list' %}"{% if current == 'person_list' or current == 'person_create' or current == 'person_bulk' or current == 'person_detail' %} aria-current="page"{% endif %} title="People"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span class="nav-label">People</span></a></li>
             <li><a href="{% url 'team_list' %}"{% if current == 'team_list' or current == 'team_create' or current == 'team_edit' %} aria-current="page"{% endif %} title="Teams"><svg class="i" aria-hidden="true"><use href="#i-team"/></svg><span class="nav-label">Teams</span></a></li>
             <li><a href="{% url 'department_list' %}"{% if current == 'department_list' %} aria-current="page"{% endif %} title="Departments"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg><span class="nav-label">Departments</span></a></li>
           </ul>
@@ -669,6 +674,9 @@
         <button type="button" class="icon-btn menu-btn" aria-controls="app" aria-expanded="false" aria-label="Open menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
         <button type="button" class="icon-btn sidebar-toggle" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="i" aria-hidden="true"><use href="#i-panel"/></svg></button>
         <div class="spacer"></div>
+        {% if show_notifications %}
+          <a class="icon-btn bell" href="{% url 'notification_list' %}" aria-label="Notifications{% if unread_notification_count %}, {{ unread_notification_count }} new{% endif %}" title="Notifications"{% if request.resolver_match.url_name == 'notification_list' %} aria-current="page"{% endif %}><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>{% if unread_notification_count %}<span class="bell-count" aria-hidden="true">{% if unread_notification_count > 99 %}99+{% else %}{{ unread_notification_count }}{% endif %}</span>{% endif %}</a>
+        {% endif %}
         <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
         <details class="profile-menu">
           <summary aria-label="Account menu"><span class="avatar" aria-hidden="true">{{ user.email|slice:":1" }}</span><span class="profile-email">{{ user.email }}</span></summary>

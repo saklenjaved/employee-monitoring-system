@@ -37,6 +37,7 @@ from .services import issue_registration_code, revoke_device, send_setup_invitat
 
 # Guesses per network address per hour, on top of the per-employee lock in accounts.pin.
 MONITORING_START_PER_IP_PER_HOUR = 30
+NEW_TOKEN_SESSION_KEY = "new_installer_token"
 
 PAIRING_MESSAGES = {
     "no_window": "The approval window is closed. Your Admin needs to start setup again.",
@@ -70,11 +71,22 @@ def monitoring_setup_start(request, user_id):
     if person.role != Role.EMPLOYEE or not person.is_active:
         messages.error(request, "Monitoring setup can only be started for active Employees.")
         return _back(request, person)
-    # The window lets this employee approve a waiting PC on their dashboard. Only one may be open per organization.
-    _, error = open_setup_window(request.user, person)
-    if error == "another_open":
-        messages.error(request, "Another setup is still open in your organization. It closes after its time or when that employee approves a PC.")
-        return _back(request, person)
+    # The window lets this employee approve a waiting PC on their dashboard.
+    open_setup_window(request.user, person)
+    if (
+        SetupWindow.objects.filter(
+            organization=request.user.organization,
+            closed_at__isnull=True,
+            expires_at__gt=timezone.now(),
+            opened_by__role=Role.ADMIN,
+        ).count()
+        > 1
+    ):
+        messages.info(
+            request,
+            "More than one setup is open. A PC that IT installed shows only when one setup is open. "
+            "PCs from an employee's own download show as usual.",
+        )
     sent = send_setup_invitation(request, person)
     record_event(
         request.user,
@@ -386,7 +398,9 @@ def _deployment_context(request, token=None):
 @never_cache
 def deployment(request):
     """Admin: how to push the agent to every PC with an IT tool. The token is shown only when just made."""
-    return render(request, "devices/deployment.html", _deployment_context(request))
+    # A new token waits in the session and is removed as it is shown, so a refresh never repeats or remakes it.
+    token = request.session.pop(NEW_TOKEN_SESSION_KEY, None)
+    return render(request, "devices/deployment.html", _deployment_context(request, token=token))
 
 
 @role_required(Role.ADMIN)
@@ -396,7 +410,8 @@ def deployment_token_new(request):
     """Admin: make a new organization installer token. It replaces the old one and is shown once."""
     token = issue_enrollment_token(request.user.organization)
     record_event(request.user, "enrollment_token.issued", organization=request.user.organization, target=request.user.organization)
-    return render(request, "devices/deployment.html", _deployment_context(request, token=token))
+    request.session[NEW_TOKEN_SESSION_KEY] = token
+    return redirect("deployment")
 
 
 @role_required(Role.ADMIN)
@@ -428,9 +443,6 @@ def install_package(request):
     The token is never logged or audited.
     """
     window = ensure_setup_window(request.user)
-    if window is None:
-        messages.error(request, "Another employee is connecting a PC right now. Try again in a few minutes.")
-        return redirect("dashboard_me")
     # The employee must approve the installation first. Nothing is issued without it.
     if request.POST.get("consent") != "yes":
         messages.error(request, "Tick the box to approve installing WinAgent on this PC.")

@@ -9,9 +9,11 @@ from datetime import timedelta
 from django.conf import settings
 from django.db import transaction
 from django.db.models import F
+from django.urls import reverse
 from django.utils import timezone
 
 from audit.services import record_event
+from notifications.services import notify, notify_admins
 
 from screenshots.services import monitoring_seconds
 
@@ -98,6 +100,12 @@ def request_approval(person, actor, now=None):
             expires_at=now + timedelta(seconds=settings.MONITORING_APPROVAL_TIMEOUT_SECONDS),
         )
         record_event(actor, "monitoring.approval_requested", organization=person.organization, target=start)
+        notify(
+            person,
+            "Your Admin asks you to approve monitoring on your PC.",
+            reverse("dashboard_me"),
+            dedupe_key=f"approval:{start.pk}",
+        )
     return start, None
 
 
@@ -131,6 +139,12 @@ def give_consent(user, now=None):
         awaiting.expires_at = now + timedelta(seconds=settings.MONITORING_START_TIMEOUT_SECONDS)
         awaiting.save(update_fields=["status", "expires_at"])
         record_event(user, "monitoring.consented", organization=user.organization, target=awaiting)
+        notify_admins(
+            user.organization,
+            f"{user.full_name} approved monitoring on their PC.",
+            reverse("person_detail", args=[user.pk]),
+            dedupe_key=f"approved:{awaiting.pk}",
+        )
     return awaiting, None
 
 

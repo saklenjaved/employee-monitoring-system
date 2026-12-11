@@ -89,7 +89,7 @@ class InstallPackageTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_outside_development_the_download_needs_an_https_dashboard(self):
-        window, _ = open_setup_window(self.admin, self.emp)
+        window = open_setup_window(self.admin, self.emp)
         self.client.force_login(self.emp)
         with self.with_installer(), override_settings(DEV_MODE=False, AGENT_BASE_URL="https://agents.example.test/api/agent/v1"):
             response = self.download(secure=False)
@@ -98,7 +98,7 @@ class InstallPackageTests(TestCase):
         self.assertEqual(window.install_token_hash, "")
 
     def test_an_agent_address_that_is_not_https_is_refused(self):
-        window, _ = open_setup_window(self.admin, self.emp)
+        window = open_setup_window(self.admin, self.emp)
         self.client.force_login(self.emp)
         with self.with_installer(), override_settings(AGENT_BASE_URL="http://agents.example.test/api/agent/v1"):
             response = self.download()
@@ -114,7 +114,7 @@ class InstallPackageTests(TestCase):
         self.assertRedirects(response, reverse("dashboard_me"))
 
     def test_no_download_without_the_employees_consent(self):
-        window, _ = open_setup_window(self.admin, self.emp)
+        window = open_setup_window(self.admin, self.emp)
         self.client.force_login(self.emp)
         with self.with_installer(), override_settings(AGENT_BASE_URL="https://agents.example.test/api/agent/v1"):
             response = self.download(consent=None)
@@ -129,17 +129,17 @@ class InstallPackageTests(TestCase):
             response = self.download()
         self.assertRedirects(response, reverse("dashboard_me"))
 
-    def test_only_the_employee_with_the_open_window_can_download(self):
+    def test_another_employees_setup_does_not_block_a_download(self):
         open_setup_window(self.admin, self.emp)
         self.client.force_login(self.other)
-        with self.with_installer():
+        with self.with_installer(), override_settings(AGENT_BASE_URL="https://agents.example.test/api/agent/v1"):
             response = self.download()
-        self.assertRedirects(response, reverse("dashboard_me"))
+        self.assertEqual(response.status_code, 200)
         self.client.force_login(self.admin)
         self.assertEqual(self.download().status_code, 403)
 
     def test_the_token_is_stored_only_as_a_hash_and_never_audited(self):
-        window, _ = open_setup_window(self.admin, self.emp)
+        window = open_setup_window(self.admin, self.emp)
         self.client.force_login(self.emp)
         with self.with_installer(), override_settings(AGENT_BASE_URL="https://agents.example.test/api/agent/v1"):
             response = self.download()
@@ -175,36 +175,36 @@ class InstallTokenTests(TestCase):
         cache.clear()
 
     def test_the_token_identifies_the_organization_while_the_window_is_open(self):
-        window, _ = open_setup_window(self.admin, self.emp)
+        window = open_setup_window(self.admin, self.emp)
         token = issue_install_token(window)
         self.assertEqual(organization_for_token(token), self.org)
 
     def test_a_new_download_replaces_the_old_token(self):
-        window, _ = open_setup_window(self.admin, self.emp)
+        window = open_setup_window(self.admin, self.emp)
         old = issue_install_token(window)
         issue_install_token(window)
         self.assertIsNone(organization_for_token(old))
 
     def test_the_token_survives_closed_and_newer_windows_until_a_new_download(self):
-        window, _ = open_setup_window(self.admin, self.emp)
+        window = open_setup_window(self.admin, self.emp)
         token = issue_install_token(window)
         SetupWindow.objects.filter(pk=window.pk).update(closed_at=timezone.now())
         self.assertEqual(organization_for_token(token), self.org)
-        newer, _ = open_setup_window(self.admin, self.emp)
+        newer = open_setup_window(self.admin, self.emp)
         self.assertEqual(organization_for_token(token), self.org)
         new_token = issue_install_token(newer)
         self.assertIsNone(organization_for_token(token))
         self.assertEqual(organization_for_token(new_token), self.org)
 
     def test_the_token_stops_working_when_the_employee_is_deactivated(self):
-        window, _ = open_setup_window(self.admin, self.emp)
+        window = open_setup_window(self.admin, self.emp)
         token = issue_install_token(window)
         self.emp.is_active = False
         self.emp.save(update_fields=["is_active"])
         self.assertIsNone(organization_for_token(token))
 
     def test_the_pairing_api_accepts_the_install_token_and_attaches_the_organization(self):
-        window, _ = open_setup_window(self.admin, self.emp)
+        window = open_setup_window(self.admin, self.emp)
         token = issue_install_token(window)
         response = APIClient().post("/api/agent/v1/pairing/requests/", {**PC, "org_token": token}, format="json")
         self.assertEqual(response.status_code, 201, response.content)

@@ -4,7 +4,7 @@
 {% block content %}
 <div class="card">
   <h1>People</h1>
-  <p><a class="button" href="{% url 'person_create' %}">New person</a></p>
+  <p class="actions"><a class="button" href="{% url 'person_create' %}">New person</a> <a href="{% url 'person_bulk' %}">Invite many</a></p>
   {% include "includes/_list_bar.html" %}
   <table class="people">
     {% include "includes/_list_head.html" %}

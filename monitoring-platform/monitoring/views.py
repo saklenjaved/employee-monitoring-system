@@ -5,7 +5,7 @@ from accounts.permissions import role_required
 from accounts.models import Role
 
 from .forms import MonitoringPolicyForm
-from .services import get_policy, update_policy
+from .services import get_policy, mark_reviewed, update_policy
 
 
 @role_required(Role.ADMIN)
@@ -26,6 +26,7 @@ def policy_settings(request):
     form = MonitoringPolicyForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
         update_policy(request.user, organization, form.cleaned_data)
+        mark_reviewed(organization)
         messages.success(request, "Monitoring settings saved. Agents pick them up on their next policy refresh.")
         return redirect("policy_settings")
     return render(request, "monitoring/settings.html", {"form": form, "policy": policy})

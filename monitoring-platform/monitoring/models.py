@@ -35,6 +35,8 @@ class MonitoringPolicy(models.Model):
     # The organization's time zone (an IANA name such as "Asia/Kolkata"). Daily totals are
     # counted per calendar day in this zone. Default "UTC" (to confirm).
     timezone = models.CharField(max_length=64, default="UTC")
+    # An Admin saved the settings page at least once, even without a change (Getting started checklist).
+    reviewed = models.BooleanField(default=False)
     # Goes up by one on every change, so a device can tell its policy is out of date.
     version = models.PositiveIntegerField(default=1)
     updated_at = models.DateTimeField(auto_now=True)

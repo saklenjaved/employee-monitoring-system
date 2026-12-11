@@ -116,10 +116,9 @@ class SetupWindow(models.Model):
     class Meta:
         ordering = ["-opened_at"]
         constraints = [
-            # Only one setup window is open per organization at a time, so an approval prompt can never
-            # appear for two employees at once.
+            # Several employees can set up at the same time. Each has at most one open window.
             models.UniqueConstraint(
-                fields=["organization"], condition=models.Q(closed_at__isnull=True), name="one_open_setup_window_per_org"
+                fields=["user"], condition=models.Q(closed_at__isnull=True), name="one_open_setup_window_per_user"
             )
         ]
 
@@ -142,6 +141,10 @@ class PairingRequest(models.Model):
     # Set from the enrollment token the PC sent. Only this organization's employees can see the request.
     organization = models.ForeignKey(
         "organizations.Organization", on_delete=models.CASCADE, related_name="pairing_requests", null=True, blank=True
+    )
+    # The employee whose installer sent the request. Empty for the organization's installer token.
+    intended_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE, related_name="+"
     )
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
     requested_at = models.DateTimeField(default=timezone.now)

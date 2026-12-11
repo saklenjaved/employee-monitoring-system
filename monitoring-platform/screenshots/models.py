@@ -35,6 +35,8 @@ class ScreenshotPolicy(models.Model):
         null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(3650)]
     )
     blur_level = models.CharField(max_length=10, choices=BlurLevel.choices, blank=True, default="")
+    # An Admin saved the settings page at least once, even without a change (Getting started checklist).
+    reviewed = models.BooleanField(default=False)
     # How long one monitoring start keeps collecting after the employee approves it (minutes). Set by the Admin.
     monitoring_minutes = models.PositiveIntegerField(
         default=DEFAULT_MONITORING_MINUTES,

@@ -9,7 +9,11 @@
     </div>
     <span class="status wait">Needs your approval</span>
   </div>
-  <p><strong>{{ pc.device_name }}</strong> is waiting. Approve only if this is your computer.</p>
+  {% if pc.intended_user_id %}
+    <p>Your PC <strong>{{ pc.device_name }}</strong> is ready. Approve only if this is your computer.</p>
+  {% else %}
+    <p><strong>{{ pc.device_name }}</strong> is waiting. Approve only if this is your computer.</p>
+  {% endif %}
   <form method="post" action="{% url 'pairing_approve' pc.pk %}" class="pc-action">
     {% csrf_token %}
     <label for="approve-password-{{ pc.pk }}">Your password</label>
@@ -33,7 +37,7 @@
   <p>Install WinAgent on your PC. When it connects, an <strong>Approve this PC</strong> button appears here. Enter your password once.</p>
   <ol class="stages" aria-label="Connection steps">
     <li data-step="1" {% if setup_open %}class="done"{% else %}class="current" aria-current="step"{% endif %}>Download WinAgent</li>
-    <li data-step="2" class="current" aria-current="step">Install WinAgent</li>
+    <li data-step="2" {% if setup_open %}class="current" aria-current="step"{% endif %}>Install WinAgent</li>
     <li data-step="3">Approve this PC</li>
     <li data-step="4">PC connected</li>
   </ol>

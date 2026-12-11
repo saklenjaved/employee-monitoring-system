@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Invite many{% endblock %}
+{% block crumbs %}<a href="{% url 'person_list' %}">People</a><span class="sep">/</span>Invite many{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Invite many</h1>
+  <p class="muted">Add up to {{ max_rows }} people. Each person receives an email with an 8-digit activation code.</p>
+
+  {% if error %}<p class="field-error" role="alert" data-error-for="id_rows">{{ error }}</p>{% endif %}
+
+  {% if done %}
+    <p role="status"><strong>Invited {{ invited|length }} {{ invited|length|pluralize:"person,people" }}.</strong>
+      {% if refused %}{{ refused|length }} row{{ refused|length|pluralize }} {{ refused|length|pluralize:"was,were" }} not invited.{% endif %}</p>
+    {% if not_emailed %}
+      <p class="field-error">The email could not be sent to: {% for row in not_emailed %}{{ row.email }}{% if not forloop.last %}, {% endif %}{% endfor %}. Open each person to send a new code.</p>
+    {% endif %}
+    {% if refused %}
+      <table class="data-table">
+        <thead><tr><th scope="col">Row</th><th scope="col">Email</th><th scope="col">Problem</th></tr></thead>
+        <tbody>
+          {% for row in refused %}
+            <tr><td data-label="Row">{{ row.number }}</td><td data-label="Email">{{ row.email|default:"-" }}</td><td data-label="Problem">{{ row.errors|join:" " }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+    <p class="actions"><a class="button" href="{% url 'person_list' %}?status=pending">Open invitations</a> <a href="{% url 'person_bulk' %}">Invite more</a></p>
+
+  {% elif results %}
+    <p role="status"><strong>{{ ready }} of {{ results|length }} row{{ results|length|pluralize }} can be invited.</strong></p>
+    <table class="data-table">
+      <thead><tr><th scope="col">Row</th><th scope="col">Email</th><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Team</th><th scope="col">Department</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+        {% for row in results %}
+          <tr>
+            <td data-label="Row">{{ row.number }}</td>
+            <td data-label="Email">{{ row.email|default:"-" }}</td>
+            <td data-label="Name">{{ row.name|default:"-" }}</td>
+            <td data-label="Role">{{ row.role_label|default:"-" }}</td>
+            <td data-label="Team">{{ row.team.name|default:"-" }}</td>
+            <td data-label="Department">{{ row.department.name|default:"-" }}</td>
+            <td data-label="Check">{% if row.errors %}<span class="status bad">Not ready</span><p class="field-error">{{ row.errors|join:" " }}</p>{% else %}<span class="status ok">Ready</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <form method="post" data-busy-text="Inviting…">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="invite">
+      <textarea name="rows" hidden>{{ text }}</textarea>
+      <div class="actions">
+        {% if ready %}<button type="submit">Invite {{ ready }} {{ ready|pluralize:"person,people" }}</button>{% endif %}
+        <a href="{% url 'person_bulk' %}">Start again</a>
+      </div>
+    </form>
+    <details {% if not ready %}open{% endif %}>
+      <summary>Correct the list</summary>
+      <form method="post" data-busy-text="Checking…">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="preview">
+        <div class="field">
+          <label for="id_rows">Your list</label>
+          <textarea id="id_rows" name="rows" rows="8">{{ text }}</textarea>
+        </div>
+        <button type="submit" class="secondary">Check again</button>
+      </form>
+    </details>
+
+  {% else %}
+    <form method="post" enctype="multipart/form-data" data-busy-text="Checking…">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="preview">
+      <div class="field">
+        <label for="id_rows">Paste the list</label>
+        <p class="help" id="rows-help">One person on each line: email, name, role, team, department. Only the email is required. The role is Employee or Manager.</p>
+        <textarea id="id_rows" name="rows" rows="8" aria-describedby="rows-help">{{ text }}</textarea>
+      </div>
+      <div class="field">
+        <label for="id_file">Or choose a CSV file</label>
+        <input id="id_file" type="file" name="file" accept=".csv,text/csv">
+      </div>
+      <div class="actions">
+        <button type="submit">Check the list</button>
+        <a href="{% url 'person_list' %}">Cancel</a>
+      </div>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

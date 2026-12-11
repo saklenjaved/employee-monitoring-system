@@ -20,12 +20,14 @@ from devices.models import Device
 from devices.services import next_setup_step, setup_steps
 from devices.start import monitoring_status
 
-from . import services
+from . import bulk, services
 from .forms import DepartmentForm, PersonCreateForm, PersonEditForm, TeamForm
 from .models import EmployeeProfile
 
 # Shown if two Admins save the same name at the same moment, after the form checks passed.
 CONFLICT_MESSAGE = "Could not save because a value is already in use. Please check the form and try again."
+
+MAX_BULK_FILE_BYTES = 100 * 1024
 
 DEPARTMENT_COLUMNS = (Column("Name", "name", "name", True),)
 TEAM_COLUMNS = (
@@ -190,6 +192,9 @@ def person_create(request):
             )
         except IntegrityError:
             form.add_error(None, CONFLICT_MESSAGE)
+        except ValueError as error:
+            # A second submit can pass the form checks before the first one is saved.
+            form.add_error(None, str(error))
         else:
             if email_sent:
                 messages.success(request, f"Invitation created. An activation code was emailed to {user.email}.")
@@ -197,6 +202,44 @@ def person_create(request):
                 messages.warning(request, f"Invitation for {user.email} was created, but the email could not be sent. The server log shows the reason. Send a new code.")
             return redirect("person_detail", pk=user.pk)
     return render(request, "workforce/person_create.html", {"form": form})
+
+
+def _bulk_text(request):
+    """The list to invite: the chosen file, otherwise the text box. Raises ValueError when unreadable."""
+    upload = request.FILES.get("file")
+    if upload is None:
+        return request.POST.get("rows", "")
+    if upload.size > MAX_BULK_FILE_BYTES:
+        raise ValueError("The file is too large.")
+    try:
+        return upload.read().decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise ValueError("Save the file as CSV with UTF-8 encoding and choose it again.")
+
+
+@role_required(Role.ADMIN)
+def person_bulk(request):
+    """Admin: paste or upload many people, check the rows, then invite the good ones.
+
+    Nothing is kept between the two steps: the text travels in the form and is checked again before inviting.
+    """
+    organization = request.user.organization
+    context = {"max_rows": bulk.MAX_ROWS, "text": ""}
+    if request.method == "POST":
+        try:
+            context["text"] = _bulk_text(request)
+            results = bulk.check_rows(organization, bulk.read_rows(context["text"]))
+        except ValueError as error:
+            context["error"] = str(error)
+        else:
+            if request.POST.get("action") == "invite":
+                invited, refused, not_emailed = bulk.invite_rows(request.user, organization, results, request)
+                context.update(done=True, invited=invited, refused=refused, not_emailed=not_emailed)
+            else:
+                context.update(
+                    results=results, ready=sum(1 for row in results if not row["errors"])
+                )
+    return render(request, "workforce/person_bulk.html", context)
 
 
 @role_required(Role.ADMIN)

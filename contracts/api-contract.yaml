@@ -179,8 +179,9 @@ paths:
               additionalProperties: false
               properties:
                 # Written by the installer (/ORGTOKEN): an organization token, or the token in an employee's install
-                # package (valid only while that employee's setup window is open). The server finds the organization
-                # from it, never from the PC.
+                # package (valid until that employee downloads a new installer, or their setup is reset by a revoke,
+                # deactivation or reactivation). The server finds the organization,
+                # and for an install package the employee, from it, never from the PC.
                 org_token: { type: string, maxLength: 128 }
                 device_name: { type: string, maxLength: 128 }
                 os_version: { type: string, maxLength: 64 }
