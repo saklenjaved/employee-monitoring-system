@@ -25,6 +25,26 @@
 - **Verification:** agent log showed repeated connection errors and nothing listened on port 8443. One earlier try was answered with error 400, cause not confirmed.
 - **Follow-ups:** UX-337.
 
+### AL-20261212-02 · UX-4, UX-5, UX-8 brought into feature/UX-admin-ui
+- **Date:** 2026-12-12
+- **Who:** Claude, on the owner's request.
+- **Type:** Change
+- **Ticket:** UX-4, UX-5, UX-8
+- **Why:** the owner wanted only these tickets from `feature/A-admin-controls`.
+- **What:** redone by hand on the current templates (the source commit 46c21a5 mixes many tickets). Rules, Unclassified and Audit logs use the shared tiles, status labels, badges and table. Hard-coded colours and static inline styles moved to tokens and classes. Data-driven bar widths stay inline. Screenshot exclusions has a page header, `thead`, `tbody` and a named action column. The Neutral badge text is now dark for contrast, and the person page uses the shared category colours.
+- **Verification:** backend suite, 2599 tests passed. Rules, Unclassified, Audit logs and Screenshot exclusions looked at on the demo database; Rules also at 375 px in the dark theme. The Admin dashboard, person page, employee dashboard and screenshot pages were not looked at. No full `ui-ux-review` run.
+- **Follow-ups:** `todo.md` ticks wait for the owner. Still seen at 375 px: the Rules page scrolls sideways (UX-303). The Unclassified badge elsewhere keeps white text below 4.5:1.
+
+### AL-20261212-01 · UX-339, 340, 341, 349, 359, 360 brought into feature/UX-admin-ui
+- **Date:** 2026-12-12
+- **Who:** Claude, on the owner's request.
+- **Type:** Change
+- **Ticket:** UX-339, UX-340, UX-341, UX-349, UX-359, UX-360
+- **Why:** the owner wanted only these tickets from `feature/SA-super-admin-onboarding` and `feature/DEMO-readiness`.
+- **What:** applied the code and tests of commit 8df9b9f (on both branches) to the working tree. The "Totals updated" line is above the Admin dashboard chart, the chart reloads with newer totals, the refresh keeps focus and shows its failure note there, and old totals are a "Needs attention" row. Its `docs/` changes were left out. No other commit from those branches was taken.
+- **Verification:** backend suite, 2598 tests: 2 failures, both in `test_ux297_pill_contrast` against the uncommitted UX-4 style edits. That test file was updated during the run; on a re-run one check still fails (unclassified badge 4.47:1, needs 4.5:1). The dashboard was not checked in a browser.
+- **Follow-ups:** UX-363 (totals built under `runserver`) was not asked for, so a local server without the totals job shows the "out of date" row.
+
 ### AL-20261209-36 · UX-286, UX-317, UX-319: the "Needs attention" tile and bar share one name and one figure, and the tile says All clear at 0
 - **Date:** 2026-12-09
 - **Who:** Claude, on the owner's request to work on UX-286, UX-317 and UX-319 together.

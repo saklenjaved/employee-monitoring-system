@@ -19,11 +19,7 @@
   .al-filters .al-buttons button { height: 38px; padding: 0 14px; box-sizing: border-box; }
   .al-reset { font-size: .9em; white-space: nowrap; }
   .al-error { margin: 0; padding: 10px 16px; color: var(--c-danger); font-weight: 600; font-size: .9em; border-bottom: 1px solid var(--c-border); }
-  .al-table { width: 100%; border-collapse: collapse; }
-  .al-table th { text-align: left; font-size: .78em; text-transform: uppercase; letter-spacing: .04em; color: var(--c-muted); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--c-border); background: var(--c-bg); white-space: nowrap; }
-  .al-table td { padding: 12px 14px; border-bottom: 1px solid var(--c-border); vertical-align: middle; font-size: .92em; height: 56px; }
-  .al-table tbody tr:hover td { background: color-mix(in srgb, var(--c-primary) 5%, var(--c-surface)); }
-  .al-table tr:last-child td { border-bottom: 0; }
+  .al-table td { font-size: .92em; }
   .al-when { white-space: nowrap; }
   .al-when-date { display: block; font-weight: 600; }
   .al-when-time { display: block; color: var(--c-muted); font-size: .9em; font-variant-numeric: tabular-nums; }
@@ -94,7 +90,7 @@
 
   {% if listing.page %}
   <div class="table-wrap">
-    <table class="al-table">
+    <table class="data-table al-table">
       <thead>
         <tr><th scope="col">Date &amp; time ({{ zone_label }})</th><th scope="col">User</th><th scope="col">Action</th><th scope="col">Description</th></tr>
       </thead>
@@ -135,7 +131,7 @@
 <div class="al-panel al-history">
   <h2>Removal history</h2>
   <div class="table-wrap">
-    <table class="al-table">
+    <table class="data-table al-table">
       <thead><tr><th scope="col">Removed on</th><th scope="col">By</th><th scope="col">Entries</th><th scope="col">How</th></tr></thead>
       <tbody>
         {% for item in deletions %}

@@ -54,8 +54,9 @@
   .gal-empty { text-align: center; padding: 48px 20px; }
   .gal-empty h2 { margin-bottom: 6px; }
   .gal-empty p { margin: 0 auto 14px; max-width: 46ch; }
+  .gal-pager { justify-content: center; margin-top: 22px; }
   .shot-dialog { border: 0; padding: 0; border-radius: var(--radius-lg); background: var(--c-surface); color: var(--c-text); width: min(1080px, 96vw); max-height: 94vh; box-shadow: var(--shadow-lift); }
-  .shot-dialog::backdrop { background: rgba(11, 16, 32, .62); backdrop-filter: blur(3px); }
+  .shot-dialog::backdrop { background: var(--c-caption-bg); backdrop-filter: blur(3px); }
   .shot-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid var(--c-border); }
   .shot-dialog-head h2 { margin: 0 0 2px; font-size: 1.1em; overflow-wrap: anywhere; }
   .shot-dialog-head p { margin: 0; font-size: .9em; }
@@ -73,7 +74,7 @@
     .gal-filters .field-wide, .gal-filters .gal-actions { grid-column: 1 / -1; }
     .gal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .shot-meta { padding: 10px 10px 12px; }
-    .shot-dialog { width: 100vw; max-width: 100vw; max-height: 100vh; height: 100%; margin: 0; border-radius: 0; }
+  .shot-dialog { width: 100vw; max-width: 100vw; max-height: 100vh; height: 100%; margin: 0; border-radius: 0; }
     .shot-dialog-stage img { max-height: 62vh; }
     .shot-dialog-foot .spacer { display: none; }
   }
@@ -190,7 +191,7 @@
       </ul>
 
       {% if page.paginator.num_pages > 1 %}
-        <nav class="pager" aria-label="Pages" style="justify-content:center; margin-top:22px;">
+        <nav class="pager gal-pager" aria-label="Pages">
           {% if page.has_previous %}
             <a class="button secondary" href="?{{ query }}&page={{ page.previous_page_number }}" hx-get="?{{ query }}&page={{ page.previous_page_number }}" hx-target="#gallery-wrap" hx-select="#gallery-wrap" hx-swap="outerHTML" hx-push-url="true">Previous</a>
           {% endif %}

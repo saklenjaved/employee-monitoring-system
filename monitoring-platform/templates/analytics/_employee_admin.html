@@ -18,8 +18,7 @@
   .emp-admin .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .emp-admin .pill.ok { color: var(--c-success); background: var(--c-success-bg); border-color: transparent; }
   .emp-admin .pill.bad { color: var(--c-danger); background: var(--c-danger-bg); border-color: transparent; }
-  .emp-admin .pill.wait { color: #b45309; background: #fef3c7; border-color: transparent; }
-  :root[data-theme="dark"] .emp-admin .pill.wait { color: #fbbf24; background: #3a2a0c; }
+  .emp-admin .pill.wait { color: var(--c-warn); background: var(--c-warn-bg); border-color: transparent; }
   .emp-admin .actions { display: flex; flex-wrap: wrap; gap: 6px; }
   .emp-admin .button, .emp-admin button.small { padding: 5px 11px; font-size: .84em; border-radius: 8px; box-shadow: none; }
   .emp-admin .button:hover { box-shadow: var(--shadow-sm); }
@@ -34,6 +33,7 @@
   .emp-admin .range-bar form.filters label { font-size: .84em; color: var(--c-muted); }
   .emp-admin .range-bar form.filters input[type=date] { width: auto; height: 32px; padding: 0 8px; font-size: .86em; }
   .emp-admin .range-bar form.filters button { height: 32px; padding: 0 12px; font-size: .84em; box-shadow: none; }
+  .emp-admin .flush { margin: 0; }
   .emp-admin .range-note { margin: 6px 0 0; font-size: .82em; }
 
   /* Tabs: the project's pill style, compact. */
@@ -109,8 +109,6 @@
   .emp-admin .split-bar span { height: 100%; }
   .emp-admin .legend-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--c-border); font-size: .92em; }
   .emp-admin .dot-cat { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
-  .emp-admin .cat-productive { background: #10b981; } .emp-admin .cat-unproductive { background: #ef4444; }
-  .emp-admin .cat-neutral { background: #94a3b8; } .emp-admin .cat-unclassified { background: #f59e0b; }
 
   /* Screenshots */
   .emp-admin .toolrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
@@ -280,7 +278,7 @@
   <div role="tabpanel" id="panel-screenshots" data-panel="screenshots" aria-labelledby="tab-screenshots" class="emp-card" hidden>
     <div class="toolrow">
       <h2>Screenshots</h2>
-      <p class="muted" style="margin:0">{% if screenshot_total > screenshots|length %}Showing the latest {{ screenshots|length }} of {{ screenshot_total }}.{% else %}{{ screenshot_total }} in these dates.{% endif %}</p>
+      <p class="muted flush">{% if screenshot_total > screenshots|length %}Showing the latest {{ screenshots|length }} of {{ screenshot_total }}.{% else %}{{ screenshot_total }} in these dates.{% endif %}</p>
     </div>
     {% if can_view_screenshots %}
       {% timezone zone %}

@@ -74,10 +74,20 @@ class PillContrastTests(SimpleTestCase):
             ratio = contrast(resolve(color, tokens), background(fill, tokens))
             self.assertGreaterEqual(ratio, 4.5, "%s in %s is %.2f:1" % (selector, template, ratio))
 
-    def test_rules_page_type_pills_and_category_badges(self):
-        # .rl-pill, .rl-pill.website, .rl-pill.muted-pill, .rl-cat.productive, .unproductive, .neutral
-        self.check("productivity/rule_list.html", (".rl-pill", ".rl-cat."), 6)
+    def test_shared_type_and_scope_labels(self):
+        # UX-4: both pages use the shared .status.muted and .status.info instead of their own pills.
+        self.check("base.html", (".status.muted", ".status.info"), 2)
 
-    def test_unclassified_type_pills(self):
-        # .uc-type and .uc-type.website
-        self.check("analytics/unclassified.html", (".uc-type",), 2)
+    def test_category_badges_in_the_rules_table(self):
+        # UX-4: the rules table uses the shared category badges, whose text must reach 4.5:1 on each fill.
+        tokens = light_tokens()
+        css = read("base.html")
+        text = re.search(r'\.badge\[class\*="cat-"\], \.seg \{ color: (#[0-9a-fA-F]{6})', css).group(1)
+        self.assertNotRegex(css, r"\.cat-(productive|unproductive|neutral)\.badge[^{]*\{[^}]*color:", "a badge overrides its colour")
+        for category in ("productive", "unproductive", "neutral"):  # the categories a rule can have
+            ratio = contrast(to_rgb(text), to_rgb(tokens["--cat-" + category]))
+            self.assertGreaterEqual(ratio, 4.5, "%s badge is %.2f:1" % (category, ratio))
+
+    def test_the_two_pages_keep_no_label_colours_of_their_own(self):
+        for template in ("productivity/rule_list.html", "analytics/unclassified.html"):
+            self.assertEqual(list(label_rules(template, (".rl-pill", ".rl-cat", ".uc-type"))), [])

@@ -9,14 +9,7 @@
   .rl-head { margin-bottom: 18px; }
   .rl-head h1 { margin: 0 0 4px; }
   .rl-head p { margin: 0; max-width: 720px; }
-  .rl-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-  @media (min-width: 760px) { .rl-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .rl-stat { padding: 14px 16px; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px; min-width: 0; }
-  .rl-stat-label { margin: 0; color: var(--c-muted); font-size: .85em; display: flex; align-items: center; gap: 8px; }
-  .rl-stat-value { margin: 2px 0 0; font-size: 1.5em; font-weight: 700; letter-spacing: -.01em; }
-  .rl-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; background: #94a3b8; }
-  .rl-dot.productive { background: #059669; }
-  .rl-dot.unproductive { background: #dc2626; }
+  .rl-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; margin-right: 6px; }
 
   /* Cards. The rules table is the main card; the New rule card sits under it at the same width. */
   .rl-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -62,14 +55,6 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; color: var(--c-text);
   }
 
-  /* Badges */
-  .rl-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: .8em; font-weight: 600; white-space: nowrap; background: color-mix(in srgb, var(--c-primary) 10%, var(--c-surface)); color: var(--c-primary); }
-  .rl-pill.website { background: color-mix(in srgb, #0891b2 12%, var(--c-surface)); color: var(--c-teal); }
-  .rl-pill.muted-pill { background: var(--c-bg); color: var(--c-muted); }
-  .rl-cat { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: .8em; font-weight: 600; white-space: nowrap; }
-  .rl-cat.productive { background: color-mix(in srgb, #059669 14%, var(--c-surface)); color: var(--c-success-text); }
-  .rl-cat.unproductive { background: color-mix(in srgb, #dc2626 12%, var(--c-surface)); color: var(--c-danger-text); }
-  .rl-cat.neutral { background: var(--c-bg); color: var(--c-muted); }
 
   /* Change category: dropdown and Save on one line, both 36px tall. */
   .rl-change { display: flex; gap: 8px; align-items: center; margin: 0; flex-wrap: nowrap; }
@@ -104,16 +89,15 @@
 </header>
 {% include "includes/_rules_tabs.html" with active="rules" %}
 
-<section class="rl-stats" aria-label="Rules summary">
-  <article class="rl-stat">
-    <p class="rl-stat-label">All rules</p>
-    <p class="rl-stat-value">{{ summary.total }}</p>
-  </article>
+<section class="tiles" aria-label="Rules summary">
+  <div class="tile">
+    <span class="tile-value">{{ summary.total }}</span><span class="tile-label">All rules</span>
+  </div>
   {% for item in summary.by_category %}
-    <article class="rl-stat">
-      <p class="rl-stat-label"><span class="rl-dot {{ item.value }}" aria-hidden="true"></span>{{ item.label }}</p>
-      <p class="rl-stat-value">{{ item.count }}</p>
-    </article>
+    <div class="tile">
+      <span class="tile-value">{{ item.count }}</span>
+      <span class="tile-label"><span class="rl-dot cat-{{ item.value }}" aria-hidden="true"></span>{{ item.label }}</span>
+    </div>
   {% endfor %}
 </section>
 
@@ -131,10 +115,10 @@
         {% include "includes/_list_head.html" %}
         {% for rule in listing.page %}
           <tr>
-            <td><span class="rl-pill{% if rule.item_type == 'website' %} website{% endif %}">{{ rule.get_item_type_display }}</span></td>
+            <td><span class="status plain {% if rule.item_type == 'website' %}info{% else %}muted{% endif %}">{{ rule.get_item_type_display }}</span></td>
             <td class="rl-name-cell"><span class="rl-name" title="{{ rule.pattern }}">{{ rule.pattern }}</span></td>
-            <td>{% if rule.team %}<span class="rl-pill">{{ rule.team.name }}</span>{% else %}<span class="rl-pill muted-pill">Whole organization</span>{% endif %}</td>
-            <td><span class="rl-cat {{ rule.category }}">{{ rule.get_category_display }}</span></td>
+            <td>{% if rule.team %}<span class="status plain info">{{ rule.team.name }}</span>{% else %}<span class="status plain muted">Whole organization</span>{% endif %}</td>
+            <td><span class="badge cat-{{ rule.category }}">{{ rule.get_category_display }}</span></td>
             <td>
               <form method="post" action="{% url 'rule_change' rule.pk %}" class="rl-change">
                 {% csrf_token %}

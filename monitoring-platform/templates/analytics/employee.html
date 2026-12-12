@@ -6,8 +6,8 @@
 {% if not own %}{% include "analytics/_employee_admin.html" %}{% else %}
 <style>
   /* Employee dashboard (own view). Account stays compact; the PC connection card gets the main column. */
-  .approve-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 18px; padding: 14px 18px; border-radius: 12px; background: color-mix(in srgb, #f59e0b 12%, var(--c-surface)); border: 1px solid color-mix(in srgb, #f59e0b 45%, transparent); }
-  .approve-link { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 8px; background: var(--c-primary-solid); color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .approve-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 18px; padding: 14px 18px; border-radius: 12px; background: color-mix(in srgb, var(--c-attn) 12%, var(--c-surface)); border: 1px solid color-mix(in srgb, var(--c-attn) 45%, transparent); }
+  .approve-link { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 8px; background: var(--c-primary-solid); color: var(--c-on-primary); font-weight: 600; text-decoration: none; white-space: nowrap; }
   .approve-link:hover, .approve-link:focus-visible { filter: brightness(1.08); }
   .own-hero { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: 18px; align-items: start; margin-bottom: 18px; }
   .own-hero > * { min-width: 0; }
@@ -18,7 +18,7 @@
   .acct-id .avatar { flex: none; width: 48px; height: 48px; font-size: 1.1em; }
   .acct-id strong { display: block; font-size: 1.05em; overflow-wrap: anywhere; }
   .acct-id div span { display: block; color: var(--c-muted); font-size: .88em; overflow-wrap: anywhere; }
-  .acct-id .avatar { display: grid; place-items: center; color: #fff; }
+  .acct-id .avatar { display: grid; place-items: center; color: var(--c-on-primary); }
   .acct-list { margin: 0; }
   .acct-list > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--c-border); }
   .acct-list dt { color: var(--c-muted); font-size: .92em; }
@@ -35,8 +35,8 @@
   .own-hero .stages li.current { font-weight: 600; }
   .own-hero .stages li.done { color: var(--c-text); }
   .own-hero .stages li::before { content: attr(data-step); display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--c-muted); }
-  .own-hero .stages li.done::before { content: "✓"; color: #fff; }
-  .own-hero .stages li.current::before { color: #fff; }
+  .own-hero .stages li.done::before { content: "✓"; color: var(--c-on-primary); }
+  .own-hero .stages li.current::before { color: var(--c-on-primary); }
   .own-hero .stages li.done::before, .own-hero .stages li.current::before { line-height: 16px; }
   .own-hero .next-step { margin-top: 18px; padding: 16px 18px; border-radius: 10px; background: var(--c-bg); border: 1px solid var(--c-border); }
   .own-hero .next-step h3 { margin: 0 0 4px; font-size: 1em; }

@@ -2,11 +2,16 @@
 {% block title %}Screenshot exclusions{% endblock %}
 {% block crumbs %}<a href="{% url 'screenshot_settings' %}">Screenshot settings</a><span class="sep">/</span>Exclusions{% endblock %}
 {% block content %}
+<div class="page-header">
+  <div>
+    <h1>Screenshot exclusions</h1>
+    <p class="muted">No screenshots are taken for the teams and employees listed here.</p>
+  </div>
+</div>
 <div class="card">
-  <h1>Screenshot exclusions</h1>
-  <p class="muted">No screenshots are taken for the teams and employees listed here.</p>
   <table class="data-table">
-    <tr><th scope="col">Excluded</th><th scope="col"></th></tr>
+    <thead><tr><th scope="col">Excluded</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
     {% for exclusion in exclusions %}
       <tr>
         <td>{% if exclusion.team %}Team: {{ exclusion.team.name }}{% else %}Employee: {{ exclusion.user.full_name }}{% endif %}</td>
@@ -21,6 +26,7 @@
     {% empty %}
       <tr><td colspan="2" class="muted">Nobody is excluded.</td></tr>
     {% endfor %}
+    </tbody>
   </table>
 </div>
 <div class="card">

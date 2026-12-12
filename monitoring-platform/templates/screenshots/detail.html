@@ -8,7 +8,7 @@
   <p>{{ shot.user.full_name }} &middot; {% timezone zone %}{{ shot.captured_at|date:"j M Y H:i:s" }}{% endtimezone %} {{ zone_label }} &middot; {{ shot.device.name }}</p>
   {% if shot.status == "uploaded" %}
     <p class="muted">Showing this image is recorded in the audit log.</p>
-    <p><img src="{% url 'screenshot_image' shot.pk %}" alt="Screenshot of {{ shot.user.full_name }}" style="max-width:100%; border:1px solid var(--c-border)"></p>
+    <p><img src="{% url 'screenshot_image' shot.pk %}" alt="Screenshot of {{ shot.user.full_name }}" class="shot-image"></p>
     {% if can_download %}
       <p><a class="button" href="{% url 'screenshot_download' shot.pk %}">Download</a> <span class="muted">Downloads are recorded too.</span></p>
     {% else %}
