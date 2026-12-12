@@ -22,6 +22,7 @@ from common.tests.test_focus_ring import (
     stylesheet,
 )
 from monitoring.models import MonitoringPolicy
+from analytics.tests.helpers import with_fresh_totals
 
 # The two templates whose rules can reach the dashboard pill.
 DASHBOARD_STYLES = ["base.html", "analytics/organization.html"]
@@ -116,6 +117,7 @@ class WarningTokenTests(SimpleTestCase):
                     self.assertNotIn("style=", tag)
 
 
+@with_fresh_totals
 class RenderedDashboardPillTests(TestCase):
     """The contrast tests only matter if the dashboard really uses these classes, with words."""
 

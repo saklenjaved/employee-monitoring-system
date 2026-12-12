@@ -7,6 +7,7 @@ from accounts.models import Role
 from accounts.tests.factories import make_org, make_user
 from analytics.tests.test_ux57_adversarial import Ux57TestCase
 from monitoring.models import MonitoringPolicy
+from analytics.tests.helpers import with_fresh_totals
 
 
 def squash(html):
@@ -53,6 +54,7 @@ class OneNameOneFigureTests(Ux57TestCase):
         self.assertNotIn("not people or PCs", html)
 
 
+@with_fresh_totals
 class AllClearTileTests(Ux57TestCase):
     def quiet_admin(self):
         organization = make_org("Calm Org")

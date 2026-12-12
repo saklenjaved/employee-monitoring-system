@@ -39,6 +39,7 @@ from workforce.models import EmployeeProfile, UserTeam
 from workforce.services import invited_employees, never_signed_in_employees, visible_employees, visible_teams
 
 from .models import ActivityDaily, ItemUsageDaily
+from .summaries import totals_freshness
 
 CATEGORY_KEYS = (Category.PRODUCTIVE.value, Category.UNPRODUCTIVE.value, Category.NEUTRAL.value, UNCLASSIFIED)
 TOP_ITEMS = 10  # rows in the "top applications" and "top websites" lists
@@ -677,8 +678,11 @@ def live_status(viewer):
     # here for each row in analytics/_attention_list.html: a new row there needs its figure here. The rows
     # read these same values, so a PC that changes while the page is built cannot make the two disagree.
     live["error_count"] = devices_with_errors(organization).count()
+    # Old totals make the usage figures wrong, so the dashboard must not say "All clear" (UX-341).
+    live["totals_stale"] = totals_freshness()["stale"]
     row_figures = (
         live["monitoring_off"],
+        live["totals_stale"],
         live["pending_approvals"],
         live["timed_out_start_count"],
         live["ready_to_start_count"],

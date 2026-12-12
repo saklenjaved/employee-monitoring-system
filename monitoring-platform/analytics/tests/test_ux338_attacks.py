@@ -190,7 +190,7 @@ class OpenDashboardRefreshTests(Orgs):
         self.assertNotIn("Totals may be out of date", page)
         built_at(dj_timezone.now() - timedelta(minutes=3))
         refreshed = self.client.get(self.poll_url(page), HTTP_HX_REQUEST="true").content.decode()
-        self.assertIn("Totals may be out of date", region(refreshed, "employee-monitoring"))
+        self.assertIn("Totals may be out of date", refreshed)
 
     def test_the_refresh_keeps_the_chosen_range(self):
         url = self.poll_url(self.dashboard("?preset=week&group=not_connected"))

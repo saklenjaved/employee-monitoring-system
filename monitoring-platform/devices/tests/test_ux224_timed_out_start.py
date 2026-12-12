@@ -15,6 +15,7 @@ from devices.start import request_start
 
 from .test_error_pc_list_attacks import Base, pc
 from .test_ready_to_start_attacks import ready, start
+from analytics.tests.helpers import with_fresh_totals
 
 PENDING = MonitoringStart.Status.PENDING
 LINK = "?connection=start_timed_out#employees"
@@ -25,6 +26,7 @@ def timed_out(device):
     return start(device, PENDING, expires_in=-timedelta(seconds=1))
 
 
+@with_fresh_totals
 class TimedOutStartTests(Base):
     def setUp(self):
         User.objects.filter(organization=self.org_a).update(last_login=timezone.now())

@@ -6,10 +6,12 @@ from accounts.tests.factories import make_org, make_user
 from analytics import services
 from analytics.tests.test_dashboards import DashboardTestCase
 from monitoring.models import MonitoringPolicy
+from analytics.tests.helpers import with_fresh_totals
 
 MESSAGE = "Monitoring is turned off, so nothing is being collected."
 
 
+@with_fresh_totals
 class MonitoringOffAttentionTests(DashboardTestCase):
     def set_enabled(self, organization, enabled):
         MonitoringPolicy.objects.update_or_create(organization=organization, defaults={"enabled": enabled})

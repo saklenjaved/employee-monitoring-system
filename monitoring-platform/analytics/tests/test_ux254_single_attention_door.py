@@ -11,6 +11,7 @@ from django.urls import reverse
 from accounts.models import Role
 from analytics.tests.test_ux59_attention_links_adversarial import EveryRowBase
 from devices.tests.test_error_pc_list_attacks import Base
+from analytics.tests.helpers import with_fresh_totals
 
 TOP_BAR_PX = 60
 GONE = ("notif", "attn-notif", "attn-badge", "notif-count", "notif-slot")
@@ -20,6 +21,7 @@ def links_to_list(html):
     return re.findall(r'<a\b[^>]*href="#attention-title"[^>]*>', html)
 
 
+@with_fresh_totals
 class QuietOrganizationTests(Base):
     """No problem at all: the all-clear state must still have exactly one door and one target."""
 
@@ -58,6 +60,7 @@ class QuietOrganizationTests(Base):
         self.assertRegex(page, r'Needs attention</p>\s*<p class="kpi-value">0</p>')
 
 
+@with_fresh_totals
 class BusyOrganizationTests(EveryRowBase):
     def page(self, user=None):
         return self.dashboard(user).content.decode()

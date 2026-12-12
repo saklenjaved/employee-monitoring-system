@@ -10,7 +10,7 @@ from accounts.tests.factories import make_org, make_super_admin, make_user
 from analytics import services
 from analytics.models import ActivityDaily, ItemUsageDaily
 from analytics.templatetags.analytics_extras import category_label, duration, percent, share
-from analytics.tests.helpers import make_device
+from analytics.tests.helpers import make_device, with_fresh_totals
 from audit.models import AuditLog
 from audit.services import record_event
 from monitoring.models import MonitoringPolicy
@@ -478,6 +478,7 @@ class MonitoringGroupAndExportTests(TestCase):
         self.assertNotIn(b"Erin Filter", response.content)
 
 
+@with_fresh_totals
 class LiveActivityTests(TestCase):
     """The live activity list shows only the admin's own employees' reported app and website events."""
 

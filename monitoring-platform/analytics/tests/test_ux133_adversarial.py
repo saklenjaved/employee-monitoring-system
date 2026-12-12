@@ -12,6 +12,7 @@ from django.urls import reverse
 
 from accounts.models import Role
 from analytics.tests.test_ux59_attention_links_adversarial import EveryRowBase, attention_rows
+from analytics.tests.helpers import with_fresh_totals
 
 PHONE_BLOCK = re.compile(r"@media \(max-width: 600px\) \{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}")
 
@@ -92,6 +93,7 @@ class PhoneRuleShapeTests(EveryRowBase):
         self.assertNotRegex(body, r"#[0-9a-fA-F]{3,6}\b|rgb\(")
 
 
+@with_fresh_totals
 class EveryRowIsReachedByTheRuleTests(EveryRowBase):
     def test_all_nine_rows_are_li_with_span_then_a_go_inside_the_attn_list(self):
         page = self.dashboard().content.decode()
@@ -164,6 +166,7 @@ class RuleDoesNotLeakTests(EveryRowBase):
             self.assertNotIn(".attn-list", static_css.read_text(encoding="utf-8"), static_css)
 
 
+@with_fresh_totals
 class OtherViewersTests(EveryRowBase):
     def test_a_manager_and_an_employee_get_no_attention_list(self):
         for role in (Role.MANAGER, Role.EMPLOYEE):
@@ -194,6 +197,7 @@ class OtherViewersTests(EveryRowBase):
         self.assertNotIn("Tom Timeout A", live)
 
 
+@with_fresh_totals
 class AllClearStateTests(EveryRowBase):
     def test_all_clear_page_has_no_list_and_keeps_its_message(self):
         from accounts.tests.factories import make_org, make_user

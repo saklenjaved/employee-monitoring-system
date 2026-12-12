@@ -2,10 +2,23 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 
+from analytics.models import SummaryRun
 from devices.models import Device
 from monitoring.models import MonitoringEvent
 
 UTC = timezone.utc
+
+
+def with_fresh_totals(test_class):
+    """Say the usage totals were just built, so "old totals" is not one of this class's problems (UX-341)."""
+    original = test_class.setUp
+
+    def setUp(self):
+        original(self)
+        SummaryRun.objects.update_or_create(pk=1, defaults={"started_at": datetime.now(UTC)})
+
+    test_class.setUp = setUp
+    return test_class
 
 
 def at(hour, minute=0, second=0, day=2, month=11):

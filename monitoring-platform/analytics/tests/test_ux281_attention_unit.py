@@ -4,6 +4,7 @@ import re
 from django.urls import reverse
 
 from analytics.tests.test_ux57_adversarial import Ux57TestCase
+from analytics.tests.helpers import with_fresh_totals
 
 ARTICLE = re.compile(r"<article.*?</article>", re.S)
 
@@ -25,6 +26,7 @@ class AttentionTileUnitTests(Ux57TestCase):
         self.assertIn("problem to fix" if count == 1 else "problems to fix", text)
 
 
+@with_fresh_totals
 class AttentionTileCountAttacks(Ux57TestCase):
     def tile_text(self, url_name, admin=None):
         self.client.force_login(admin or self.admin)

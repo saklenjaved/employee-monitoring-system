@@ -14,6 +14,7 @@ from devices.models import Device, MonitoringStart
 from devices.start import request_start
 
 from .test_error_pc_list_attacks import Base, pc
+from analytics.tests.helpers import with_fresh_totals
 
 LINK = "?connection=ready_to_start#employees"
 
@@ -33,6 +34,7 @@ def start(device, status, expires_in=timedelta(minutes=10), agent_state=""):
     )
 
 
+@with_fresh_totals
 class ReadyToStartTests(Base):
     def setUp(self):
         User.objects.filter(organization=self.org_a).update(last_login=timezone.now())

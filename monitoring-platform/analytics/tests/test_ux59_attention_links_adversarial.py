@@ -17,6 +17,7 @@ from devices.tests.test_error_pc_list_attacks import Base, pc, table_body  # tab
 from monitoring.models import MonitoringPolicy
 
 from analytics.models import ItemUsageDaily
+from analytics.tests.helpers import with_fresh_totals
 
 HOUR = timedelta(hours=1)
 
@@ -94,6 +95,7 @@ class EveryRowBase(Base):
         return self.client.get(href)
 
 
+@with_fresh_totals
 class EveryLinkTests(EveryRowBase):
     def test_every_row_is_present_and_no_link_just_jumps_inside_the_dashboard(self):
         rows = self.rows()
@@ -179,6 +181,7 @@ class NotSignedInRowTests(EveryRowBase):
         self.assertNotIn("Rita Ready A", listed)
 
 
+@with_fresh_totals
 class OfflineListAttackTests(Base):
     def offline(self, user=None, **params):
         self.client.force_login(user or self.admin_a)
