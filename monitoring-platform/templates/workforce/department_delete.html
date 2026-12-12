@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Delete department{% endblock %}
+{% block crumbs %}<a href="{% url 'department_list' %}">Departments</a><span class="sep">/</span>Delete {{ department.name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Delete {{ department.name }}?</h1>
+  <p>{{ people }} {{ people|pluralize:"person,people" }} and {{ teams }} team{{ teams|pluralize }} belong to this department. No person or team is deleted. This cannot be undone.</p>
+  {% if error %}<p class="field-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% if people or teams %}
+    <div class="field">
+      <label for="move-to">Move them to</label>
+      <select name="move_to" id="move-to">
+        <option value="">No department</option>
+        {% for other in others %}<option value="{{ other.pk }}">{{ other.name }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <button type="submit" class="danger">Delete department</button>
+    <a href="{% url 'department_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

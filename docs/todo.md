@@ -182,35 +182,35 @@
 - **Acceptance:** the copy matches the email ("an email with an 8-digit activation code").
 
 #### A6 · New person copy and a 500 on a race
-`P0` · `Bug` · `S` · `Todo`
+`P0` · `Bug` · `S` · `Done` (2026-12-11; AL-20261211-98)
 - **Why:** the same wrong copy as SA1. A double submit can also raise a `ValueError` from `open_invitation`, which shows a 500 page.
 - **Acceptance:** the copy is fixed. A double submit shows a form error, not a 500 (test).
 
 #### A15 · "Resend link" always fails
-`P0` · `Bug` · `S` · `Todo`
+`P0` · `Bug` · `S` · `Done` (2026-12-11; AL-20261211-98; the email was not verified)
 - **Why:** the button only appears while the employee's own setup window is open. `open_setup_window` has no case for that, hits the one-per-organization constraint, and shows "Another setup is still open". The button never works.
 - **Acceptance:** Resend reuses or extends the employee's own open window and sends the email (test).
 - **Where:** `devices/pairing.py: open_setup_window`.
 
 #### A17 · Token page can be re-posted; filters return 405
-`P0` · `Bug` · `S` · `Todo`
+`P0` · `Bug` · `S` · `Done` (2026-12-11; AL-20261211-98)
 - **Why:** after "Make a new token", the page is rendered at a POST-only URL. A refresh silently replaces the token the Admin just copied, so IT installs fail. The filters return 405.
 - **What:** post/redirect/get. Show the token once, from the session.
 - **Acceptance:** a refresh never changes the token. Filters work after making a token.
 
 #### A18 · Revoking one PC expires every pairing request in the organization
-`P0` · `Bug` · `S` · `Todo`
+`P0` · `Bug` · `S` · `Done` (2026-12-11; AL-20261211-98; not verified in the app)
 - **Why:** other employees' "Approve this PC?" cards disappear in the middle of their setup. That breaks parallel onboarding and is very confusing.
 - **Acceptance:** a revoke expires only that employee's requests (test with two employees).
 - **Where:** `devices/services.py:146-148`.
 
 #### A22 · Employee "Monitoring on" pill shows the organization policy
-`P0` · `Bug` · `S` · `Todo`
+`P0` · `Bug` · `S` · `Done` (2026-12-11; AL-20261211-98; Active and Paused not verified in the app)
 - **Why:** an Admin reads "Monitoring on" for someone who has never installed the agent. This is a false statement about a person.
 - **Acceptance:** the pill shows the employee's own state: Active, Paused, Waiting for employee, Not set up.
 
 #### A23 · "Needs attention" counts are wrong
-`P0` · `Bug` · `S` · `Todo`
+`P0` · `Bug` · `S` · `Done` (2026-12-11; AL-20261211-98)
 - **Why:** "not signed in (invitation pending)" actually counts activated people who never logged in. The Admin chases the wrong people.
 - **Acceptance:** "Invitation pending" counts memberships with `is_active=False`, and "Activated, never signed in" is a separate item (tests).
 
@@ -314,7 +314,7 @@ Track each one to a decision. Details and reasons are in architecture §9.3.
 **Why this epic:** this is where the north-star metric moves. Each ticket removes a step, a handoff or a wait. Target: an Admin goes from activation to a first monitored employee in under 10 minutes, and 20 people can be onboarded in parallel.
 
 #### A1 · Getting Started checklist
-`P1` · `Feature` · `M` · `Todo` · Depends on: X2
+`P1` · `Feature` · `M` · `Done` (2026-12-11; AL-20261211-95, -96, -99; steps 2 to 5 not seen ticking in the app; built without X2) · Depends on: X2
 - **Why:** a brand-new Admin lands on a dashboard of zeros that says "All systems are running smoothly". They have no idea what to do, and that is where trial users leave.
 - **What:** a checklist on the organization dashboard until it is complete:
   1. Confirm the time zone and hours.
@@ -333,13 +333,13 @@ Track each one to a decision. Details and reasons are in architecture §9.3.
 - **Acceptance:** one submit creates both, and the Admin email is sent. A failure rolls back both (test).
 
 #### A7 · Bulk invite
-`P1` · `Feature` · `M` · `Todo`
+`P1` · `Feature` · `M` · `Done` (2026-12-11; AL-20261211-95, -96, -99; real email not checked)
 - **Why:** inviting 20 people one by one is a support ticket waiting to happen.
 - **What:** paste emails or upload a CSV (email, name, role, team, department). Preview the rows with per-row errors, then "Invite all". Optional "Set up monitoring after they activate" checkbox (with A13).
 - **Acceptance:** a 20-row CSV with 2 bad rows invites 18 and reports 2. Tenant-scoped. Audited per invitation.
 
 #### A16 + E4 · Per-employee setup windows and pairing bound to the install token
-`P1` · `Feature` · `L` · `Todo`
+`P1` · `Feature` · `L` · `Done` (2026-12-11; AL-20261211-95, -96; the agent over HTTPS was not verified)
 - **Why:**
   - One setup window per organization makes onboarding **sequential** ("Another employee is connecting a PC right now").
   - Every employee sees **every** pending PC in the organization. That is both a privacy gap and a usability gap ("which hostname is mine?").
@@ -349,15 +349,15 @@ Track each one to a decision. Details and reasons are in architecture §9.3.
   - Remove the one-window-per-organization constraint.
   - IT installs with the organization token keep the hostname list, but only during a window the Admin opened for that person.
 - **Acceptance:**
-  - [ ] Two employees can pair at the same time.
-  - [ ] Neither sees the other's PC.
-  - [ ] The org-token path still works.
-  - [ ] Tenant and role tests pass.
-  - [ ] `contracts/api-contract.yaml` is updated if the pairing payloads change.
+  - [x] Two employees can pair at the same time.
+  - [x] Neither sees the other's PC.
+  - [x] The org-token path still works.
+  - [x] Tenant and role tests pass.
+  - [x] `contracts/api-contract.yaml` is updated if the pairing payloads change.
 - **Where:** `devices/pairing.py` (`organization_for_token` lines 100–121), agent `pairing.py`, employee dashboard templates.
 
 #### X6 + A20 · Notifications: email plus in-app bell
-`P1` · `Feature` · `M` · `Todo` · Depends on: ENV-1
+`P1` · `Feature` · `M` · `Done` (2026-12-11; AL-20261211-95 to -97, -99; invitation accepted and real email not verified) · Depends on: ENV-1
 - **Why:** every handoff today relies on someone *noticing*. This is the largest single cut to time-to-value. The `notifications` app is already in the TAD.
 - **What:**
   - Notify on: PC ready to start, monitoring request waiting for you, employee approved, invitation accepted, agent offline for more than 24 h.
@@ -498,17 +498,17 @@ Track each one to a decision. Details and reasons are in architecture §9.3.
 
 ### Admin
 - [ ] **A3** `S` 🔒 Screenshot presets (Off, Light, Standard) that fill the form visibly. Save is still required. Blur labelled "not applied by the current agent". Depends on DEC-17e.
-- [ ] **A4** `S` Move "Monitoring duration after approval" from Screenshot settings to Monitoring settings. *Why:* it controls all monitoring.
-- [ ] **A8** `S` Team field on the person form and "Add to team" on the person page.
-- [ ] **A9** `M` Change role Employee ↔ Manager (audited). Revoke devices when leaving the Employee role.
-- [ ] **A10** `M` Rename and delete departments and teams (ask where the members go). Member and manager counts.
-- [ ] **A11** `S` Say the device side effects ("disconnects 1 PC"). **Activate must not revoke** when there is nothing to revoke (`workforce/services.py:201-214` always calls `revoke_devices_for`).
+- [x] **A4** `S` Move "Monitoring duration after approval" from Screenshot settings to Monitoring settings. *Why:* it controls all monitoring. *Done 2026-12-12, AL-20261212-101; not checked in the browser.*
+- [x] **A8** `S` Team field on the person form and "Add to team" on the person page. *Done 2026-12-12, AL-20261212-101; not checked in the browser.*
+- [x] **A9** `M` Change role Employee ↔ Manager (audited). Revoke devices when leaving the Employee role. *Done 2026-12-12, AL-20261212-101; not checked in the browser.*
+- [x] **A10** `M` Rename and delete departments and teams (ask where the members go). Member and manager counts. *Done 2026-12-12, AL-20261212-101; not checked in the browser.*
+- [x] **A11** `S` Say the device side effects ("disconnects 1 PC"). **Activate must not revoke** when there is nothing to revoke (`workforce/services.py:201-214` always calls `revoke_devices_for`). *Done 2026-12-12, AL-20261212-101; not checked in the browser.*
 - [ ] **A13** `M` 🔒 One "Set up monitoring" action. Depends on DEC-17b.
 - [ ] **A14** `M` 🔒 Standing consent. Depends on DEC-17a.
-- [ ] **A19** `S` Deployment page as the single setup surface, one primary action per row. Person-page setup card matches it. Fix the "Next:" text.
+- [x] **A19** `S` Deployment page as the single setup surface, one primary action per row. Person-page setup card matches it. Fix the "Next:" text. *Done 2026-12-12, AL-20261212-101; not checked in the browser.*
 - [ ] **A24** `S` Employees in the nav (`/dashboard/employees/`).
 - [ ] **A25** `M` 🔒 Thumbnail view not counted as a "view" (or one audit row per gallery page). Depends on DEC-17f.
-- [ ] **A26** `S` Rules: Delete button (the URL exists), team-level rule from Unclassified, bulk classify.
+- [x] **A26** `S` Rules: Delete button (the URL exists), team-level rule from Unclassified, bulk classify. *Done 2026-12-12, AL-20261212-101; not checked in the browser.*
 
 ### Manager
 - [ ] **M3** `M` Live team roster as the landing page: state, current app (no titles), today's active time, productive share.

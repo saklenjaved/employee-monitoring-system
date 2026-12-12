@@ -8,9 +8,14 @@
   <table class="data-table">
     {% include "includes/_list_head.html" %}
     {% for department in listing.page %}
-      <tr><td>{{ department.name }}</td></tr>
+      <tr>
+        <td>{{ department.name }}</td>
+        <td>{{ department.people_count }}</td>
+        <td>{{ department.team_count }}</td>
+        <td><a href="{% url 'department_edit' department.pk %}">Rename</a> <a href="{% url 'department_delete' department.pk %}">Delete</a></td>
+      </tr>
     {% empty %}
-      <tr><td class="muted">{% if listing.filtered %}No departments match your search. <a href="{{ request.path }}">Clear search</a>.{% else %}No departments yet.{% endif %}</td></tr>
+      <tr><td colspan="4" class="muted">{% if listing.filtered %}No departments match your search. <a href="{{ request.path }}">Clear search</a>.{% else %}No departments yet.{% endif %}</td></tr>
     {% endfor %}
   </table>
   {% include "includes/_list_footer.html" %}

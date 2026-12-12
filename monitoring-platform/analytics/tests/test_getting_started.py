@@ -68,6 +68,7 @@ class GettingStartedTests(TestCase):
                 "sample_interval_seconds": 30,
                 "idle_threshold_seconds": 300,
                 "sync_interval_seconds": 60,
+                "monitoring_minutes": 480,
                 "timezone": policy.timezone,
             },
         )

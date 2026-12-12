@@ -104,6 +104,10 @@ def _bump_version(organization):
     ScreenshotPolicy.objects.filter(organization=organization).update(version=F("version") + 1)
 
 
+def team_is_excluded(team):
+    return ScreenshotExclusion.objects.filter(organization=team.organization, team=team).exists()
+
+
 def add_exclusion(actor, organization, team=None, user=None):
     if (team is None) == (user is None):
         raise ValueError("Exclude either a team or an employee.")

@@ -82,12 +82,29 @@
   <div class="uc-card-body">
     {% include "includes/_list_bar.html" %}
   </div>
+  {% if listing.page %}
+  <form method="post" action="{% url 'unclassified_classify_many' %}" id="bulk-classify" class="uc-save uc-card-body">
+    {% csrf_token %}
+    <span>Ticked items:</span>
+    <label class="sr-only" for="bulk-category">Category for ticked items</label>
+    <select name="category" id="bulk-category">
+      {% for value, label in categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+    <label class="sr-only" for="bulk-team">Applies to, for ticked items</label>
+    <select name="team" id="bulk-team">
+      <option value="">Whole organization</option>
+      {% for team in teams %}<option value="{{ team.pk }}">{{ team.name }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="secondary">Classify ticked</button>
+  </form>
+  {% endif %}
   <div class="table-wrap">
     <table class="uc-table">
       {% include "includes/_list_head.html" %}
       {% for item in listing.page %}
         <tr>
-          <td><span class="uc-type{% if item.item_type == 'website' %} website{% endif %}">{% if item.item_type == 'website' %}Website{% else %}Application{% endif %}</span></td>
+          <td><input type="checkbox" form="bulk-classify" name="item" value="{{ item.item_type }}|{{ item.name }}" aria-label="Tick {{ item.name }}">
+            <span class="uc-type{% if item.item_type == 'website' %} website{% endif %}">{% if item.item_type == 'website' %}Website{% else %}Application{% endif %}</span></td>
           <td><span class="uc-name" title="{{ item.name }}">{{ item.name }}</span></td>
           <td class="num" data-label="Time">{{ item.seconds|duration }}</td>
           <td class="num" data-label="Employees">{{ item.employees }}</td>
@@ -100,6 +117,11 @@
               <label class="sr-only" for="cat-{{ forloop.counter }}">Category for {{ item.name }}</label>
               <select name="category" id="cat-{{ forloop.counter }}">
                 {% for value, label in categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+              </select>
+              <label class="sr-only" for="team-{{ forloop.counter }}">Applies to, for {{ item.name }}</label>
+              <select name="team" id="team-{{ forloop.counter }}">
+                <option value="">Whole organization</option>
+                {% for team in teams %}<option value="{{ team.pk }}">{{ team.name }}</option>{% endfor %}
               </select>
               <button type="submit">Save</button>
             </form>

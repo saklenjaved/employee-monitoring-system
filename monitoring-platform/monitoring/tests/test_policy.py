@@ -17,6 +17,7 @@ VALID = {
     "sample_interval_seconds": "20",
     "idle_threshold_seconds": "600",
     "sync_interval_seconds": "90",
+    "monitoring_minutes": "480",
     "timezone": "Asia/Kolkata",
 }
 

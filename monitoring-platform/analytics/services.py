@@ -792,9 +792,9 @@ def unclassified_items(organization, days=30, limit=UNCLASSIFIED_DEFAULT_LIMIT):
     return sorted(items, key=lambda item: -item["seconds"])[:limit]
 
 
-def classify_item(actor, organization, item_type, name, category):
-    """Give an unclassified item an organization-wide rule."""
-    return create_rule(actor, organization, item_type, name, category)
+def classify_item(actor, organization, item_type, name, category, team=None):
+    """Give an unclassified item a rule, for the whole organization or for one team."""
+    return create_rule(actor, organization, item_type, name, category, team)
 
 
 # --- Admin command center (the Admin dashboard's overview cards, alerts and recent activity) ---
@@ -817,6 +817,9 @@ ACTIVITY_FEED = {
     "user.name_changed": ("edit", "info", "{name} changed their name"),
     "organization.created": ("settings", "info", "{who} created the organization"),
     "team.created": ("settings", "info", "{who} created a team"),
+    "team.deleted": ("settings", "info", "{who} deleted a team"),
+    "department.deleted": ("settings", "info", "{who} deleted a department"),
+    "user.role_changed": ("edit", "info", "{who} changed the role of {name}"),
     "classification_rule.created": ("settings", "info", "{who} added a classification rule"),
     "monitoring_policy.changed": ("settings", "info", "{who} changed monitoring settings"),
     "screenshot_policy.changed": ("settings", "info", "{who} changed screenshot settings"),

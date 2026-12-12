@@ -9,13 +9,17 @@ from .models import Department, EmployeeProfile, Team
 class DepartmentForm(forms.Form):
     name = forms.CharField(max_length=100)
 
-    def __init__(self, organization, *args, **kwargs):
+    def __init__(self, organization, *args, department=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.organization = organization
+        self.department = department
 
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
-        if Department.objects.filter(organization=self.organization, name__iexact=name).exists():
+        others = Department.objects.filter(organization=self.organization, name__iexact=name)
+        if self.department is not None:
+            others = others.exclude(pk=self.department.pk)
+        if others.exists():
             raise forms.ValidationError("A department with this name already exists.")
         return name
 
@@ -60,11 +64,15 @@ class PersonCreateForm(forms.Form):
     role = forms.ChoiceField(choices=[(Role.EMPLOYEE.value, "Employee"), (Role.MANAGER.value, "Manager")])
     employee_code = forms.CharField(max_length=50, required=False)
     department = forms.ModelChoiceField(queryset=Department.objects.none(), required=False)
+    team = forms.ModelChoiceField(
+        queryset=Team.objects.none(), required=False, help_text="A Manager added to a team manages that team."
+    )
 
     def __init__(self, organization, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.organization = organization
         self.fields["department"].queryset = Department.objects.filter(organization=organization)
+        self.fields["team"].queryset = Team.objects.filter(organization=organization)
 
     def clean_email(self):
         # Each organization has its own accounts: the same email may exist in another organization, and nothing

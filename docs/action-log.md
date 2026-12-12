@@ -33,6 +33,28 @@
 
 ## Log
 
+### AL-20261212-101 · Admin tickets A4, A8, A9, A10, A11, A19, A26
+- **Date:** 2026-12-12
+- **Who:** saklen (asked). Claude (did the work).
+- **Type:** Feature
+- **Ticket:** A4, A8, A9, A10, A11, A19, A26 (A25 not started: waits for DEC-17f)
+- **Why:** the Admin could not move the monitoring duration, add people to teams, change roles, rename or delete teams and departments, or manage rules fully, and Activate disconnected PCs without saying so.
+- **What:** monitoring duration moved to Monitoring settings (saved in one transaction); Team field on new person, "Add to team" and role change (removes team links, disconnects PCs when leaving Employee, refused while a team is excluded from screenshots) on the person page; rename and delete departments and teams with "move to" and counts; device counts in confirmations and messages; Activate disconnects nothing when nothing changes; one shared setup row (`devices/deployment_rows.py`) for the Deployment page and the person card; rule Delete button, team scope and bulk classify on Unclassified.
+- **Decision:** deleting a team with a screenshot exclusion is refused, so members are not captured by accident.
+- **Verification:** 1,310 backend tests pass, including adversarial tests for roles, teams, setup row and classify. Pages were not checked in the browser; the commit coverage gate was not run (nothing staged); the second adversarial run was cut off by a usage limit.
+- **Follow-ups:** A25; tick the seven tickets in `docs/todo.md` (needs your yes).
+
+### AL-20261211-100 · Built Admin onboarding tickets marked Done
+- **Date:** 2026-12-11
+- **Who:** saklen (asked). Claude (did the work).
+- **Type:** Docs
+- **Ticket:** A1, A6, A7, A15, A16, E4, A17, A18, A20, A22, A23, X6
+- **Why:** `todo.md` still showed built tickets as Todo, so the pending Admin list was wrong.
+- **What:** set them to Done in `docs/todo.md`, with the unverified parts noted on each ticket.
+- **Decision:** saklen approved marking them Done.
+- **Verification:** docs only; no tests run. The notes repeat what AL-20261211-95 to -99 record.
+- **Follow-ups:** none.
+
 ### AL-20261211-99 · UI review fixes on the onboarding screens
 - **Date:** 2026-12-11
 - **Who:** saklen (asked). Claude (did the work) after the UI auditor agents and the permission reviewer.

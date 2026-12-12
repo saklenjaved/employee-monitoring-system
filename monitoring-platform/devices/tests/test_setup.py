@@ -118,7 +118,7 @@ class SetupPageTests(TestCase):
         response = self.client.get(reverse("person_detail", args=[self.emp_a.pk]))
         self.assertContains(response, "Monitoring setup")
         self.assertContains(response, "Sign-in link emailed and the approval window opened")
-        self.assertContains(response, "Next: sign-in link emailed and the approval window opened.")
+        self.assertContains(response, "Send the setup link. The employee then downloads WinAgent from their dashboard.")
 
     def test_another_organizations_employee_page_is_not_found(self):
         self.client.force_login(self.admin_a)

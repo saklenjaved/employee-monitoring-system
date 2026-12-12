@@ -33,12 +33,12 @@ class PersonCreateTests(TestCase):
         """The second request passed its form checks, then the first one saved before it did."""
         real = services.create_person
 
-        def first_then_second(*args):
-            real(*args)
+        def first_then_second(*args, **kwargs):
+            real(*args, **kwargs)
             changed = list(args)
             changed[3] = second.get("full_name", args[3])
             changed[5] = second.get("employee_code", args[5])
-            return real(*changed)
+            return real(*changed, **kwargs)
 
         with patch("workforce.views.services.create_person", side_effect=first_then_second):
             return self.client.post(reverse("person_create"), self.form())

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Delete team{% endblock %}
+{% block crumbs %}<a href="{% url 'team_list' %}">Teams</a><span class="sep">/</span>Delete {{ team.name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Delete {{ team.name }}?</h1>
+  {% if excluded %}
+    <p>This team is excluded from screenshots, so deleting it would start capturing its members. <a href="{% url 'screenshot_exclusions' %}">Remove the exclusion</a> first.</p>
+    <a href="{% url 'team_list' %}">Back to teams</a>
+  {% else %}
+    <p>{{ members }} member{{ members|pluralize }}. No person is deleted. Managers lose access to this team's data.{% if rule_count %} {{ rule_count }} classification rule{{ rule_count|pluralize }} for this team will be deleted.{% endif %} This cannot be undone.</p>
+    {% if error %}<p class="field-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {% if members %}
+      <div class="field">
+        <label for="move-to">Move members to</label>
+        <select name="move_to" id="move-to">
+          <option value="">No team</option>
+          {% for other in others %}<option value="{{ other.pk }}">{{ other.name }}</option>{% endfor %}
+        </select>
+        <p class="help">Managers of this team become managers of the team you choose, and that team's managers can see the moved employees' data.</p>
+      </div>
+      {% endif %}
+      <button type="submit" class="danger">Delete team</button>
+      <a href="{% url 'team_list' %}">Cancel</a>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

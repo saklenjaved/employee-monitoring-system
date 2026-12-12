@@ -114,6 +114,11 @@ def revoke_device(actor, device):
         reset_setup(device.user)
 
 
+def connected_pc_count(organization, user):
+    """How many PCs of `user` are connected to `organization` (not revoked)."""
+    return Device.objects.filter(organization=organization, user=user, is_active=True).count()
+
+
 def revoke_devices_for(actor, organization, user):
     """Revoke every working device of `user` in `organization`, reset their setup and stop their unused registration codes.
 
@@ -219,7 +224,7 @@ def setup_steps(person, now=None):
     minutes = settings.DEVICE_ONLINE_SECONDS // 60
     return [
         ("Sign-in link emailed and the approval window opened", SetupWindow.objects.filter(user=person).exists()),
-        ("The employee approved the PC on their dashboard", devices.exists()),
+        ("The employee approved connecting the PC (monitoring is approved separately, below)", devices.exists()),
         ("The agent received the monitoring rules", devices.exclude(policy_version_served="").exists()),
         (f"The agent is connected (seen in the last {minutes} minutes)", devices.filter(last_seen_at__gte=cutoff).exists()),
     ]

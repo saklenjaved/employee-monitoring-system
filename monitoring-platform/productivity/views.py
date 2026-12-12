@@ -20,6 +20,7 @@ RULE_COLUMNS = (
     Column("Applies to", "applies_to", "team__name", True),
     Column("Current category", "category", "category", True),
     Column("Change category"),
+    Column("Delete"),
 )
 WHOLE_ORGANIZATION = "org"
 

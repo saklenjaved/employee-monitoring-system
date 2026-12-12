@@ -18,15 +18,24 @@
     <button type="submit" class="secondary">Send a new activation code</button>
   </form>
   {% else %}
-  <form method="post" action="{% url 'person_set_active' person.pk %}" class="form-gap"{% if person.is_active %} data-confirm="Deactivate this person? They will be signed out and lose access until reactivated." data-confirm-title="Deactivate this person?" data-confirm-label="Deactivate" data-confirm-danger{% endif %}>
+  <form method="post" action="{% url 'person_set_active' person.pk %}" class="form-gap"{% if person.is_active %} data-confirm="They will be signed out and lose access until reactivated.{% if pc_count %} This disconnects {{ pc_count }} PC{{ pc_count|pluralize }}. WinAgent must be downloaded and installed again.{% endif %}" data-confirm-title="Deactivate this person?" data-confirm-label="Deactivate" data-confirm-danger{% endif %}>
     {% csrf_token %}
     {% if person.is_active %}
+      {% if pc_count %}<p class="help">Deactivating disconnects {{ pc_count }} PC{{ pc_count|pluralize }}.</p>{% endif %}
       <input type="hidden" name="active" value="0">
       <button type="submit" class="secondary">Deactivate</button>
     {% else %}
       <input type="hidden" name="active" value="1">
       <button type="submit">Activate</button>
     {% endif %}
+  </form>
+  {% endif %}
+  {% if not person.has_pending_invite %}
+  <form method="post" action="{% url 'person_change_role' person.pk %}" class="form-gap" data-confirm-title="Change role?" data-confirm-label="Change role" data-confirm="Make {{ person.full_name }} {% if other_role == 'manager' %}a Manager{% else %}an Employee{% endif %}? They are removed from their teams.{% if pc_count %} This disconnects {{ pc_count }} PC{{ pc_count|pluralize }}.{% endif %}">
+    {% csrf_token %}
+    <input type="hidden" name="role" value="{{ other_role }}">
+    <p class="help">Changing the role removes the person from their teams{% if pc_count %} and disconnects {{ pc_count }} PC{{ pc_count|pluralize }}{% endif %}.</p>
+    <button type="submit" class="secondary">{% if other_role == 'manager' %}Make Manager{% else %}Make Employee{% endif %}</button>
   </form>
   {% endif %}
 </div>
@@ -36,6 +45,17 @@
   <ul>
     {% for membership in teams %}<li>{{ membership.team.name }}</li>{% empty %}<li class="muted">Not in any team.</li>{% endfor %}
   </ul>
+  {% if person.is_active and other_teams %}
+  <form method="post" action="{% url 'person_add_team' person.pk %}">
+    {% csrf_token %}
+    <label for="add-team">Team</label>
+    <select name="team" id="add-team">
+      {% for team in other_teams %}<option value="{{ team.pk }}">{{ team.name }}</option>{% endfor %}
+    </select>
+    <p class="help">{% if person.role == "manager" %}A Manager added to a team can see that team's data.{% else %}The team's managers can see this employee's data.{% endif %}</p>
+    <button type="submit" class="secondary">Add to team</button>
+  </form>
+  {% endif %}
 </div>
 
 {% if person.role == "employee" %}

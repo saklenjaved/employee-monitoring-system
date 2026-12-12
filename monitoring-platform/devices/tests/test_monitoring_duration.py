@@ -52,11 +52,9 @@ class MonitoringDurationTests(TestCase):
         self.assertIsNone(start_instruction(self.device, now=now + timedelta(minutes=31)))
 
     def test_the_duration_cannot_be_set_outside_the_allowed_range(self):
-        from screenshots.forms import ScreenshotSettingsForm
+        from monitoring.forms import MonitoringPolicyForm
 
         for minutes in (5, 2000):
-            form = ScreenshotSettingsForm(
-                data={"interval_seconds": 600, "retention_days": 30, "blur_level": "", "monitoring_minutes": minutes}
-            )
+            form = MonitoringPolicyForm(data={"monitoring_minutes": minutes})
             self.assertFalse(form.is_valid())
             self.assertIn("monitoring_minutes", form.errors)

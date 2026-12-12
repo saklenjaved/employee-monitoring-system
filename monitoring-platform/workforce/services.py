@@ -4,11 +4,13 @@ Every function takes the logged-in user (`viewer` or `actor`). The organization
 always comes from that user on the server, never from request data.
 """
 from django.db import transaction
-from django.db.models import Exists, OuterRef, Subquery
+from django.db.models import Count, Exists, IntegerField, OuterRef, Q, Subquery
+from django.db.models.functions import Coalesce
 
 from accounts.models import Membership, MembershipStatus, Role, User
 from accounts.services import (
     OPEN_STATUSES,
+    change_role,
     open_invitation,
     open_membership_in,
     pending_membership,
@@ -16,6 +18,7 @@ from accounts.services import (
     set_user_active,
 )
 from audit.services import record_event
+from productivity.services import delete_team_rules
 
 from .models import Department, EmployeeProfile, Team, UserTeam
 
@@ -35,6 +38,49 @@ def teams_for(viewer):
     if viewer.role != Role.ADMIN:
         return Team.objects.none()
     return Team.objects.filter(organization=viewer.organization).select_related("department")
+
+
+def get_department(viewer, pk):
+    return departments_for(viewer).filter(pk=pk).first()
+
+
+def _current_profiles():
+    """Employee records of people who still belong. Records of removed people are history, not counted."""
+    still_member = Membership.objects.filter(
+        user=OuterRef("user"), organization=OuterRef("organization"), status__in=OPEN_STATUSES
+    )
+    return EmployeeProfile.objects.filter(Exists(still_member))
+
+
+def _count_for_department(model_rows):
+    rows = model_rows.filter(department=OuterRef("pk"), organization=OuterRef("organization"))
+    counted = rows.order_by().values("department").annotate(total=Count("pk")).values("total")
+    return Coalesce(Subquery(counted, output_field=IntegerField()), 0)
+
+
+def departments_with_counts(viewer):
+    return departments_for(viewer).annotate(
+        people_count=_count_for_department(_current_profiles()), team_count=_count_for_department(Team.objects)
+    )
+
+
+def teams_with_counts(viewer):
+    return teams_for(viewer).annotate(
+        manager_count=Count("memberships", filter=Q(memberships__user__role=Role.MANAGER)),
+        employee_count=Count("memberships", filter=Q(memberships__user__role=Role.EMPLOYEE)),
+    )
+
+
+def team_usage(team):
+    """What deleting the team affects."""
+    from productivity.services import team_rule_count
+    from screenshots.services import team_is_excluded  # local import: screenshots imports workforce
+
+    return {
+        "members": team.memberships.count(),
+        "rule_count": team_rule_count(team),
+        "excluded": team_is_excluded(team),
+    }
 
 
 def people_for(viewer):
@@ -138,6 +184,68 @@ def create_department(actor, organization, name):
     return department
 
 
+def rename_department(actor, department, name):
+    with transaction.atomic():
+        department.name = name
+        department.save(update_fields=["name"])
+        record_event(actor, "department.updated", organization=department.organization, target=department)
+
+
+def department_usage(department):
+    """(people, teams) that belong to the department now."""
+    organization = department.organization
+    people = _current_profiles().filter(organization=organization, department=department).count()
+    return people, Team.objects.filter(organization=organization, department=department).count()
+
+
+def delete_department(actor, department, move_to=None):
+    """Delete a department. Its people and teams move to `move_to`, or are left without a department."""
+    organization = department.organization
+    _same_organization(organization, move_to)
+    if move_to is not None and move_to.pk == department.pk:
+        raise ValueError("Choose a different department.")
+    with transaction.atomic():
+        people = EmployeeProfile.objects.filter(organization=organization, department=department)
+        teams = Team.objects.filter(organization=organization, department=department)
+        moved_people, moved_teams = people.update(department=move_to), teams.update(department=move_to)
+        destination = move_to.pk if move_to else "-"
+        detail = f"moved to department {destination}: {moved_people} people, {moved_teams} teams"
+        record_event(actor, "department.deleted", organization=organization, target=department, detail=detail[:300])
+        department.delete()
+
+
+def delete_team(actor, team, move_to=None):
+    """Delete a team. Its members move to `move_to`, or are left without it. The team's rules are deleted.
+
+    A team that is excluded from screenshots cannot be deleted: its members would start being captured.
+    """
+    from screenshots.services import team_is_excluded  # local import: screenshots imports workforce
+
+    organization = team.organization
+    _same_organization(organization, move_to)
+    if move_to is not None and move_to.pk == team.pk:
+        raise ValueError("Choose a different team.")
+    with transaction.atomic():
+        Team.objects.select_for_update().filter(pk=team.pk).first()  # serialize with a new exclusion
+        if team_is_excluded(team):
+            raise ValueError("This team is excluded from screenshots. Remove the exclusion first.")
+        member_ids = sorted(team.memberships.values_list("user_id", flat=True))
+        if move_to is not None:
+            already = set(move_to.memberships.values_list("user_id", flat=True))
+            added = [user_id for user_id in member_ids if user_id not in already]
+            for user_id in added:
+                UserTeam.objects.create(organization=organization, team=move_to, user_id=user_id)
+            if added:
+                record_event(
+                    actor, "team.updated", organization=organization, target=move_to, detail=_member_note(added, [])
+                )
+        delete_team_rules(actor, team)
+        destination = move_to.pk if move_to else "-"
+        detail = f"moved to team {destination}; {_member_note([], member_ids)}"
+        record_event(actor, "team.deleted", organization=organization, target=team, detail=detail[:300])
+        team.delete()
+
+
 def create_team(actor, organization, name, department, managers=(), employees=()):
     """Create a team with its managers and employees in one step."""
     _same_organization(organization, department)
@@ -205,7 +313,10 @@ def update_person(actor, person, full_name, employee_code, department):
 
 
 def set_person_active(actor, person, active):
-    """Activate or deactivate an Employee or Manager. An Admin cannot deactivate themselves."""
+    """Activate or deactivate an Employee or Manager. An Admin cannot deactivate themselves.
+
+    Returns how many PCs were disconnected. Activating disconnects nothing unless a PC is somehow still connected.
+    """
     if person.pk == actor.pk:
         raise ValueError("You cannot change your own status.")
     if open_membership_in(person, actor.organization) is None:
@@ -213,8 +324,66 @@ def set_person_active(actor, person, active):
     if pending_membership(person) is not None:
         # Only the activation code opens a pending account. Send a new code instead.
         raise ValueError("This person has not activated the account yet.")
-    from devices.services import revoke_devices_for  # local import: devices and workforce import each other
+    # local import: devices and workforce import each other
+    from devices.services import connected_pc_count, revoke_devices_for
 
-    set_user_active(actor, person, active)
-    # Deactivating or reactivating resets the whole setup, so the employee downloads and installs WinAgent again.
-    revoke_devices_for(actor, actor.organization, person)
+    with transaction.atomic():
+        if person.is_active == active:
+            return 0  # nothing changes, so nothing is disconnected
+        set_user_active(actor, person, active)
+        # Deactivating resets the whole setup, so the employee downloads and installs WinAgent again.
+        if active and not connected_pc_count(actor.organization, person):
+            return 0
+        return revoke_devices_for(actor, actor.organization, person)
+
+
+def change_person_role(actor, person, role):
+    """Switch a person between Employee and Manager. Returns (PCs disconnected, teams left).
+
+    Refused while a team of theirs is excluded from screenshots: leaving it would let capture start.
+
+    Team links are removed: a link means "member" for an Employee and "manages" for a Manager, so keeping
+    them would silently give or take away access to other people's data. Leaving the Employee role also
+    disconnects the PCs.
+    """
+    from devices.services import revoke_devices_for  # local import: devices and workforce import each other
+    from screenshots.services import team_is_excluded  # local import: screenshots imports workforce
+
+    organization = actor.organization
+    membership = open_membership_in(person, organization)
+    if membership is None:
+        raise ValueError("This person was removed from the organization. Invite them again to give access back.")
+    if pending_membership(person) is not None:
+        raise ValueError("This person has not activated the account yet.")
+    if role not in PERSON_ROLES:
+        raise ValueError("Choose Employee or Manager.")
+    if person.role == role:
+        raise ValueError("This person already has that role.")
+    with transaction.atomic():
+        revoked = revoke_devices_for(actor, organization, person) if person.role == Role.EMPLOYEE else 0
+        links = UserTeam.objects.filter(organization=organization, user=person).select_related("team")
+        left = [link.team for link in links]
+        if any(team_is_excluded(team) for team in left):
+            raise ValueError("A team of this person is excluded from screenshots. Remove the exclusion first.")
+        for team in left:
+            record_event(
+                actor, "team.updated", organization=organization, target=team, detail=_member_note([], [person.pk])
+            )
+        links.delete()
+        change_role(actor, membership, role)
+        person.role = role
+    return revoked, len(left)
+
+
+def add_to_team(actor, team, person):
+    """Add one person to a team. A Manager added this way manages the team."""
+    organization = actor.organization
+    _same_organization(organization, team, person)
+    if person.role not in PERSON_ROLES or not person.is_active:
+        raise ValueError("Only an active Employee or Manager can be added to a team.")
+    with transaction.atomic():
+        _, added = UserTeam.objects.get_or_create(organization=organization, team=team, user=person)
+        if added:
+            record_event(
+                actor, "team.updated", organization=organization, target=team, detail=_member_note([person.pk], [])
+            )

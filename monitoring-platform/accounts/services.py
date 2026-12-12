@@ -267,6 +267,24 @@ def change_own_password(user, form):
     return user
 
 
+def change_role(actor, membership, role):
+    """Switch an active member between Employee and Manager. The caller checks that `actor` may do this."""
+    if role not in ASSIGNABLE_ROLES:
+        raise ValueError("Choose Employee or Manager.")
+    if actor.role != Role.ADMIN or membership.organization_id != actor.organization_id:
+        raise ValueError("This person is not a member of your organization.")
+    user = membership.user
+    with transaction.atomic():
+        old = membership.role
+        membership.role = role
+        membership.save(update_fields=["role"])
+        user.role = role
+        user.save(update_fields=["role"])
+        record_event(
+            actor, "user.role_changed", organization=membership.organization, target=user, detail=f"{old} -> {role}"
+        )
+
+
 def set_user_active(actor, user, active):
     """Activate or deactivate an account. Does nothing if nothing changes."""
     if user.is_active == active:

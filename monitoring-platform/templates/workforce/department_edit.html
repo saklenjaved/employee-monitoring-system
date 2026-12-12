@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Rename department{% endblock %}
+{% block crumbs %}<a href="{% url 'department_list' %}">Departments</a><span class="sep">/</span>{{ department.name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Rename department</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% include "includes/_form_fields.html" %}
+    <button type="submit">Save department</button>
+    <a href="{% url 'department_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

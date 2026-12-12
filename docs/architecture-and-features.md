@@ -281,7 +281,7 @@ Known risks (owner decision open): a personal installer copied to a colleague's 
 
 1. The Admin clicks **Start monitoring** (Deployment page or person page). This creates a request that waits for the employee for up to **24 h** (`MONITORING_APPROVAL_TIMEOUT_SECONDS`).
 2. The employee clicks **Approve & Start Monitoring** on their dashboard (no password). The agent confirms on its next heartbeat within 10 min (`MONITORING_START_TIMEOUT_SECONDS`).
-3. Monitoring is authorized for the **monitoring duration after approval** (default **480 min**, set on the Screenshot settings page, but it controls *all* monitoring).
+3. Monitoring is authorized for the **monitoring duration after approval** (default **480 min**, set on the Monitoring settings page).
 4. When it expires, the Admin has to click Start again and the employee has to approve again. That is about 10 extra actions per person per 5-day week. Changing this consent model is a 🔒 product decision (todo A14 / E8).
 
 ### 5.5 Heartbeat and live status
@@ -405,7 +405,7 @@ Every value marked "default" is a **POC default, to confirm**. None of them is a
 | Sample interval | 30 s | The agent allows 5..300 |
 | Idle threshold | 300 s | The agent allows 60..3600 |
 | Upload interval | 60 s | |
-| Monitoring duration after approval | 480 min | Lives on the Screenshot settings page (todo A4) |
+| Monitoring duration after approval | 480 min | Lives on the Monitoring settings page |
 
 ### 8.2 Screenshot policy (server, `/screenshots/settings/`)
 

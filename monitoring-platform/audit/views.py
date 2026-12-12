@@ -44,6 +44,7 @@ SECURITY_ACTIONS = (
     "user.password_changed",
     "user.password_changed_in_admin",
     "user.activated",
+    "user.role_changed",
     "monitoring_pin.locked",
     "monitoring_pin.set",
     "device.revoked",

@@ -144,9 +144,15 @@
                 <button type="submit" class="secondary">Save</button>
               </form>
             </td>
+            <td>
+              <form method="post" action="{% url 'rule_delete' rule.pk %}" class="rl-change" data-confirm-title="Delete this rule?" data-confirm="The rule for {{ rule.pattern }} is deleted. New usage of it follows other rules, or shows as unclassified." data-confirm-label="Delete rule" data-confirm-danger>
+                {% csrf_token %}
+                <button type="submit" class="secondary" aria-label="Delete the rule for {{ rule.pattern }}">Delete</button>
+              </form>
+            </td>
           </tr>
         {% empty %}
-          <tr><td colspan="5">
+          <tr><td colspan="6">
             <div class="rl-empty">
               {% if listing.filtered %}
                 <p class="muted">No rules match your search or filters. <a href="{{ request.path }}">Clear search and filters</a>.</p>

@@ -109,6 +109,16 @@ def delete_rule(actor, rule):
         )
 
 
+def team_rule_count(team):
+    return ClassificationRule.objects.filter(organization=team.organization, team=team).count()
+
+
+def delete_team_rules(actor, team):
+    """Delete the rules of a team that is being deleted, with an audit entry for each."""
+    for rule in ClassificationRule.objects.filter(organization=team.organization, team=team):
+        delete_rule(actor, rule)
+
+
 def rules_for(viewer):
     """The rules an Admin manages: those of their own organization."""
     if viewer.role != Role.ADMIN:

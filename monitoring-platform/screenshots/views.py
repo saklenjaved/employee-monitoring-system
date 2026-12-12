@@ -71,7 +71,8 @@ def settings_page(request):
     initial = {name: getattr(policy, name) for name in services.POLICY_FIELDS}
     form = ScreenshotSettingsForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
-        values = {name: form.cleaned_data[name] for name in services.POLICY_FIELDS}
+        # Only the fields on this form. The monitoring duration is saved from Monitoring settings.
+        values = {name: form.cleaned_data[name] for name in services.POLICY_FIELDS if name in form.cleaned_data}
         values["interval_seconds"] = values["interval_seconds"] or None
         values["retention_days"] = values["retention_days"] or None
         try:

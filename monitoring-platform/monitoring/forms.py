@@ -29,6 +29,12 @@ class MonitoringPolicyForm(forms.Form):
         help_text='Daily totals are counted per calendar day in this zone, for example "Asia/Kolkata" or "UTC".',
     )
 
+    monitoring_minutes = forms.IntegerField(
+        min_value=15, max_value=1440,
+        label="Monitoring duration after the employee approves (minutes)",
+        help_text="Between 15 and 1440. When this time runs out, monitoring stops until the employee approves again.",
+    )
+
     def clean_timezone(self):
         name = self.cleaned_data["timezone"].strip()
         if name not in available_timezones():
